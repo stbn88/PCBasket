@@ -1,10 +1,10 @@
-CANCHA MANAGER V6
+CANCHA MANAGER V6.1
 
 Jugar sin instalar: abre index.html en Chrome, Firefox o Safari. El juego funciona sin conexión; la descarga HTML no necesita otros archivos. Haz copias de tu partida desde Más > Opciones y partidas > Guardar copia, sobre todo si vas a mover el archivo o cambiar de navegador.
 
 Instalar como app:
 1. Descomprime el ZIP. Si el servicio sin conexión se llama sw.txt porque el ZIP llegó adaptado para correo, renómbralo a sw.js; si ya se llama sw.js, déjalo tal cual.
-2. Sube los cinco archivos de la app (index.html, manifest.webmanifest, sw.js y los dos iconos) a la raíz de tu repositorio Cancha Manager (PCBasket). No uses el repositorio de mi-economia. Si actualizas desde la v5 en el mismo sitio y navegador, la partida se conserva sola; haz una copia antes por si acaso.
+2. Sube los cinco archivos de la app (index.html, manifest.webmanifest, sw.js y los dos iconos) a la raíz de tu repositorio Cancha Manager (PCBasket). No uses el repositorio de mi-economia. Si actualizas en el mismo sitio y navegador, la partida se conserva sola; haz una copia antes por si acaso.
 3. En GitHub, abre Settings > Pages. En Build and deployment, escoge Deploy from a branch, selecciona main y /(root), y guarda. Espera a que Pages muestre el enlace publicado y ábrelo por HTTPS.
 4. Abre el juego una vez con conexión. En Android/Chrome, usa Instalar app si aparece. En iPhone/Safari, toca Compartir > Añadir a pantalla de inicio.
 
@@ -17,6 +17,6 @@ Novedades de la v6:
 - Medias dinámicas: la media sube o baja durante la temporada según la edad, el rendimiento y los minutos. Toca un jugador en Plantilla para ver su ficha y su evolución.
 - Todo ello es simulado: cláusulas y salarios son estimaciones.
 
-Ficha del partido: desde Partido > Ver ficha del partido o Agenda > Jugados > Ver ficha. Cambia de equipo en la ficha y desliza la tabla para ver todas las columnas.
+Ficha del partido: desde Partido > Ver ficha del partido o Agenda > Jugados > Ver ficha. Cambia de equipo y toca Resumen, Tiros o Más datos para ver todas las estadísticas sin deslizar la tabla. Los partidos que la v6 original guardó sin ficha completa conservan los datos disponibles, pero no pueden recuperar los que nunca se guardaron. Simula un partido nuevo para ver la ficha completa.
 Totales: Tabla > Totales o Más > Estadísticas y líderes.
 Posiciones: se ven en Plantilla, mercado, fichas y tablas de jugadores. Un asterisco marca las estimadas.
