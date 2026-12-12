@@ -1,0 +1,20 @@
+CANCHA MANAGER · VERSIÓN 4
+
+Jugar: abre index.html en el navegador. No necesita conexión.
+Instalar como app: sube todos los archivos juntos a la raíz de un sitio HTTPS.
+Abre el sitio online una vez. En Android o escritorio, usa Instalar app en Chrome
+cuando esté disponible. En iPhone, abre Safari y elige Compartir > Añadir a pantalla de inicio.
+
+Actualizar: reemplaza los archivos de la versión anterior en el mismo sitio si ya
+alojas Cancha Manager. Abre online la versión nueva para preparar el modo offline.
+En el mismo navegador y origen la partida anterior se copia al abrir el juego.
+Si cambias de sitio, de navegador o de carpeta local, usa Opciones > Guardar copia
+antes de actualizar y Más > Opciones y partidas > Cargar copia en la nueva versión.
+Conserva la copia original como respaldo.
+
+El juego usa reglas europeas simplificadas: desde la segunda temporada, 1.º–4.º
+ACB a Euroliga y 5.º–7.º a EuroCup. La Copa Princesa histórica enfrenta a los dos
+primeros de Primera FEB tras la jornada 17. No son las reglas oficiales actuales.
+Las edades, lesiones, medias, presupuestos y resultados son simulados. Los jóvenes
+de cantera son ficticios. Los marcadores previos a v4 se conservan en la campaña
+importada; los archivos de campañas anteriores solo registraban campeones.
