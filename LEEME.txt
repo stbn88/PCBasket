@@ -1,15 +1,22 @@
-CANCHA MANAGER V5
+CANCHA MANAGER V6
 
 Jugar sin instalar: abre index.html en Chrome, Firefox o Safari. El juego funciona sin conexión; la descarga HTML no necesita otros archivos. Haz copias de tu partida desde Más > Opciones y partidas > Guardar copia, sobre todo si vas a mover el archivo o cambiar de navegador.
 
 Instalar como app:
 1. Descomprime el ZIP. Si el servicio sin conexión se llama sw.txt porque el ZIP llegó adaptado para correo, renómbralo a sw.js; si ya se llama sw.js, déjalo tal cual.
-2. Sube los cinco archivos de la app (index.html, manifest.webmanifest, sw.js y los dos iconos) a la raíz de tu repositorio Cancha Manager. No uses el repositorio de mi-economia. Para actualizar tu PWA v4 y conservar la partida automáticamente, utiliza el mismo sitio de Cancha Manager en el mismo navegador y perfil. Haz una copia antes de actualizar.
-3. En GitHub, abre Settings > Pages. En Build and deployment, escoge Deploy from a branch, selecciona main y /(root), y guarda. Espera a que Pages muestre el enlace publicado. Abre ese enlace por HTTPS.
+2. Sube los cinco archivos de la app (index.html, manifest.webmanifest, sw.js y los dos iconos) a la raíz de tu repositorio Cancha Manager (PCBasket). No uses el repositorio de mi-economia. Si actualizas desde la v5 en el mismo sitio y navegador, la partida se conserva sola; haz una copia antes por si acaso.
+3. En GitHub, abre Settings > Pages. En Build and deployment, escoge Deploy from a branch, selecciona main y /(root), y guarda. Espera a que Pages muestre el enlace publicado y ábrelo por HTTPS.
 4. Abre el juego una vez con conexión. En Android/Chrome, usa Instalar app si aparece. En iPhone/Safari, toca Compartir > Añadir a pantalla de inicio.
 
-Cambiar de sitio o navegador: guarda una copia en v4 (Más > Opciones y partidas > Guardar copia) y cárgala en la v5 (Más > Opciones y partidas > Cargar copia). Se mantienen los marcadores, la plantilla y el progreso. Las fichas completas de partido y los totales de estadísticas cuentan desde el primer encuentro que juegues en v5.
+Cambiar de sitio o navegador: guarda una copia (Más > Opciones y partidas > Guardar copia) y cárgala en el nuevo (Cargar copia). Se mantienen marcadores, plantilla y progreso.
+
+Novedades de la v6:
+- Mercado con posiciones: Fichar (paga la cláusula y el fichaje es directo, o haz una oferta menor y el club acepta o rechaza), Cesiones (pide jugadores cedidos hasta final de temporada; vuelven a su club en verano), Libres (jugadores sin equipo, gratis y en cualquier momento) y Mi plantilla (vende, renueva y pon a los tuyos en la lista de transferibles o de cesiones).
+- Contratos: cada jugador tiene de 1 a 4 temporadas de contrato. Renueva a los tuyos antes de que acaben o quedarán libres. La IA también renueva y deja salir.
+- Cláusulas de rescisión: pagar la cláusula ficha al jugador sin negociación.
+- Medias dinámicas: la media sube o baja durante la temporada según la edad, el rendimiento y los minutos. Toca un jugador en Plantilla para ver su ficha y su evolución.
+- Todo ello es simulado: cláusulas y salarios son estimaciones.
 
 Ficha del partido: desde Partido > Ver ficha del partido o Agenda > Jugados > Ver ficha. Cambia de equipo en la ficha y desliza la tabla para ver todas las columnas.
-Totales: Tabla > Totales o Más > Estadísticas y líderes. Selecciona Equipos o Jugadores, una competición y cómo ordenarla. Suma la fase regular y las eliminatorias de la temporada actual.
-Posiciones: se ven en Plantilla, en cada ficha y en las tablas de jugadores. Un asterisco marca las estimadas.
+Totales: Tabla > Totales o Más > Estadísticas y líderes.
+Posiciones: se ven en Plantilla, mercado, fichas y tablas de jugadores. Un asterisco marca las estimadas.
