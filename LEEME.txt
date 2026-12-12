@@ -1,20 +1,15 @@
-CANCHA MANAGER · VERSIÓN 4
+CANCHA MANAGER V5
 
-Jugar: abre index.html en el navegador. No necesita conexión.
-Instalar como app: sube todos los archivos juntos a la raíz de un sitio HTTPS.
-Abre el sitio online una vez. En Android o escritorio, usa Instalar app en Chrome
-cuando esté disponible. En iPhone, abre Safari y elige Compartir > Añadir a pantalla de inicio.
+Jugar sin instalar: abre index.html en Chrome, Firefox o Safari. El juego funciona sin conexión; la descarga HTML no necesita otros archivos. Haz copias de tu partida desde Más > Opciones y partidas > Guardar copia, sobre todo si vas a mover el archivo o cambiar de navegador.
 
-Actualizar: reemplaza los archivos de la versión anterior en el mismo sitio si ya
-alojas Cancha Manager. Abre online la versión nueva para preparar el modo offline.
-En el mismo navegador y origen la partida anterior se copia al abrir el juego.
-Si cambias de sitio, de navegador o de carpeta local, usa Opciones > Guardar copia
-antes de actualizar y Más > Opciones y partidas > Cargar copia en la nueva versión.
-Conserva la copia original como respaldo.
+Instalar como app:
+1. Descomprime el ZIP. Si el servicio sin conexión se llama sw.txt porque el ZIP llegó adaptado para correo, renómbralo a sw.js; si ya se llama sw.js, déjalo tal cual.
+2. Sube los cinco archivos de la app (index.html, manifest.webmanifest, sw.js y los dos iconos) a la raíz de tu repositorio Cancha Manager. No uses el repositorio de mi-economia. Para actualizar tu PWA v4 y conservar la partida automáticamente, utiliza el mismo sitio de Cancha Manager en el mismo navegador y perfil. Haz una copia antes de actualizar.
+3. En GitHub, abre Settings > Pages. En Build and deployment, escoge Deploy from a branch, selecciona main y /(root), y guarda. Espera a que Pages muestre el enlace publicado. Abre ese enlace por HTTPS.
+4. Abre el juego una vez con conexión. En Android/Chrome, usa Instalar app si aparece. En iPhone/Safari, toca Compartir > Añadir a pantalla de inicio.
 
-El juego usa reglas europeas simplificadas: desde la segunda temporada, 1.º–4.º
-ACB a Euroliga y 5.º–7.º a EuroCup. La Copa Princesa histórica enfrenta a los dos
-primeros de Primera FEB tras la jornada 17. No son las reglas oficiales actuales.
-Las edades, lesiones, medias, presupuestos y resultados son simulados. Los jóvenes
-de cantera son ficticios. Los marcadores previos a v4 se conservan en la campaña
-importada; los archivos de campañas anteriores solo registraban campeones.
+Cambiar de sitio o navegador: guarda una copia en v4 (Más > Opciones y partidas > Guardar copia) y cárgala en la v5 (Más > Opciones y partidas > Cargar copia). Se mantienen los marcadores, la plantilla y el progreso. Las fichas completas de partido y los totales de estadísticas cuentan desde el primer encuentro que juegues en v5.
+
+Ficha del partido: desde Partido > Ver ficha del partido o Agenda > Jugados > Ver ficha. Cambia de equipo en la ficha y desliza la tabla para ver todas las columnas.
+Totales: Tabla > Totales o Más > Estadísticas y líderes. Selecciona Equipos o Jugadores, una competición y cómo ordenarla. Suma la fase regular y las eliminatorias de la temporada actual.
+Posiciones: se ven en Plantilla, en cada ficha y en las tablas de jugadores. Un asterisco marca las estimadas.

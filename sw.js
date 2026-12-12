@@ -1,16 +1,19 @@
-const version = 'cancha-manager-v4-1';
-const assets = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install', e => e.waitUntil(caches.open(version).then(c => c.addAll(assets)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => {
-  const r=e.request;
-  if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;
-  if(r.mode==='navigate'){
-    const nav=new URL(r.url), scope=new URL(self.registration.scope);
-    if(nav.pathname!==scope.pathname&&nav.pathname!==new URL('./index.html',scope).pathname)return;
-    e.respondWith(fetch(r).then(x=>{if(!x.ok)throw Error('Navegación no disponible');return x}).catch(async()=> (await caches.open(version)).match('./index.html')));
+const CACHE = 'cancha-manager-v5.1';
+const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+self.addEventListener('install', event => event.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(SHELL.map(path => new Request(path, {cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  if (req.mode === 'navigate') {
+    event.respondWith(fetch(req).catch(async () => (await caches.open(CACHE)).match('./index.html')));
     return;
   }
-  const known=assets.slice(2).some(p=>new URL(p,self.registration.scope).href===r.url);
-  if(known)e.respondWith(caches.open(version).then(c=>c.match(r)).then(x=>x||fetch(r)));
+  if (SHELL.some(path => new URL(path,self.registration.scope).href === req.url)) {
+    event.respondWith(caches.open(CACHE).then(cache => cache.match(req)).then(hit => hit || fetch(req)));
+  }
 });
