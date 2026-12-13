@@ -1,4 +1,4 @@
-const CACHE = 'cancha-manager-v6-2';
+const CACHE = 'cancha-manager-v6.3-shell';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
@@ -10,7 +10,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(async () => (await caches.open(CACHE)).match('./index.html')));
+    event.respondWith(fetch(req,{cache:'no-cache'}).then(r=>{if(r.status>=500)throw Error('offline');return r}).catch(async () => (await caches.open(CACHE)).match('./index.html')));
     return;
   }
   if (SHELL.some(path => new URL(path,self.registration.scope).href === req.url)) {
