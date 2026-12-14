@@ -339,7 +339,7 @@ function setupEuroSupercup(old,s){
  const e=old.winners.e,c=old.winners.c;
  if(names.includes(e)&&names.includes(c)&&e!==c){s.phase.z='bracket';s.play.z=stage('z','Final',[[e,c]],1,at(8,16),true,1);}
 }
-function nextSeason(old,t=old.t){if(pending(old).length||(old.career?.fired&&t===old.t))return old;const {up,down}=movement(old);const a=[...old.div.a.filter(t=>!down.includes(t)),...up],b=[...old.div.b.filter(t=>!up.includes(t)),...down];const seeds=[...new Set([old.winners.a,old.winners.p,...old.seeds.a])].filter(t=>a.includes(t)).slice(0,4);const nextEuro=europeNext(old), s=fresh(t,old.year+1,{a,b},seeds,true,nextEuro);s.archive=[...old.archive,{...currentRecord(old),up,down}].slice(-60);if(t===old.t){s.tactic=old.tactic;s.plan=old.plan;s.focus=old.focus;s.lineup=old.lineup}s.career=carryCareer(old,s);s.career.moves={...s.career.moves};s.extras=newExtras();s.extras.prizeIncome=Object.fromEntries(seasonIncome(old));carryAcademy(old,s);ageLeague(old,s);setupEuroSupercup(old,s);s.track=seasonStats(s);s.playerHistory=mergeCareerBooks(pastCareerBook(old),seasonCareerBook(old));s.recordsArchive=collectRecords(old);loanReturns(old,s);contractsLeague(old,s);s.career.listed=Object.fromEntries(Object.entries(s.career.listed).filter(([i])=>{const p=registry(s).all[i];return p&&baseOwner(s,p)&&!Object.hasOwn(s.career.life.retired,i)}));pruneLineup(s);lockWages(s,s.t,wageCap(s,s.t));s.extras.historical=Object.fromEntries(cp.map(k=>[k,historical(old,k)]));ensureAcademy(s);refreshBids(s);aiListings(s,'Verano',names.filter(t=>t!==s.t));return s}
+function nextSeason(old,t=old.t){if(pending(old).length||(old.career?.fired&&t===old.t))return old;const {up,down}=movement(old);const a=[...old.div.a.filter(t=>!down.includes(t)),...up],b=[...old.div.b.filter(t=>!up.includes(t)),...down];const seeds=[...new Set([old.winners.a,old.winners.p,...old.seeds.a])].filter(t=>a.includes(t)).slice(0,4);const nextEuro=europeNext(old), s=fresh(t,old.year+1,{a,b},seeds,true,nextEuro);s.archive=[...old.archive,{...currentRecord(old),up,down}].slice(-60);if(t===old.t){s.tactic=old.tactic;s.plan=old.plan;s.focus=old.focus;s.lineup=old.lineup}s.career=carryCareer(old,s);s.career.moves={...s.career.moves};s.extras=newExtras();s.extras.prizeIncome=Object.fromEntries(seasonIncome(old));carryAcademy(old,s);ageLeague(old,s);setupEuroSupercup(old,s);s.track=seasonStats(s);s.playerHistory=mergeCareerBooks(pastCareerBook(old),seasonCareerBook(old));s.recordsArchive=archiveRecords(old);loanReturns(old,s);contractsLeague(old,s);s.career.listed=Object.fromEntries(Object.entries(s.career.listed).filter(([i])=>{const p=registry(s).all[i];return p&&baseOwner(s,p)&&!Object.hasOwn(s.career.life.retired,i)}));pruneLineup(s);lockWages(s,s.t,wageCap(s,s.t));s.extras.historical=Object.fromEntries(cp.map(k=>[k,historical(old,k)]));ensureAcademy(s);refreshBids(s);aiListings(s,'Verano',names.filter(t=>t!==s.t));return s}
 const winner=g=>g.x>g.y?g.h:g.a;
 function table(S,k,ids){
  const rows=Object.fromEntries(ids.map(t=>[t,{t,p:0,w:0,f:0,c:0}]));
@@ -1299,11 +1299,57 @@ const teamRecordCats=[...recordCats,'Mayor victoria','Mayor derrota'];
 const recordValues=r=>[r[B.pts],r[B.oreb]+r[B.dreb],r[B.ast],r[B.stl],r[B.to]];
 const emptyRecords=()=>({coverage:[0,0,0],teams:Object.create(null),players:Object.create(null),byClub:Object.create(null)});
 const recordCache=new WeakMap();
-function collectRecords(s){
- const cached=recordCache.get(s.history);if(cached?.length===s.history.length&&cached?.archive===s.recordsArchive)return cached.data;
- const out=emptyRecords(), old=s.recordsArchive;
- const dict=x=>Object.assign(Object.create(null),x);
- if(old){out.coverage=old.coverage.slice();out.teams=dict(old.teams);out.players=dict(old.players);out.byClub=dict(old.byClub);}
+const recordDict=x=>Object.assign(Object.create(null),x);
+// Compact competition snapshots reuse the match and its two sides across all
+// record rows. Current-season match history stays in its original save format.
+function packCompetition(book){
+ const matches=[], ids=new Map();
+ const board=b=>Object.fromEntries(Object.entries(b).map(([key,row])=>[key,row.flatMap(r=>{
+  if(!r)return [null,null];
+  const [v,y,,date,h,a,x,z,t]=r,match=[y,date,h,a,x,z],id=JSON.stringify(match);
+  if(!ids.has(id)){ids.set(id,matches.length);matches.push(match)}
+  return [v,2*ids.get(id)+Number(t===a)];
+ })]));
+ return [book.coverage,matches,board(book.teams),board(book.players),Object.fromEntries(Object.entries(book.byClub).map(([t,b])=>[t,board(b)]))];
+}
+function unpackCompetition(k,[coverage,matches,teams,players,byClub]){
+ const board=b=>Object.fromEntries(Object.entries(b).map(([key,r])=>{
+  const row=[];
+  for(let j=0;j<r.length;j+=2){
+   if(r[j]===null){row.push(null);continue}
+   const side=r[j+1], [y,date,h,a,x,z]=matches[Math.floor(side/2)];
+   row.push([r[j],y,k,date,h,a,x,z,side%2?a:h]);
+  }
+  return [key,row];
+ }));
+ return {coverage,teams:board(teams),players:board(players),byClub:Object.fromEntries(Object.entries(byClub).map(([t,b])=>[t,board(b)]))};
+}
+const competitionSince=s=>s.recordsArchive?.byCompetition?.since??s.year;
+function legacyCompetition(a,k){
+ const board=b=>Object.fromEntries(Object.entries(b).flatMap(([key,row])=>{
+  const r=row.map(v=>v?.[2]===k?v:null);return r.some(Boolean)?[[key,r]]:[];
+ }));
+ return {...emptyRecords(),teams:board(a.teams),players:board(a.players),byClub:Object.fromEntries(Object.entries(a.byClub).map(([t,b])=>[t,board(b)]))};
+}
+function archiveRecords(s){
+ const byCompetition={since:competitionSince(s),data:Object.create(null)};
+ for(const k of cp){
+  const b=collectRecords(s,k);
+  if(b.coverage[0]||Object.keys(b.teams).length||Object.keys(b.players).length)byCompetition.data[k]=packCompetition(b);
+ }
+ return {...collectRecords(s),byCompetition};
+}
+function collectRecords(s,comp=''){
+ const old=s.recordsArchive;
+ let cached=recordCache.get(s.history);
+ if(!cached||cached.length!==s.history.length||cached.archive!==old){
+  cached={length:s.history.length,archive:old,data:Object.create(null)};recordCache.set(s.history,cached);
+ }
+ if(cached.data[comp])return cached.data[comp];
+ const packed=old?.byCompetition?.data[comp];
+ const prior=comp?(packed?unpackCompetition(comp,packed):old&&!old.byCompetition?legacyCompetition(old,comp):null):old;
+ const out=emptyRecords();
+ if(prior){out.coverage=prior.coverage.slice();out.teams=recordDict(prior.teams);out.players=recordDict(prior.players);out.byClub=recordDict(prior.byClub);}
  const playersById=registry(s).all, known=new Set(playersById.map(p=>p.row[0])), copied=new Set();
  function put(board,key,j,v,info){
   const row=board[key];if(row?.[j]&&row[j][0]>=v)return;
@@ -1312,6 +1358,7 @@ function collectRecords(s){
   next[j]=[v,...info];board[key]=next;
  }
  for(const g of s.history){
+  if(comp&&g.k!==comp)continue;
   const base=[s.year,g.k,g.date,g.h,g.a,g.x,g.y];out.coverage[0]++;
   if(g.box)out.coverage[1]++;else if(g.stats)out.coverage[2]++;
   const count=new Map();if(!g.box&&g.stats)for(const rows of g.stats)for(const [n] of rows)count.set(n,(count.get(n)??0)+1);
@@ -1319,7 +1366,7 @@ function collectRecords(s){
   for(const [i,t] of [g.h,g.a].entries()){
    const points=i?g.y:g.x, delta=i?g.y-g.x:g.x-g.y, teamInfo=[...base,t];
    put(out.teams,t,0,points,teamInfo);put(out.teams,t,delta>0?5:6,Math.abs(delta),teamInfo);
-   if(!copied.has(t)){out.byClub[t]=dict(out.byClub[t]);copied.add(t)}
+   if(!copied.has(t)){out.byClub[t]=recordDict(out.byClub[t]);copied.add(t)}
    if(g.box){
     const totals=[0,0,0,0,0];
     for(const r of g.box[i]){
@@ -1335,7 +1382,7 @@ function collectRecords(s){
    }
   }
  }
- recordCache.set(s.history,{length:s.history.length,archive:old,data:out});
+ cached.data[comp]=out;
  return out;
 }
 function validRecords(s){
@@ -1343,11 +1390,37 @@ function validRecords(s){
  const map=x=>x&&typeof x==='object'&&!Array.isArray(x), int=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
  const known=new Set(registry(s).all.map(p=>p.row[0]));
  if(!map(a)||!Array.isArray(a.coverage)||a.coverage.length!==3||!a.coverage.every(n=>int(n,0,(s.year-FIRST)*1500))||a.coverage[1]+a.coverage[2]>a.coverage[0])return false;
- const row=(r,len,t)=>Array.isArray(r)&&r.length>0&&r.length<=len&&r.some(v=>v!==null)&&r.every(v=>v===null||Array.isArray(v)&&v.length===9&&int(v[0],0,1000)&&int(v[1],FIRST,s.year-1)&&cp.includes(v[2])&&int(v[3],-30,400)&&names.includes(v[4])&&names.includes(v[5])&&v[4]!==v[5]&&int(v[6],0,250)&&int(v[7],0,250)&&v[6]!==v[7]&&(v[8]===v[4]||v[8]===v[5])&&(!t||v[8]===t));
- const panel=(obj,len,key,club)=>map(obj)&&Object.entries(obj).every(([n,r])=>key(n)&&row(r,len,club==='key'?n:club));
- return panel(a.teams,7,t=>names.includes(t),'key')&&panel(a.players,5,n=>known.has(n))&&map(a.byClub)&&Object.entries(a.byClub).every(([t,b])=>names.includes(t)&&panel(b,5,n=>known.has(n),t));
+ const match=(y,date,h,v,x,z)=>int(y,FIRST,s.year-1)&&int(date,-30,400)&&names.includes(h)&&names.includes(v)&&h!==v&&int(x,0,250)&&int(z,0,250)&&x!==z;
+ const row=(r,len,t)=>Array.isArray(r)&&r.length>0&&r.length<=len&&r.some(v=>v!==null)&&r.every(v=>v===null||Array.isArray(v)&&v.length===9&&int(v[0],0,1000)&&cp.includes(v[2])&&match(v[1],...v.slice(3,8))&&(v[8]===v[4]||v[8]===v[5])&&(!t||v[8]===t));
+ const panel=(obj,len,key,club,check)=>map(obj)&&Object.entries(obj).every(([n,r])=>key(n)&&check(r,len,club==='key'?n:club));
+ const boards=(teams,players,byClub,check)=>panel(teams,7,t=>names.includes(t),'key',check)&&panel(players,5,n=>known.has(n),null,check)&&map(byClub)&&Object.entries(byClub).every(([t,b])=>names.includes(t)&&panel(b,5,n=>known.has(n),t,check));
+ if(!boards(a.teams,a.players,a.byClub,row))return false;
+ const c=a.byCompetition;
+ if(c===undefined)return true;
+ if(!map(c)||!int(c.since,FIRST,s.year-1)||!map(c.data))return false;
+ const counts=[0,0,0];
+ for(const [k,b] of Object.entries(c.data)){
+  if(!cp.includes(k)||!Array.isArray(b)||b.length!==5)return false;
+  const [coverage,matches,teams,players,byClub]=b;
+  if(!Array.isArray(coverage)||coverage.length!==3||!coverage.every((n,j)=>int(n,0,a.coverage[j]))||coverage[1]+coverage[2]>coverage[0]||!Array.isArray(matches)||matches.length>a.coverage[0]||!matches.every(m=>Array.isArray(m)&&m.length===6&&match(...m)))return false;
+  coverage.forEach((n,j)=>{counts[j]+=n});
+  const packedRow=(r,len,t)=>{
+   if(!Array.isArray(r)||!r.length||r.length%2||r.length>len*2)return false;
+   let found=false;
+   for(let i=0;i<r.length;i+=2){
+    const v=r[i], ref=r[i+1];
+    if(v===null&&ref===null)continue;
+    if(!int(v,0,1000)||!int(ref,0,matches.length*2-1)||(t&&matches[Math.floor(ref/2)][2+ref%2]!==t))return false;
+    found=true;
+   }
+   return found;
+  };
+  if(!boards(teams,players,byClub,packedRow))return false;
+ }
+ return counts.every((n,j)=>c.since===FIRST?n===a.coverage[j]:n<=a.coverage[j]);
 }
-let recordMode='team', recordClub='', recordPlayer='', recordQuery='', recordBack='more';
+let recordMode='team', recordClub='', recordComp='', recordPlayer='', recordQuery='', recordBack='more';
+const recordBoard=(data,club)=>recordMode==='players'?data.players:data.byClub[club]??{};
 function recordDetails(cats,row){
  return cats.map((label,j)=>{const r=row?.[j];if(!r)return `<div class="listrow"><span>${label}</span><span class="meta">Sin dato</span></div>`;
   const [v,y,k,date,h,a,x,z,t]=r;
@@ -1364,11 +1437,13 @@ function recordPlayerList(board,q){
  return matched.length?matched.slice(0,24).map(n=>`<div class="listrow"><b>${es(n)}</b>${btn('recordPlayer','Ver topes','secondary',n)}</div>`).join('')+(matched.length>24?`<p class="hint">Mostrando 24 de ${matched.length}. Escribe un nombre para acotar la lista.</p>`:''):'<p class="hint">No hay jugadores con ese nombre y partidos registrados.</p>';
 }
 function recordsScreen(){
- const data=collectRecords(S), club=recordClub||S.t, league=recordMode==='players', team=recordMode==='team';
- const board=league?data.players:data.byClub[club]??{}, player=Object.hasOwn(board,recordPlayer)?recordPlayer:'';
- const info=`${data.coverage[0]} partidos con marcador · ${data.coverage[1]} con ficha completa${data.coverage[2]?` · ${data.coverage[2]} con anotación parcial`:''}. Los topes no incluyen temporadas antiguas que solo conservan totales.`;
+ const data=collectRecords(S,recordComp), club=recordClub||S.t, league=recordMode==='players', team=recordMode==='team';
+ const board=recordBoard(data,club), player=Object.hasOwn(board,recordPlayer)?recordPlayer:'';
+ const since=competitionSince(S), coverage=`${data.coverage[0]} partidos con marcador · ${data.coverage[1]} con ficha completa${data.coverage[2]?` · ${data.coverage[2]} con anotación parcial`:''}`;
+ const info=recordComp&&since>FIRST?`${coverage} desde ${season(since)}. De las temporadas anteriores solo se muestran los topes conservados de esta competición; puede que falten marcas.`:`${coverage}. Los topes no incluyen temporadas antiguas que solo conservan totales.`;
+ const compSelector=`<label class="field mt" for="recordComp">Competición</label><select class="select" id="recordComp"><option value="">Todas las competiciones</option>${cp.map(k=>`<option value="${k}" ${recordComp===k?'selected':''}>${K[k]}</option>`).join('')}</select>`;
  const selector=`<label class="field mt" for="recordClub">Equipo</label><select class="select" id="recordClub">${names.slice().sort(rankName).map(t=>`<option value="${es(t)}" ${club===t?'selected':''}>${es(t)}</option>`).join('')}</select>`;
- return `<section class="card hallHero recordUI"><div class="boxback">${btn('recordsBack','‹ Volver')}</div><div class="eyebrow">Máximos en un partido</div><h2 class="mt">Récords</h2><div class="filters mt">${toggle('recordMode','Por equipo',recordMode,'team')}${toggle('recordMode','Por jugador',recordMode,'players')}${toggle('recordMode','Jugadores del club',recordMode,'club')}</div>${league?'':selector}<p class="hint">${info}</p><p class="footnote">Robos y recuperaciones son la misma estadística en el juego.</p></section>${team?`<section class="card recordUI"><h3>${es(club)} · Topes colectivos</h3>${recordDetails(teamRecordCats,data.teams[club])}</section>`:player?`<section class="card recordUI"><div class="boxback">${btn('recordPlayer','‹ Volver a jugadores')}</div><h3>${es(player)}</h3><p class="meta">${league?'Todos sus equipos':es(club)}</p>${recordDetails(recordCats,board[player])}</section>`:`<section class="card recordUI"><h3>${league?'Mejores marcas de la partida':`Mejores marcas · ${es(club)}`}</h3>${recordLeaders(board)}</section><section class="card recordUI"><label class="field" for="recordSearch">Buscar jugador</label><input type="search" class="search" id="recordSearch" value="${es(recordQuery)}" placeholder="Nombre del jugador"><div id="recordPlayers">${recordPlayerList(board,recordQuery)}</div></section>`}`;
+ return `<section class="card hallHero recordUI"><div class="boxback">${btn('recordsBack','‹ Volver')}</div><div class="eyebrow">Máximos en un partido</div><h2 class="mt">Récords</h2><div class="filters mt">${toggle('recordMode','Por equipo',recordMode,'team')}${toggle('recordMode','Por jugador',recordMode,'players')}${toggle('recordMode','Jugadores del club',recordMode,'club')}</div>${compSelector}${league?'':selector}<p class="hint">${info}</p><p class="footnote">Robos y recuperaciones son la misma estadística en el juego.</p></section>${team?`<section class="card recordUI"><h3>${es(club)} · Topes colectivos</h3>${recordDetails(teamRecordCats,data.teams[club])}</section>`:player?`<section class="card recordUI"><div class="boxback">${btn('recordPlayer','‹ Volver a jugadores')}</div><h3>${es(player)}</h3><p class="meta">${league?'Todos sus equipos':es(club)}</p>${recordDetails(recordCats,board[player])}</section>`:`<section class="card recordUI"><h3>${league?'Mejores marcas de la partida':`Mejores marcas · ${es(club)}`}</h3>${recordLeaders(board)}</section><section class="card recordUI"><label class="field" for="recordSearch">Buscar jugador</label><input type="search" class="search" id="recordSearch" value="${es(recordQuery)}" placeholder="Nombre del jugador"><div id="recordPlayers">${recordPlayerList(board,recordQuery)}</div></section>`}`;
 }
 function validCareerBook(s){
  const b=s.playerHistory;
@@ -1466,7 +1541,7 @@ function tableEntry(){return `<section class="card careerNav"><div class="filter
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.6</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>8 competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.7</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>8 competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  const missing=S&&!storageOK?'<div role="status" class="notice">Este navegador no permite guardar la partida aquí. Mantén abierta esta pestaña o usa la versión alojada.</div>':'';
  $('#app').innerHTML=missing+(S&&screen==='home'?celebrationCard():'')+(!S?pickerScreen():({home,records:recordsScreen,contracts:contractsScreen,careerRanking,calendar:calScreen,table:tableEntry,team:teamScreen,tactics:tacticsScreen,career:careerScreen,hall:hallScreen,info:infoScreen,more:moreScreen,stats:statsScreen,headlines:headlinesScreen,box:boxScreen,player:playerScreen})[screen]());
  $('#bar').className='sticky '+(S?'bottom':'');
@@ -1823,7 +1898,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  case 'backBox':screen=boxBack;render();window.scrollTo(0,boxScroll);document.querySelector(`[data-do="openBox"][data-v="${boxIndex}"]`)?.focus({preventScroll:true});break;
  case 'boxTeam':boxTeam=Number(v);render();document.querySelector(`[data-do="boxTeam"][data-v="${v}"]`)?.focus({preventScroll:true});break;
  case 'boxGroup':if(Object.hasOwn(boxGroups,v)){boxGroup=v;render();document.querySelector(`[data-do="boxGroup"][data-v="${v}"]`)?.focus({preventScroll:true})}break;
- case 'openRecords':recordBack=screen;recordClub=names.includes(v)?v:S.t;recordMode='team';recordQuery='';recordPlayer='';screen='records';render(true);break;
+ case 'openRecords':recordBack=screen;recordClub=names.includes(v)?v:S.t;recordMode='team';recordComp='';recordQuery='';recordPlayer='';screen='records';render(true);break;
  case 'recordsBack':screen=recordBack;render(true);break;
  case 'recordMode':recordMode=v;recordQuery='';recordPlayer='';render(true);break;
  case 'recordPlayer':recordPlayer=v;render(true);break;
@@ -1915,7 +1990,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  }
 });
 document.addEventListener('input',e=>{
- if(e.target.id==='recordSearch'){recordQuery=e.target.value;const r=collectRecords(S);$('#recordPlayers').innerHTML=recordPlayerList(recordMode==='players'?r.players:r.byClub[recordClub||S.t]??{},recordQuery);return;}if(e.target.id==='findClub'){query=e.target.value;$('#listTeams').innerHTML=pickerList()}if(e.target.id==='statSearch'){statQuery=e.target.value;totalOffset=0;$('#statResults').innerHTML=statsResults()}if(e.target.id==='marketSearch'){marketQuery=e.target.value;marketOffset=0;marketSelected=null;$('#marketResults').innerHTML=marketResults()}});
+ if(e.target.id==='recordSearch'){recordQuery=e.target.value;const r=collectRecords(S,recordComp);$('#recordPlayers').innerHTML=recordPlayerList(recordBoard(r,recordClub||S.t),recordQuery);return;}if(e.target.id==='findClub'){query=e.target.value;$('#listTeams').innerHTML=pickerList()}if(e.target.id==='statSearch'){statQuery=e.target.value;totalOffset=0;$('#statResults').innerHTML=statsResults()}if(e.target.id==='marketSearch'){marketQuery=e.target.value;marketOffset=0;marketSelected=null;$('#marketResults').innerHTML=marketResults()}});
 document.addEventListener('change',async e=>{const f=e.target;
  if(f.dataset.lineup&&S&&lineupChoice(S,f.dataset.lineup,Number(f.dataset.slot),f.value)){save();render();document.getElementById(f.id)?.focus({preventScroll:true});}
  if(f.id.startsWith('plan-')){const key=f.id.slice(5);if(Object.hasOwn(plans,key)&&Object.hasOwn(plans[key],f.value)){S.plan={...planOf(S),[key]:f.value,...(key==='rot'?{minutes:{}}:{})};save();render();document.getElementById('plan-'+key)?.focus({preventScroll:true});}}
@@ -1923,7 +1998,8 @@ document.addEventListener('change',async e=>{const f=e.target;
  if(f.id==='careerClub'&&(!f.value||names.includes(f.value))){careerClub=f.value;render();$('#careerClub').focus({preventScroll:true});}
  if(f.id==='careerSort'&&careerStats.some(([, ,i])=>i===Number(f.value))){careerOrder=Number(f.value);render();$('#careerSort').focus({preventScroll:true});}
  if(f.id==='totalSort'){totalSort=f.value;totalOffset=0;$('#statResults').innerHTML=totalsResult()}
- if(f.id==='recordClub'&&names.includes(f.value)){recordClub=f.value;recordPlayer='';recordQuery='';render()}
+ if(f.id==='recordClub'&&names.includes(f.value)){recordClub=f.value;recordPlayer='';recordQuery='';render();$('#recordClub').focus({preventScroll:true})}
+ if(f.id==='recordComp'&&(!f.value||cp.includes(f.value))){recordComp=f.value;if(!Object.hasOwn(recordBoard(collectRecords(S,recordComp),recordClub||S.t),recordPlayer))recordPlayer='';render();$('#recordComp').focus({preventScroll:true})}
  if(f.id==='recordYear'){recordYear=Number(f.value);render()}
  if(f.id==='teamView'){teamView=f.value;rosterView='';render()}
  if(f.id==='import'&&f.files.length){try{if(f.files[0].size>4500000)throw Error();const restored=readSave(JSON.parse(await f.files[0].text()));if(!restored)throw Error();if(S&&!window.confirm('¿Sustituir la partida actual por la copia?')){f.value='';return}S=restored;careerClub='';teamView='';rosterView='';screen='home';filter=defaultComp();save();render(true)}catch{f.value='';$('#status').textContent='No se pudo cargar esa copia. La partida actual sigue intacta.'}}
