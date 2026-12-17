@@ -1284,7 +1284,7 @@ function validStreaks(s){
 let streakComp=allStreaks, streakClub='', streakBack='more';
 function streaksScreen(){
  const now=seasonStreaks(S)[streakComp], history=streakBoard(S,streakComp), since=streakSince(S,streakComp), all=streakComp===allStreaks, label=streakLabel(streakComp);
- const clubs=Object.keys(history).filter(t=>!streakClub||t===streakClub).sort(rankName);
+ const clubs=Object.keys(history).filter(t=>!streakClub||t===streakClub).sort((a,b)=>(now[b]?.[1]??0)-(now[a]?.[1]??0)||(now[a]?.[2]??0)-(now[b]?.[2]??0)||(history[b]?.[1]??0)-(history[a]?.[1]??0)||rankName(a,b));
  const values=r=>r?`<td>${r[1]}</td><td>${r[2]}</td>`:'<td>—</td><td>—</td>';
  const compOptions=streakComps.map(k=>`<option value="${k}" ${k===streakComp?'selected':''}>${streakLabel(k)}</option>`).join('');
  const clubOptions=names.slice().sort(rankName).map(t=>`<option value="${es(t)}" ${t===streakClub?'selected':''}>${es(t)}</option>`).join('');
@@ -1755,7 +1755,7 @@ function tableEntry(){return `<section class="card careerNav"><div class="filter
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.9.5</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>8 competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.9.6</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>8 competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  const missing=S&&!storageOK?'<div role="status" class="notice">Este navegador no permite guardar la partida aquí. Mantén abierta esta pestaña o usa la versión alojada.</div>':'';
  $('#app').innerHTML=missing+(S&&screen==='home'?celebrationCard():'')+(!S?pickerScreen():({home,moves:movesScreen,records:recordsScreen,contracts:contractsScreen,careerRanking,calendar:calScreen,table:tableEntry,team:teamScreen,tactics:tacticsScreen,career:careerScreen,hall:hallScreen,info:infoScreen,more:moreScreen,stats:statsScreen,headlines:headlinesScreen,box:boxScreen,player:playerScreen,streaks:streaksScreen})[screen]());
  $('#bar').className='sticky '+(S?'bottom':'');
