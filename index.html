@@ -1234,15 +1234,19 @@ const avgDisplay=n=>n.toLocaleString('es-ES',{maximumFractionDigits:1,minimumFra
 function statsScreen(){return `<section class="card hallHero"><div class="eyebrow">Temporada ${season(S.year)}</div><h2 class="mt">Estadísticas</h2><p class="hint">Consulta los promedios o clasifica a equipos y jugadores por sus totales.</p><div class="filters statmodes mt">${toggle('statMode','Promedios',statMode,'average')}${toggle('statMode','Equipos',statMode,'teams')}${toggle('statMode','Jugadores',statMode,'players')}</div><div class="filters mt">${cp.map(k=>toggle('statComp',K[k],statComp,k)).join('')}</div></section>${statMode!=='average'?totalsScreen():`<section class="card"><h3>Líderes · ${K[statComp]}</h3>${S.track.legacy?'<p class="footnote">Los promedios de los partidos importados pueden incluir estimaciones.</p>':''}<label for="statSearch" class="srOnly">Buscar jugador o club</label><input class="search" id="statSearch" type="search" placeholder="Buscar jugador o club" value="${es(statQuery)}"><div class="filters mt">${Object.entries({pp:'Puntos',rp:'Rebotes',ap:'Asistencias'}).map(([k,l])=>toggle('statMetric',l,statMetric,k)).join('')}</div><div id="statResults" class="mt">${statsResults()}</div></section>`}`;}
 // A streak summary is [games, best wins, best losses, signed first run, signed last run].
 // Keeping the two boundary runs lets an all-time streak span covered seasons.
+const allStreaks='all', streakComps=[allStreaks,...cp];
+const streakLabel=k=>k===allStreaks?'Todas las competiciones':K[k];
+const streakSince=(s,k)=>(k===allStreaks?s.streakArchive?.all?.since:s.streakArchive?.since)??s.year;
 const streakCache=new WeakMap();
 function seasonStreaks(s){
  const cached=streakCache.get(s.history);
  if(cached?.length===s.history.length)return cached.data;
- const data=Object.fromEntries(cp.map(k=>[k,Object.create(null)]));
+ const data=Object.fromEntries(streakComps.map(k=>[k,Object.create(null)]));
+ // Saved match order breaks ties when games share a date.
  for(const g of s.history.slice().sort((a,b)=>a.date-b.date)){
   const win=winner(g);
-  for(const t of [g.h,g.a]){
-   const x=data[g.k][t]??=[0,0,0,0,0], sign=t===win?1:-1;
+  for(const k of [g.k,allStreaks])for(const t of [g.h,g.a]){
+   const x=data[k][t]??=[0,0,0,0,0], sign=t===win?1:-1;
    if(x[0]===Math.abs(x[3])&&(!x[0]||Math.sign(x[3])===sign))x[3]+=sign;
    x[0]++;x[4]=Math.sign(x[4])===sign?x[4]+sign:sign;
    const j=sign===1?1:2;x[j]=Math.max(x[j],Math.abs(x[4]));
@@ -1257,32 +1261,35 @@ function joinStreaks(a,b){
   bridge&&Math.abs(a[3])===a[0]?bridge:a[3],bridge&&Math.abs(b[4])===b[0]?bridge:b[4]];
 }
 function streakBoard(s,k){
- const past=s.streakArchive?.data[k], current=seasonStreaks(s)[k];
+ const past=k===allStreaks?s.streakArchive?.all?.clubs:s.streakArchive?.data[k], current=seasonStreaks(s)[k];
  const clubs=new Set([...Object.keys(past??{}),...Object.keys(current)]);
  return Object.fromEntries([...clubs].map(t=>[t,joinStreaks(past?.[t],current[t])]));
 }
 function archiveStreaks(s){
- return {since:s.streakArchive?.since??s.year,data:Object.fromEntries(cp.map(k=>[k,streakBoard(s,k)]))};
+ return {since:streakSince(s,'a'),data:Object.fromEntries(cp.map(k=>[k,streakBoard(s,k)])),
+  all:{since:streakSince(s,allStreaks),clubs:streakBoard(s,allStreaks)}};
 }
 function validStreaks(s){
  const a=s.streakArchive;if(a===undefined)return true;
  const map=x=>x&&typeof x==='object'&&!Array.isArray(x);
- if(!map(a)||!Number.isInteger(a.since)||a.since<FIRST||a.since>=s.year||!map(a.data)||Object.keys(a.data).length!==cp.length)return false;
- return cp.every(k=>map(a.data[k])&&Object.entries(a.data[k]).every(([t,x])=>{
+ const validSince=year=>Number.isInteger(year)&&year>=FIRST&&year<s.year;
+ const validBoard=(board,since)=>map(board)&&Object.entries(board).every(([t,x])=>{
   if(!names.includes(t)||!Array.isArray(x)||x.length!==5||!x.every(Number.isSafeInteger))return false;
   const [n,w,l,first,last]=x;
-  return n>=1&&n<=(s.year-a.since)*1500&&w>=0&&l>=0&&w+l>=1&&w+l<=n&&[first,last].every(r=>r!==0&&(r>0?r<=w:-r<=l));
- }));
+  return n>=1&&n<=(s.year-since)*1500&&w>=0&&l>=0&&w+l>=1&&w+l<=n&&[first,last].every(r=>r!==0&&(r>0?r<=w:-r<=l));
+ });
+ if(!map(a)||!validSince(a.since)||!map(a.data)||Object.keys(a.data).length!==cp.length||!cp.every(k=>validBoard(a.data[k],a.since)))return false;
+ return a.all===undefined||map(a.all)&&validSince(a.all.since)&&a.all.since>=a.since&&validBoard(a.all.clubs,a.all.since);
 }
-let streakComp='a', streakClub='', streakBack='more';
+let streakComp=allStreaks, streakClub='', streakBack='more';
 function streaksScreen(){
- const now=seasonStreaks(S)[streakComp], history=streakBoard(S,streakComp), since=S.streakArchive?.since??S.year;
+ const now=seasonStreaks(S)[streakComp], history=streakBoard(S,streakComp), since=streakSince(S,streakComp), all=streakComp===allStreaks, label=streakLabel(streakComp);
  const clubs=Object.keys(history).filter(t=>!streakClub||t===streakClub).sort(rankName);
  const values=r=>r?`<td>${r[1]}</td><td>${r[2]}</td>`:'<td>—</td><td>—</td>';
- const compOptions=cp.map(k=>`<option value="${k}" ${k===streakComp?'selected':''}>${K[k]}</option>`).join('');
+ const compOptions=streakComps.map(k=>`<option value="${k}" ${k===streakComp?'selected':''}>${streakLabel(k)}</option>`).join('');
  const clubOptions=names.slice().sort(rankName).map(t=>`<option value="${es(t)}" ${t===streakClub?'selected':''}>${es(t)}</option>`).join('');
- const table=clubs.length?`<div class="streakTable"><table class="tab" aria-label="Mejores rachas de ${K[streakComp]}"><colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup><thead><tr><th rowspan="2" scope="col" class="l">Equipo</th><th colspan="2" scope="colgroup">Temporada</th><th colspan="2" scope="colgroup">Histórico</th></tr><tr>${'<th scope="col"><abbr title="Victorias">V</abbr></th><th scope="col"><abbr title="Derrotas">D</abbr></th>'.repeat(2)}</tr></thead><tbody>${clubs.map(t=>`<tr class="${t===S.t?'mine':''}"><th scope="row" class="l">${es(t)}</th>${values(now[t])}${values(history[t])}</tr>`).join('')}</tbody></table></div>`:'<p class="hint">No hay partidos guardados para este filtro.</p>';
- return `<section class="card hallHero"><div class="boxback">${btn('streaksBack','‹ Volver')}</div><div class="eyebrow">Mejores rachas · ${season(S.year)}</div><h2 class="mt">Rachas por equipo</h2><p class="hint">Victorias (V) y derrotas (D) seguidas en la misma competición, incluidas las eliminatorias.</p><div class="streakFilters mt"><label class="field" for="streakComp">Competición<select id="streakComp" class="select">${compOptions}</select></label><label class="field" for="streakClub">Equipo<select id="streakClub" class="select"><option value="">Todos los equipos</option>${clubOptions}</select></label></div></section><section class="card"><h3>${K[streakComp]}</h3><p class="hint">Temporada ${season(S.year)} · El histórico incluye la temporada en juego y puede enlazar partidos de temporadas distintas.</p>${table}${since>FIRST?`<p class="footnote">Histórico desde ${season(since)}. Las temporadas anteriores no guardaron el orden de los partidos.</p>`:''}</section>`;
+ const table=clubs.length?`<div class="streakTable"><table class="tab" aria-label="Mejores rachas · ${label}"><colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup><thead><tr><th rowspan="2" scope="col" class="l">Equipo</th><th colspan="2" scope="colgroup">Temporada</th><th colspan="2" scope="colgroup">Histórico</th></tr><tr>${'<th scope="col"><abbr title="Victorias">V</abbr></th><th scope="col"><abbr title="Derrotas">D</abbr></th>'.repeat(2)}</tr></thead><tbody>${clubs.map(t=>`<tr class="${t===S.t?'mine':''}"><th scope="row" class="l">${es(t)}</th>${values(now[t])}${values(history[t])}</tr>`).join('')}</tbody></table></div>`:'<p class="hint">No hay partidos guardados para este filtro.</p>';
+ return `<section class="card hallHero"><div class="boxback">${btn('streaksBack','‹ Volver')}</div><div class="eyebrow">Mejores rachas · ${season(S.year)}</div><h2 class="mt">Rachas por equipo</h2><p class="hint">Victorias (V) y derrotas (D) seguidas por orden de partido, incluidas las eliminatorias.${all?' Cambiar de competición no corta la racha.':''}</p><div class="streakFilters mt"><label class="field" for="streakComp">Competición<select id="streakComp" class="select">${compOptions}</select></label><label class="field" for="streakClub">Equipo<select id="streakClub" class="select"><option value="">Todos los equipos</option>${clubOptions}</select></label></div></section><section class="card"><h3>${label}</h3><p class="hint">Temporada ${season(S.year)} · El histórico incluye la temporada en juego y puede enlazar partidos de temporadas distintas.</p>${table}${since>FIRST?`<p class="footnote">Histórico desde ${season(since)}. ${all?'No hay datos suficientes para combinar las competiciones de temporadas anteriores.':'Las temporadas anteriores no guardaron el orden de los partidos.'}</p>`:''}</section>`;
 }
 
 function historicScreen(){
@@ -1748,7 +1755,7 @@ function tableEntry(){return `<section class="card careerNav"><div class="filter
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.9.4</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>8 competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.9.5</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>8 competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  const missing=S&&!storageOK?'<div role="status" class="notice">Este navegador no permite guardar la partida aquí. Mantén abierta esta pestaña o usa la versión alojada.</div>':'';
  $('#app').innerHTML=missing+(S&&screen==='home'?celebrationCard():'')+(!S?pickerScreen():({home,moves:movesScreen,records:recordsScreen,contracts:contractsScreen,careerRanking,calendar:calScreen,table:tableEntry,team:teamScreen,tactics:tacticsScreen,career:careerScreen,hall:hallScreen,info:infoScreen,more:moreScreen,stats:statsScreen,headlines:headlinesScreen,box:boxScreen,player:playerScreen,streaks:streaksScreen})[screen]());
  $('#bar').className='sticky '+(S?'bottom':'');
@@ -2177,7 +2184,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  case 'backBox':screen=boxBack;render();window.scrollTo(0,boxScroll);document.querySelector(`[data-do="openBox"][data-v="${boxIndex}"]`)?.focus({preventScroll:true});break;
  case 'boxTeam':boxTeam=Number(v);render();document.querySelector(`[data-do="boxTeam"][data-v="${v}"]`)?.focus({preventScroll:true});break;
  case 'boxGroup':if(Object.hasOwn(boxGroups,v)){boxGroup=v;render();document.querySelector(`[data-do="boxGroup"][data-v="${v}"]`)?.focus({preventScroll:true})}break;
- case 'openStreaks':streakBack=screen;streakComp=cp.includes(v)?v:(filter||defaultComp());streakClub='';screen='streaks';render(true);break;
+ case 'openStreaks':streakBack=screen;streakComp=streakComps.includes(v)?v:allStreaks;streakClub='';screen='streaks';render(true);break;
  case 'streaksBack':screen=streakBack;render(true);break;
  case 'openRecords':recordBack=screen;recordClub=names.includes(v)?v:'*';recordMode='team';recordComp='';recordQuery='';recordPlayer='';screen='records';render(true);break;
  case 'recordsBack':screen=recordBack;render(true);break;
@@ -2282,7 +2289,7 @@ document.addEventListener('change',async e=>{const f=e.target;
  if(f.id==='totalSort'){totalSort=f.value;totalOffset=0;$('#statResults').innerHTML=totalsResult()}
  if(f.id==='recordClub'&&(names.includes(f.value)||f.value==='*'&&recordMode==='team')){recordClub=f.value;recordPlayer='';recordQuery='';render();$('#recordClub').focus({preventScroll:true})}
  if(f.id==='recordComp'&&(!f.value||cp.includes(f.value))){recordComp=f.value;if(!Object.hasOwn(recordBoard(collectRecords(S,recordComp),curClub()),recordPlayer))recordPlayer='';render();$('#recordComp').focus({preventScroll:true})}
- if(f.id==='streakComp'&&cp.includes(f.value)){streakComp=f.value;render();$('#streakComp').focus({preventScroll:true})}
+ if(f.id==='streakComp'&&streakComps.includes(f.value)){streakComp=f.value;render();$('#streakComp').focus({preventScroll:true})}
  if(f.id==='streakClub'&&(!f.value||names.includes(f.value))){streakClub=f.value;render();$('#streakClub').focus({preventScroll:true})}
  if(f.id==='recordYear'){recordYear=Number(f.value);render()}
  if(f.id==='movesYear'){movesYear=Number(f.value);movesLimit=30;render();$('#movesYear').focus({preventScroll:true})}
