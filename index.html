@@ -524,10 +524,10 @@ const F={pf:16,fd:17,ba:18};
 const hasFullVal=r=>r.length===19;
 const boxVal=r=>r[B.pts]+r[B.oreb]+r[B.dreb]+r[B.ast]+r[B.stl]+r[B.blk]+(r[F.fd]??0)-r[B.to]-(r[B.a2]-r[B.m2])-(r[B.a3]-r[B.m3])-(r[B.fta]-r[B.ft])-(r[F.pf]??0)-(r[F.ba]??0);
 const valNote='Valoración ACB: puntos, rebotes, asistencias, robos, tapones a favor y faltas recibidas, menos tiros fallados (también los libres), pérdidas, tapones recibidos y faltas cometidas.';
-const oldValNote='* Valoración parcial: en las fichas antiguas no constan las faltas ni los tapones recibidos. Los partidos sin ficha detallada no tienen valoración.';
+const oldValNote='Valoración parcial: en las fichas antiguas no constan las faltas ni los tapones recibidos. Los partidos sin ficha detallada no tienen valoración.';
 const noStat=' <span aria-label="Sin datos">—</span>'.trim();
-const valText=(value,partial=false)=>value==null?noStat:`${sf(value)}${partial?'*':''}`;
-const avgValText=(total,count,full)=>count?`${avgDisplay(total/count)}${full<count?'*':''}`:noStat;
+const valText=value=>value==null?noStat:sf(value);
+const avgValText=(total,count,full)=>count?avgDisplay(total/count):noStat;
 const sumBox=(rows,idx)=>rows.reduce((s,r)=>s+r[idx],0);
 const weighted=(weights,rng)=>{let v=rng()*weights.reduce((s,w)=>s+w,0);for(let i=0;i<weights.length-1;i++){v-=weights[i];if(v<0)return i}return weights.length-1};
 const statInt=(x,rng)=>Math.floor(Math.max(0,x)+rng());
@@ -1425,16 +1425,16 @@ function totals(s,k){
 }
 const statFormat=new Intl.NumberFormat('es-ES');
 const sf=n=>statFormat.format(n);
-const hi5=[['MIN','Minutos'],['PTS','Puntos'],['VAL','Valoración'],['TC','Tiros de campo'],['T2','Tiros de dos'],['T3','Triples'],['TL','Tiros libres'],['RO','Rebotes ofensivos'],['RD','Rebotes defensivos'],['REB','Rebotes totales'],['AST','Asistencias'],['ROB','Robos'],['TAP','Tapones'],['PER','Pérdidas'],['+/−','Más/menos'],['FC','Faltas cometidas'],['FR','Faltas recibidas'],['TR','Tapones recibidos']];
+const hi5=[['MIN','Minutos'],['PTS','Puntos'],['TC','Tiros de campo'],['T2','Tiros de dos'],['T3','Triples'],['TL','Tiros libres'],['RO','Rebotes ofensivos'],['RD','Rebotes defensivos'],['REB','Rebotes totales'],['AST','Asistencias'],['ROB','Robos'],['TAP','Tapones'],['PER','Pérdidas'],['VAL','Valoración'],['+/−','Más/menos'],['FC','Faltas cometidas'],['FR','Faltas recibidas'],['TR','Tapones recibidos']];
 const statHead5=hi5.map(([short,long])=>`<abbr title="${long}">${short}</abbr>`);
-const statValues=x=>[sf(x[1]),sf(x[2]),valText(x[B.val],x[23]<x[24]),`${sf(x[B.fg])}/${sf(x[B.fga])}`,`${sf(x[3])}/${sf(x[4])}`,`${sf(x[5])}/${sf(x[6])}`,`${sf(x[7])}/${sf(x[8])}`,sf(x[9]),sf(x[10]),sf(x[B.reb]),sf(x[11]),sf(x[12]),sf(x[13]),sf(x[14]),signed(x[15]),...([B.pf,B.fd,B.ba].map(i=>x[23]?`${sf(x[i])}${x[23]<x[24]?'*':''}`:noStat))];
-const statCells=x=>statValues(x).map((v,i)=>`<td${[1,2].includes(i)?' class="focusstat"':''}>${v}</td>`).join('');
+const statValues=x=>[sf(x[1]),sf(x[2]),`${sf(x[B.fg])}/${sf(x[B.fga])}`,`${sf(x[3])}/${sf(x[4])}`,`${sf(x[5])}/${sf(x[6])}`,`${sf(x[7])}/${sf(x[8])}`,sf(x[9]),sf(x[10]),sf(x[B.reb]),sf(x[11]),sf(x[12]),sf(x[13]),sf(x[14]),valText(x[B.val],x[23]<x[24]),signed(x[15]),...([B.pf,B.fd,B.ba].map(i=>x[23]?`${sf(x[i])}${x[23]<x[24]?'*':''}`:noStat))];
+const statCells=x=>statValues(x).map((v,i)=>`<td${[1,13].includes(i)?' class="focusstat"':''}>${v}</td>`).join('');
 const statLegend5=`<p class="footnote">Tiros: anotados/intentos. RO/RD: rebotes ofensivos/defensivos. +/−: diferencia de puntos con el jugador en pista.</p>`;
 function wide5(name,extras,body){return `<p class="swipecue">Desliza la tabla para ver todas las columnas →</p><div class="tabScroll wide5" tabindex="0" role="region" aria-label="${es(name)}"><table class="tab"><thead><tr><th scope="col">${es(name)}</th>${extras.concat(statHead5).map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`}
-const boxGroups={summary:['Resumen',[0,1,2,9,10,14]],shooting:['Tiros',[3,4,5,6]],other:['Más datos',[7,8,11,12,13]],fouls:['Faltas', [16,17,18]]};
+const boxGroups={summary:['Resumen',[0,1,8,9,13,14]],shooting:['Tiros',[2,3,4,5]],other:['Más datos',[6,7,10,11,12]],fouls:['Faltas', [16,17,18]]};
 function boxStatTable(list,players,total){
  const columns=boxGroups[boxGroup][1];
- const cells=x=>{const values=statValues(x);return columns.map(i=>`<td${[1,2].includes(i)?' class="focusstat"':''}>${values[i]}</td>`).join('')};
+ const cells=x=>{const values=statValues(x);return columns.map(i=>`<td${[1,13].includes(i)?' class="focusstat"':''}>${values[i]}</td>`).join('')};
  const items=list.map(r=>{const n=players[r[0]].row[0];return `<tr><th scope="row">${es(n)}<small class="junior">${positionLabel(n)}</small></th>${cells(addTotal(countTotal(),r))}</tr>`}).join('');
  return `<div class="boxCompact"><table class="tab" aria-label="${boxGroups[boxGroup][0]}: estadísticas por jugador"><thead><tr><th scope="col">Jugador</th>${columns.map(i=>`<th scope="col">${statHead5[i]}</th>`).join('')}</tr></thead><tbody>${items}<tr class="totalrow"><th scope="row">Total equipo</th>${cells(total)}</tr></tbody></table></div>`;
 }
@@ -2005,7 +2005,7 @@ function tableEntry(){return `<section class="card careerNav tableNav"><div clas
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.14.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.14.1</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
@@ -2219,7 +2219,7 @@ function currentRecord(s){
  const q=s.seeds?.a?qualifyEurope(s):null;
  return {year:s.year,winners:s.winners,mine:s.track.mine,awards:awardsCache.get(s),legacy:s.track.legacy,europe:q?.draw??null,complete:!pending(s).length,rules:'champions',euroDisplaced:q?[q.droppedE,q.droppedC]:null};
 }
-const awardPlayer=([n,t,age,g,pp,def,rp,ap,val,partial],asDef=false)=>`<div><b>${es(n)}</b><div class="meta">${clubLine(t)} · ${age} años · ${g} PJ${asDef?` · ${avgDisplay(def)} índ. def.`:''}</div><div class="meta awardStats" aria-label="Estadísticas por partido"><span>${avgDisplay(pp)} PTS</span><span>${rp==null?noStat:avgDisplay(rp)} REB</span><span>${ap==null?noStat:avgDisplay(ap)} AST</span><span>${val==null?noStat:avgDisplay(val)+(partial?'*':'')} VAL</span></div></div>`;
+const awardPlayer=([n,t,age,g,pp,def,rp,ap,val,partial],asDef=false)=>`<div><b>${es(n)}</b><div class="meta">${clubLine(t)} · ${age} años · ${g} PJ${asDef?` · ${avgDisplay(def)} índ. def.`:''}</div><div class="meta awardStats" aria-label="Estadísticas por partido"><span>${avgDisplay(pp)} PTS</span><span>${rp==null?noStat:avgDisplay(rp)} REB</span><span>${ap==null?noStat:avgDisplay(ap)} AST</span><span>${val==null?noStat:avgDisplay(val)} VAL</span></div></div>`;
 function hallScreen(){
  const records=[currentRecord(S),...S.archive.slice().reverse()], rec=records.find(a=>a.year===recordYear)??records[0];
  const trophies=records.flatMap(r=>(r.mine??[]).map(([k,t])=>({k,t,y:r.year})));const a=rec.awards?.[awardComp];
