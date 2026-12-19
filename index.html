@@ -62,6 +62,8 @@ body[data-screen="team"] .rosterGroup h3{background:var(--tint)}
 .moveRating{font-weight:750;color:var(--green)}
 .streakFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.streakFilters .select{width:100%;min-width:0;min-height:44px}.streakFilters label{min-width:0}@media(max-width:450px){.streakFilters{grid-template-columns:1fr}}.streakTable .tab{table-layout:fixed}.streakTable .tab th,.streakTable .tab td{text-align:center;padding:9px 2px}.streakTable .tab thead{background:#edf4ee}.streakTable .tab thead th:nth-child(2n+1):not(.l){background:#e4f0e8}.streakTable .tab .l{text-align:left;overflow-wrap:anywhere;padding-left:5px}.streakTable .tab thead .l{width:44%}.streakTable .tab tbody th{color:var(--ink);text-transform:none;letter-spacing:0;font-size:12px}.streakTable .tab tbody td:nth-child(4){border-left:1px solid var(--line)}.streakTable .tab abbr{text-decoration:none}.streakTable .tab tr.mine th{background:var(--mint)}
 .tableNav .filters{flex-wrap:wrap}.tableNav button{flex:0 1 auto;min-width:59px;padding-inline:8px}
+.energyReadout{display:grid;grid-column:2;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:11px;font-weight:650;color:#315548;margin-top:-3px;align-items:center;font-variant-numeric:tabular-nums}.energyReadout.low{color:#8b3e14}.energyMeter{grid-column:1/-1;display:block;height:6px;border-radius:5px;background:#e5ede7;overflow:hidden}.energyMeter i{display:block;height:100%;border-radius:inherit;background:#397a57}.energyReadout.low i{background:#b76023}.lineupSlot{min-width:0}.duelFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.duelFilters .field{min-width:0}.duelFilters select{width:100%;min-width:0;margin-top:3px}.duelHero{background:#edf6f0}.duelClubs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}.duelClub{display:grid;justify-items:center;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:13px}.duelClub strong{font-size:25px;color:var(--dark);font-variant-numeric:tabular-nums;line-height:1}.duelVs{font-size:11px;color:var(--muted);width:6em}.duelRows{list-style:none;padding:0;margin:10px 0 0}.duelRows li{border-top:1px solid var(--line);padding:10px 0}.duelScore{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:4px;font-size:13px}.duelScore span{text-align:right;overflow-wrap:anywhere}.duelScore span:last-child{text-align:left}.duelScore b{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.duelMore{text-align:center}
+.fameHero{background:#183b31;color:#fff;border-color:#183b31}.card.fameHero:not(.festCard):not(.result)>.eyebrow{color:#d5eadf}.fameHero .hint{color:#e1f0e8}.fameRules{line-height:1.45}.fameRules summary{cursor:pointer;font-weight:750}.fameList{list-style:none;padding:0;margin:8px 0 0}.fameList li{display:grid;gap:6px;border-top:1px solid var(--line);padding:12px 0}.fameName{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}.fameName strong{font-size:16px;overflow-wrap:anywhere}.fameHonor,.fameNumbers{display:flex;gap:5px 9px;flex-wrap:wrap;align-items:center;font-size:11px;font-variant-numeric:tabular-nums}.fameNumbers span{color:var(--muted)}.fameHonor .pill{min-height:0;background:#fbf1d9;color:#655019;border-color:#edd8a3;font-size:10px}
 </style>
 <style id="prematch-standings-style">
 .preMatchStats{margin:12px 0 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f4f8f5;min-width:0}
@@ -467,7 +469,7 @@ function setupEuroSupercup(old,s){
  const e=old.winners.e,c=old.winners.c;
  if(names.includes(e)&&names.includes(c)&&e!==c){s.phase.z='bracket';s.play.z=stage('z','Final',[[e,c]],1,at(8,16),true,1);}
 }
-function nextSeason(old,t=old.t){if(pending(old).length||(old.career?.fired&&t===old.t))return old;const {up,down}=movement(old);const a=[...old.div.a.filter(t=>!down.includes(t)),...up],b=[...old.div.b.filter(t=>!up.includes(t)),...down];const seeds=[...new Set([old.winners.a,old.winners.p,...old.seeds.a])].filter(t=>a.includes(t)).slice(0,4);const nextEuro=europeNext(old), s=fresh(t,old.year+1,{a,b},seeds,true,nextEuro,old.domesticFrom??old.year+1,old.worldFrom??old.year+1);s.archive=[...old.archive,{...currentRecord(old),up,down,moves:[...(old.career?.seasonMoves??[])],movesPartial:!!old.career?.movesPartial}].slice(-60);if(t===old.t){s.tactic=old.tactic;s.plan=old.plan;s.focus=old.focus;s.lineup=old.lineup}s.career=carryCareer(old,s);keepOlderMoveRecords(old,s);s.career.moves={...s.career.moves};s.extras=newExtras();s.extras.prizeIncome=Object.fromEntries(seasonIncome(old));carryAcademy(old,s);ageLeague(old,s);setupEuroSupercup(old,s);s.track=seasonStats(s);s.playerHistory=mergeCareerBooks(pastCareerBook(old),seasonCareerBook(old));s.playerHistory.byCompetition=archiveCareerCompetitions(old,s.playerHistory);s.recordsArchive=archiveRecords(old);s.teamMarksArchive=archiveTeamMarks(old);s.streakArchive=archiveStreaks(old);loanReturns(old,s);contractsLeague(old,s);s.career.listed=Object.fromEntries(Object.entries(s.career.listed).filter(([i])=>{const p=registry(s).all[i];return p&&baseOwner(s,p)&&!Object.hasOwn(s.career.life.retired,i)}));pruneLineup(s);lockWages(s,s.t,wageCap(s,s.t));s.extras.historical=Object.fromEntries(cp.map(k=>[k,historical(old,k)]));ensureAcademy(s);refreshBids(s);aiListings(s,'Verano',names.filter(t=>t!==s.t&&clubAvailable(s,t)));return s}
+function nextSeason(old,t=old.t){if(pending(old).length||(old.career?.fired&&t===old.t))return old;const {up,down}=movement(old);const a=[...old.div.a.filter(t=>!down.includes(t)),...up],b=[...old.div.b.filter(t=>!up.includes(t)),...down];const seeds=[...new Set([old.winners.a,old.winners.p,...old.seeds.a])].filter(t=>a.includes(t)).slice(0,4);const nextEuro=europeNext(old), s=fresh(t,old.year+1,{a,b},seeds,true,nextEuro,old.domesticFrom??old.year+1,old.worldFrom??old.year+1);s.archive=[...old.archive,{...currentRecord(old),up,down,duels:archiveDuels(old.history),moves:[...(old.career?.seasonMoves??[])],movesPartial:!!old.career?.movesPartial}].slice(-60);if(t===old.t){s.tactic=old.tactic;s.plan=old.plan;s.focus=old.focus;s.lineup=old.lineup}s.career=carryCareer(old,s);keepOlderMoveRecords(old,s);s.career.moves={...s.career.moves};s.extras=newExtras();s.extras.prizeIncome=Object.fromEntries(seasonIncome(old));carryAcademy(old,s);ageLeague(old,s);setupEuroSupercup(old,s);s.track=seasonStats(s);s.playerHistory=mergeCareerBooks(pastCareerBook(old),seasonCareerBook(old));s.playerHistory.byCompetition=archiveCareerCompetitions(old,s.playerHistory);s.recordsArchive=archiveRecords(old);s.teamMarksArchive=archiveTeamMarks(old);s.streakArchive=archiveStreaks(old);loanReturns(old,s);contractsLeague(old,s);s.hof=fameInductees(s,false,old.hof);s.career.listed=Object.fromEntries(Object.entries(s.career.listed).filter(([i])=>{const p=registry(s).all[i];return p&&baseOwner(s,p)&&!Object.hasOwn(s.career.life.retired,i)}));pruneLineup(s);lockWages(s,s.t,wageCap(s,s.t));s.extras.historical=Object.fromEntries(cp.map(k=>[k,historical(old,k)]));ensureAcademy(s);refreshBids(s);aiListings(s,'Verano',names.filter(t=>t!==s.t&&clubAvailable(s,t)));return s}
 const winner=g=>g.x>g.y?g.h:g.a;
 function table(S,k,ids){
  const rows=Object.fromEntries(ids.map(t=>[t,{t,p:0,w:0,f:0,c:0}]));
@@ -660,6 +662,31 @@ function pruneLineup(s){
  const names=new Set(roster(s.t,null,s).map(r=>r[0]));
  s.lineup={starters:s.lineup.starters.filter(n=>names.has(n)),bench:s.lineup.bench.filter(n=>names.has(n))};
 }
+// Reuse recorded minutes so existing careers need no fatigue migration, and a
+// player carries workload across competitions, transfers and loan returns.
+const fatigueStates=new WeakMap(), emptyFatigue=new Map(), lowEnergy=78;
+function fatigueOn(s,date){
+ if(!Number.isInteger(date))return emptyFatigue;
+ let state=fatigueStates.get(s.history);
+ if(!state||state.length>s.history.length){state={length:0,days:new Map()};fatigueStates.set(s.history,state);}
+ if(state.length!==s.history.length){
+  for(let i=state.length;i<s.history.length;i++){
+   const g=s.history[i];if(!g.box)continue;
+   if(!state.days.has(g.date))state.days.set(g.date,[]);
+   state.days.get(g.date).push(g.box);
+  }
+  state.length=s.history.length;state.date=undefined;
+ }
+ if(state.date===date)return state.debt;
+ const debt=new Map();
+ for(let ago=0;ago<=12;ago++)for(const game of state.days.get(date-ago)??[])for(const side of game)for(const r of side){
+  const load=Math.max(0,(r[B.min]-9)*1.34-6.5*ago);
+  if(load)debt.set(r[0],Math.min(46,(debt.get(r[0])??0)+load));
+ }
+ state.date=date;state.debt=debt;return debt;
+}
+const gameEnergy=(s,row,debt)=>100-Math.round(debt.get(registration(s,row)?.id)??0);
+const freshnessPenalty=energy=>(100-energy)*.085;
 const BENCH_Q3=22, BENCH_Q4=17;
 const wideMargin=(minute,margin)=>minute>=30&&Math.abs(margin)>=BENCH_Q4||minute>=20&&Math.abs(margin)>=BENCH_Q3;
 function rotationScore(side,i,slot,minute,margin){
@@ -667,20 +694,21 @@ function rotationScore(side,i,slot,minute,margin){
  const production=r[B.pts]+.8*(r[B.oreb]+r[B.dreb])+1.15*r[B.ast]+1.25*(r[B.stl]+r[B.blk])-1.5*r[B.to];
  const form=clamp((production-.55*m)/(m+6)*18,-10,13);
  const impact=clamp((r[B.pm]-(margin/Math.max(1,minute))*m)/(m+6)*16,-12,12);
- const rest=side.load[i]*3.6+Math.max(0,m-17)*.85;
+ const rest=side.load[i]*3.6+Math.max(0,m-17)*.85+(100-side.energy[i])*.11;
  const blowout=wideMargin(minute,margin);
  const benchBonus=side.own&&blowout?(starter?-32:19):starter?10:0;
  return (q[1]-70)*.55-5*Math.abs(side.pos[i]-slot)+form+impact-rest+benchBonus;
 }
 function dynamicGame(s,ev,h,a,random,track){
  const plan=planOf(s), score=[0,0], period=[], bench={wide:0,wideBench:0}, foulRng=seededRandom(hash(`${s.year}|${ev.k}|${ev.date}|${h}|${a}|faltas`));
+ const debt=fatigueOn(s,ev.date);
  const sides=[h,a].map(t=>{
   const own=t===s.t, rot=manualRotation(s,t,available(s,t,ev.date));
   const list=[...rot.starters,...rot.bench];
-  return {own,list,pos:list.map(q=>position(q[0])),load:list.map(()=>0),rows:list.map(q=>[registration(s,q).id,...Array(18).fill(0)]),five:[],mean:70};
+  return {own,list,pos:list.map(q=>position(q[0])),energy:list.map(q=>gameEnergy(s,q,debt)),load:list.map(()=>0),rows:list.map(q=>[registration(s,q).id,...Array(18).fill(0)]),five:[],mean:70};
  });
  const pick=(A,indices,weights)=>indices[weighted(indices.map(i=>Math.max(.01,weights(i))),random)];
- const quality=(A,i)=>A.list[i][1];
+ const quality=(A,i)=>A.list[i][1]-freshnessPenalty(A.energy[i]);
  const point=(A,Z,r,i,n)=>{r[B.pts]+=n;score[i]+=n;for(const j of A.five)A.rows[j][B.pm]+=n;for(const j of Z.five)Z.rows[j][B.pm]-=n};
  const possession=i=>{
   const A=sides[i], Z=sides[1-i], own=A.own, zown=Z.own;
@@ -739,7 +767,10 @@ function dynamicGame(s,ev,h,a,random,track){
 function game(S,ev,h,a,random=Math.random,track=true){
  if(S.v>=5&&[h,a].includes(S.t))return dynamicGame(S,ev,h,a,random,track);
  const R=t=>available(S,t,ev.date), plan=planOf(S), active=[h,a].includes(S.t), isHome=h===S.t, focal=active?R(S.t).find(p=>p[0]===S.focus):null;
- const rotation=active?minutesFor(R(S.t),plan,S.focus):[], strength=t=>avg(R(t));
+ const debt=S.v>=5?fatigueOn(S,ev.date):emptyFatigue;
+ const rotation=active?minutesFor(R(S.t),plan,S.focus):[], strength=t=>{
+  const r=R(t);return avg(debt.size?r.slice(0,9).map(q=>[q[0],q[1]-freshnessPenalty(gameEnergy(S,q,debt))]):r);
+ };
  const userStrength=active?rotation.reduce((n,[p,m])=>n+p[1]*m,0)/200:0, fatigue=active?rotation.reduce((n,[p,m])=>n+Math.max(0,m-31),0):0, depth=rotation.filter(([,m])=>m>=12).length;
  const effective=t=>t===S.t?0.4*strength(t)+0.6*userStrength:strength(t), diff=(effective(h)-effective(a))*1.14;
  const pace=active?({slow:-7,mid:0,fast:7}[plan.pace]):0;
@@ -890,6 +921,7 @@ function shiftFreeRefs(s,first,count,allGenerated=false){
  for(const key of ['rated','retired','form','evo','start'])if(L?.[key])L[key]=map(L[key]);
  if(s.track?.p)s.track.p=Object.fromEntries(Object.entries(s.track.p).map(([k,v])=>[k,map(v)]));
  for(const g of s.history)for(const rows of g.box??[])for(const r of rows)r[0]=id(r[0]);
+ fatigueStates.delete(s.history);
  const E=s.extras;
  if(E){if(E.renewRejected)E.renewRejected=map(E.renewRejected);if(E.rejected)E.rejected=map(E.rejected);for(const key of ['bids','loanBids'])if(E[key])E[key]=E[key].map(([i,...r])=>[id(i),...r]);}
 }
@@ -2000,20 +2032,64 @@ function celebrationCard(){
 }
 const escClub=n=>es(n);
 
-function moreScreen(){return `<section class="card hallHero"><div class="eyebrow">Cancha Manager</div><h2 class="mt">Más secciones</h2></section><section class="card quickLinks">${btn('screen','Histórico de jugadores','secondary','careerRanking')}${btn('screen','Historial de fichajes','secondary','moves')}${btn('openRecords','Récords por equipo y jugador')}${btn('openStreaks','Rachas por equipo','secondary')}${btn('screen','Estadísticas y líderes','secondary','stats')}${btn('screen','Resumen de la jornada','secondary','headlines')}${btn('screen','Opciones y partidas','secondary','info')}</section>`;}
+// Season archives only need match scores, not player rows. Each archive stores
+// its own club and competition dictionaries so additions do not shift IDs.
+function archiveDuels(games){
+ const clubs=[...new Set(games.flatMap(g=>[g.h,g.a]))], comps=[...new Set(games.map(g=>g.k))];
+ const teamId=new Map(clubs.map((t,i)=>[t,i])), compId=new Map(comps.map((k,i)=>[k,i])), rows=[];
+ for(const g of games)rows.push(g.date,teamId.get(g.h),teamId.get(g.a),compId.get(g.k),g.x,g.y);
+ return {clubs,comps,rows};
+}
+function validDuelArchive(d){
+ const keys=(xs,all)=>Array.isArray(xs)&&xs.length<=all.length&&new Set(xs).size===xs.length&&xs.every(x=>all.includes(x));
+ if(!d||!keys(d.clubs,names)||!keys(d.comps,cp)||!Array.isArray(d.rows)||d.rows.length%6||d.rows.length>MAX_GAMES*6)return false;
+ const inRange=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+ const r=d.rows;
+ for(let i=0;i<r.length;i+=6)if(!Number.isSafeInteger(r[i])||!inRange(r[i+1],d.clubs.length)||!inRange(r[i+2],d.clubs.length)||r[i+1]===r[i+2]||!inRange(r[i+3],d.comps.length)||!inRange(r[i+4],251)||!inRange(r[i+5],251)||r[i+4]===r[i+5])return false;
+ return true;
+}
+function duelGames(s,first,second,k='',year=''){
+ const found=[];
+ const pair=(h,a)=>h===first&&a===second||h===second&&a===first;
+ if(!year||Number(year)===s.year)for(const g of s.history)if(pair(g.h,g.a)&&(!k||g.k===k))found.push({year:s.year,date:g.date,h:g.h,a:g.a,k:g.k,x:g.x,y:g.y});
+ for(const rec of s.archive){
+  if(!rec.duels||year&&Number(year)!==rec.year)continue;
+  const {clubs,comps,rows}=rec.duels, i=clubs.indexOf(first),j=clubs.indexOf(second),c=k?comps.indexOf(k):-1;
+  if(i<0||j<0||k&&c<0)continue;
+  for(let p=0;p<rows.length;p+=6){
+   const h=rows[p+1],a=rows[p+2];
+   if((h===i&&a===j||h===j&&a===i)&&(!k||rows[p+3]===c))found.push({year:rec.year,date:rows[p],h:clubs[h],a:clubs[a],k:comps[rows[p+3]],x:rows[p+4],y:rows[p+5]});
+  }
+ }
+ return found.sort((a,b)=>b.year-a.year||b.date-a.date);
+}
+let duelBack='more',duelFirst='',duelSecond='',duelComp='',duelYear='',duelLimit=12;
+function duelsScreen(){
+ const first=duelFirst||S.t,second=duelSecond, games=second?duelGames(S,first,second,duelComp,duelYear):[];
+ const old=S.archive.filter(r=>!r.duels), noCoverage=old.some(r=>String(r.year)===duelYear);
+ const n=games.length, wins=games.filter(g=>winner(g)===first).length, list=names.slice().sort(rankName);
+ const draw=(xs,selected)=>xs.map(([id,name])=>`<option value="${es(id)}" ${String(id)===selected?'selected':''}>${es(name)}</option>`).join('');
+ const field=(name,id,opts,selected)=>`<label class="field">${name}<select class="select" id="${id}">${draw(opts,selected)}</select></label>`;
+ const club=(t,w)=>`<div class="duelClub">${mark(t)}<b>${es(t)}</b><strong>${w}</strong><small>${w===1?'victoria':'victorias'}</small></div>`;
+ const total=second&&!noCoverage?`<section class="card duelHero" aria-label="Balance de victorias"><div class="duelClubs">${club(first,wins)}<b class="duelVs">${n} ${n===1?'partido':'partidos'}</b>${club(second,n-wins)}</div></section>`:'';
+ const listRows=games.slice(0,duelLimit).map(g=>`<li><div class="meta">${day(g.date,g.year)} · ${season(g.year)} · ${K[g.k]}</div><div class="duelScore"><span>${es(g.h)}</span><b>${g.x} : ${g.y}</b><span>${es(g.a)}</span></div></li>`).join('');
+ const note=old.length?' Algunas temporadas cerradas antes de esta actualización no guardaban marcadores por partido y no cuentan en el balance.':'';
+ return `<div class="boxback">${btn('duelsBack','‹ Volver')}</div><section class="card"><div class="eyebrow">Cara a cara</div><h2 class="mt">Historial de enfrentamientos</h2><p class="hint">Resultados simulados de tu partida.${note}</p><div class="duelFilters mt">${field('Equipo 1','duelFirst',list.map(t=>[t,t]),first)}${field('Equipo 2','duelSecond',[['','Elige un rival'],...list.filter(t=>t!==first).map(t=>[t,t])],second)}${field('Competición','duelComp',[['','Todas'],...cp.map(k=>[k,K[k]])],duelComp)}${field('Temporada','duelYear',[['','Todas'],[S.year,season(S.year)],...S.archive.slice().reverse().map(r=>[r.year,season(r.year)+(r.duels?'':' · Sin datos')])],duelYear)}</div></section>${total}<section class="card"><h3>Resultados</h3>${n?`<ul class="duelRows">${listRows}</ul>${n>duelLimit?`<div class="duelMore mt">${btn('moreDuels','Ver más partidos')}</div>`:''}`:`<p class="hint">${noCoverage?'No se conservaron los marcadores de esta temporada.':second?'No hay partidos guardados entre estos equipos con estos filtros.':'Elige un segundo equipo para comparar los resultados.'}</p>`}</section>`;
+}
+function moreScreen(){return `<section class="card hallHero"><div class="eyebrow">Cancha Manager</div><h2 class="mt">Más secciones</h2></section><section class="card quickLinks">${btn('screen','Histórico de jugadores','secondary','careerRanking')}${btn('openDuels','Historial de enfrentamientos')}${btn('openFame','Salón de la Fama')}${btn('screen','Historial de fichajes','secondary','moves')}${btn('openRecords','Récords por equipo y jugador')}${btn('openStreaks','Rachas por equipo','secondary')}${btn('screen','Estadísticas y líderes','secondary','stats')}${btn('screen','Resumen de la jornada','secondary','headlines')}${btn('screen','Opciones y partidas','secondary','info')}</section>`;}
 function tableEntry(){return `<section class="card careerNav tableNav"><div class="filters">${toggle('tableView','Temporada actual',tableView,'now')}${toggle('tableView','Histórica',tableView,'past')}${btn('gotoTotals','Totales','secondary')}${btn('openStreaks','Rachas','secondary',tableView==='past'?tableComp:filter||defaultComp())}${btn('screen','Histórico de jugadores','secondary','careerRanking')}</div></section>${tableView==='past'?historicScreen():tableScreen()}`;}
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.14.1</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.15.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
  }
  const missing=S?`<div id="saveWarning" role="status" class="notice" ${storageOK?'hidden':''}>No se pudo guardar el último turno en este navegador. Guarda una copia desde Más → Opciones y partidas antes de cerrar.</div>`:'';
- $('#app').innerHTML=missing+(S&&screen==='home'?celebrationCard():'')+(!S?pickerScreen():({home,moves:movesScreen,records:recordsScreen,contracts:contractsScreen,careerRanking,calendar:calScreen,table:tableEntry,team:teamScreen,tactics:tacticsScreen,career:careerScreen,hall:hallScreen,info:infoScreen,more:moreScreen,stats:statsScreen,headlines:headlinesScreen,box:boxScreen,player:playerScreen,streaks:streaksScreen})[screen]());
+ $('#app').innerHTML=missing+(S&&screen==='home'?celebrationCard():'')+(!S?pickerScreen():({home,moves:movesScreen,records:recordsScreen,contracts:contractsScreen,careerRanking,calendar:calScreen,table:tableEntry,team:teamScreen,tactics:tacticsScreen,career:careerScreen,hall:hallScreen,info:infoScreen,more:moreScreen,stats:statsScreen,headlines:headlinesScreen,box:boxScreen,player:playerScreen,streaks:streaksScreen,duels:duelsScreen,fame:fameScreen})[screen]());
  $('#bar').className='sticky '+(S?'bottom':'');
- $('#bar').innerHTML=S?`<nav aria-label="Secciones" style="display:contents">${tabs.map(([id,ico,label])=>`<button type="button" data-do="screen" data-v="${id}" ${(id===screen||id==='career'&&screen==='contracts'||id==='more'&&['info','stats','headlines','careerRanking','records','moves','streaks'].includes(screen))?'aria-current="page"':''}><span aria-hidden="true">${ico}</span>${label}</button>`).join('')}</nav>`:`<div id="selInfo" class="sel-info">${chosen?es(chosen):'Selecciona un equipo para empezar'}</div><button type="button" class="primary" data-do="start" id="begin" ${chosen?'':'disabled'}>Empezar temporada</button>`;
+ $('#bar').innerHTML=S?`<nav aria-label="Secciones" style="display:contents">${tabs.map(([id,ico,label])=>`<button type="button" data-do="screen" data-v="${id}" ${(id===screen||id==='career'&&screen==='contracts'||id==='hall'&&screen==='fame'||id==='more'&&['info','stats','headlines','careerRanking','records','moves','streaks','duels'].includes(screen))?'aria-current="page"':''}><span aria-hidden="true">${ico}</span>${label}</button>`).join('')}</nav>`:`<div id="selInfo" class="sel-info">${chosen?es(chosen):'Selecciona un equipo para empezar'}</div><button type="button" class="primary" data-do="start" id="begin" ${chosen?'':'disabled'}>Empezar temporada</button>`;
  if(toTop){window.scrollTo(0,0);$('#app').focus({preventScroll:true})}
 }
 function playerScreen(){
@@ -2038,13 +2114,13 @@ function home(){if(S.career.fired&&pending(S).length)return careerBanner();const
  if(!ev){const {up,down}=movement(S);const shift=up.includes(S.t)?'¡Tu equipo asciende a Liga Endesa!':down.includes(S.t)?'Tu equipo jugará en Primera FEB.':'Sigues al frente de tu equipo.';
  return `${banner}<section class="card seasonEnd"><div class="eyebrow">Temporada completa</div><h2 class="mt">Ascensos y descensos</h2><p class="notice">${shift}</p><h3>Suben a Liga Endesa</h3>${up.map((t,i)=>`<div class="listrow"><b>${clubLine(t)}</b><span class="pill moveup">${i?'Final Four':'Directo'}</span></div>`).join('')}<h3 class="movehead">Bajan a Primera FEB</h3>${down.map(t=>`<div class="listrow"><b>${clubLine(t)}</b><span class="pill movedown">Descenso</span></div>`).join('')}<div class="compact">${S.career.fired?'':btn('next','Empezar '+season(S.year+1),'primary')}${btn('screen','Ver ofertas de trabajo','secondary careerLink mt','career')}${btn('showAwards','Ver premios de la temporada','secondary careerLink mt')}</div></section><section class="card"><h2>Palmarés ${season(S.year)}</h2>${cp.filter(k=>S.winners[k]).map(k=>`<div class="listrow"><span>${K[k]}</span><b>${clubLine(S.winners[k])}</b></div>`).join('')}</section>${euroResult(currentRecord(S))}${prev?scorecard(prev):''}`; }
  const p=planOf(S);
- return `${banner}${last}${!level(S,S.t)?'<p class="notice">Tu club no tiene competición esta temporada. Puedes simular las jornadas restantes o consultar la directiva.</p>':''}${S.extras.headlines.length?`<section class="card quickNews"><div><div class="eyebrow">Última jornada</div><b>${es(S.extras.headlines[3][0]?.[1]||S.extras.headlines[1])}</b></div>${btn('screen','Resumen','secondary','headlines')}</section>`:''}${prev?scorecard(prev):''}<section class="card"><div class="split"><div class="eyebrow">${mypair?'Tu próximo partido':'Siguiente jornada'}</div><div class="date">${day(ev.date)}</div></div><h2 class="mt">${K[ev.k]}</h2><p class="meta">${es(ev.label)}${ev.neutral?' · Sede única':''}</p>${mypair?matchup(...mypair,'<span class="pill">VS</span>'):`<p class="hint compact">Tu equipo no juega en este turno. Se simularán ${ev.pairs.length} ${ev.pairs.length===1?'partido':'partidos'} de esta competición.</p>`}<div class="lineup compact"><span class="meta">${plans.pace[p.pace][0]} · ${attackLabel(p)}</span>${btn('screen','Alineación','secondary','tactics')}</div><div class="compact">${btn('advance',mypair?'Simular partido':'Simular jornada','primary')}${!mypair?btn('advanceOthers',myNext?'Adelantar hacia mi partido':'Adelantar jornadas','secondary'):''}</div><p class="footnote">Se juegan los cruces de esta jornada; tu club juega como máximo un partido por turno.</p></section>${!mypair&&myNext?`<section class="card"><div class="eyebrow">Tu próximo cruce confirmado</div><p class="hint">${day(myNext.date)} · ${K[myNext.k]} · ${es(myNext.pairs.find(p=>p.includes(S.t)).find(t=>t!==S.t))}</p></section>`:''}`
+ return `${banner}${last}${!level(S,S.t)?'<p class="notice">Tu club no tiene competición esta temporada. Puedes simular las jornadas restantes o consultar la directiva.</p>':''}${S.extras.headlines.length?`<section class="card quickNews"><div><div class="eyebrow">Última jornada</div><b>${es(S.extras.headlines[3][0]?.[1]||S.extras.headlines[1])}</b></div>${btn('screen','Resumen','secondary','headlines')}</section>`:''}${prev?scorecard(prev):''}<section class="card"><div class="split"><div class="eyebrow">${mypair?'Tu próximo partido':'Siguiente jornada'}</div><div class="date">${day(ev.date)}</div></div><h2 class="mt">${K[ev.k]}</h2><p class="meta">${es(ev.label)}${ev.neutral?' · Sede única':''}</p>${mypair?matchup(...mypair,'<span class="pill">VS</span>')+`<div class="mt">${btn('openDuels','Historial del cruce','secondary',mypair.find(t=>t!==S.t))}</div>`:`<p class="hint compact">Tu equipo no juega en este turno. Se simularán ${ev.pairs.length} ${ev.pairs.length===1?'partido':'partidos'} de esta competición.</p>`}<div class="lineup compact"><span class="meta">${plans.pace[p.pace][0]} · ${attackLabel(p)}</span>${btn('screen','Alineación','secondary','tactics')}</div><div class="compact">${btn('advance',mypair?'Simular partido':'Simular jornada','primary')}${!mypair?btn('advanceOthers',myNext?'Adelantar hacia mi partido':'Adelantar jornadas','secondary'):''}</div><p class="footnote">Se juegan los cruces de esta jornada; tu club juega como máximo un partido por turno.</p></section>${!mypair&&myNext?`<section class="card"><div class="eyebrow">Tu próximo cruce confirmado</div><p class="hint">${day(myNext.date)} · ${K[myNext.k]} · ${es(myNext.pairs.find(p=>p.includes(S.t)).find(t=>t!==S.t))}</p></section>`:''}`
 }
 function lineupContext(s){
  const coming=pending(s).find(ev=>ev.pairs.some(pp=>pp.includes(s.t)));
  const date=coming?.date??pending(s)[0]?.date??Infinity;
  const r=available(s,s.t,date);
- return {coming,r,...manualRotation(s,s.t,r)};
+ return {coming,date,r,...manualRotation(s,s.t,r)};
 }
 function lineupChoice(s,kind,slot,name){
  const {full,r,starters,bench}=lineupContext(s);
@@ -2060,16 +2136,24 @@ function lineupChoice(s,kind,slot,name){
  s.lineup=lineup;return true;
 }
 function tacticsScreen(){
- const p=planOf(S), {coming,r,full,starters,bench}=lineupContext(S), k=coming?.k||defaultComp(), ready=new Set(r.map(q=>q[0]));
+ const p=planOf(S), {coming,date,r,full,starters,bench}=lineupContext(S), k=coming?.k||defaultComp(), ready=new Set(r.map(q=>q[0]));
+ const debt=fatigueOn(S,coming?date:Infinity), energy=new Map(full.map(q=>[q[0],gameEnergy(S,q,debt)]));
+ const energyBar=n=>{
+  if(!coming||!n||!ready.has(n))return '';
+  const e=energy.get(n)??100, low=e<=lowEnergy;
+  return `<span class="energyReadout${low?' low':''}"><span>${low?'Energía baja':'Energía'}</span><span>${e}%</span><span class="energyMeter" aria-hidden="true"><i style="width:${e}%"></i></span></span>`;
+ };
  const labels={pace:'Ritmo de juego',attack:'Ataque',defense:'Defensa'};
  const select=field=>`<label class="field">${labels[field]}<select id="plan-${field}">${Object.entries(plans[field]).map(([id,[name]])=>`<option value="${id}" ${p[field]===id?'selected':''}>${name}</option>`).join('')}</select></label>`;
  const base=S.lineup??{starters:starters.map(q=>q[0]),bench:bench.map(q=>q[0])};
- const grouped=roles.map((role,i)=>`<optgroup label="${role}">${full.filter(q=>position(q[0])===i).map(q=>`<option value="${es(q[0])}">${es(q[0])}${ready.has(q[0])?'':' · Baja'}</option>`).join('')}</optgroup>`).join('');
- const lineupField=(kind,i,n)=>`<label class="field lineupSlot"><span>${kind==='starters'?'Titular':'Suplente'} ${i+1}</span><select id="lineup-${kind}-${i}" data-lineup="${kind}" data-slot="${i}"><option value="">${kind==='starters'?'Automático':'Sin elegir'}</option>${n?grouped.replace(`value="${es(n)}"`,`value="${es(n)}" selected`):grouped}</select></label>`;
+ const grouped=roles.map((role,i)=>`<optgroup label="${role}">${full.filter(q=>position(q[0])===i).map(q=>`<option value="${es(q[0])}">${es(q[0])}${ready.has(q[0])?(coming?` · ${energy.get(q[0])}%`:''):' · Baja'}</option>`).join('')}</optgroup>`).join('');
+ const lineupField=(kind,i,n)=>`<label class="field lineupSlot"><span>${kind==='starters'?'Titular':'Suplente'} ${i+1}</span><select id="lineup-${kind}-${i}" data-lineup="${kind}" data-slot="${i}"><option value="">${kind==='starters'?'Automático':'Sin elegir'}</option>${n?grouped.replace(`value="${es(n)}"`,`value="${es(n)}" selected`):grouped}</select>${energyBar(n)}</label>`;
  const preview=starters.map(q=>q[0]);
  const fallback=base.starters.some(n=>!preview.includes(n));
  const count=base.bench.length;
- return `<section class="card lineupCard"><div class="eyebrow">Pizarra · Alineación</div><div class="split"><h2 class="mt">Quinteto titular</h2><span class="pill">${S.lineup?'Manual':'Automático'}</span></div><p class="hint">${coming?`Próximo partido: ${day(coming.date)} · ${K[k]}. `:''}Elige quién empieza y quién espera en el banquillo. Si eliges a alguien que ya tiene plaza, se intercambia con el jugador de esa plaza.</p><div class="lineupSlots mt">${Array.from({length:5},(_,i)=>lineupField('starters',i,base.starters[i])).join('')}</div>${fallback?`<p class="notice mt">Quinteto disponible: ${preview.map(es).join(' · ')}.</p>`:''}<div class="compact">${S.lineup?btn('lineupReset','Volver a la alineación automática'):''}</div></section><section class="card benchCard"><div class="split"><div><div class="eyebrow">Rotación</div><h3 class="mt">Banquillo</h3></div><span class="badge">${count}/7</span></div><p class="hint">Elige hasta siete suplentes. Puedes dejar plazas libres.</p><div class="lineupSlots mt">${Array.from({length:Math.min(7,count+1)},(_,i)=>lineupField('bench',i,base.bench[i])).join('')}</div><p class="footnote">El juego ajusta los minutos durante el partido por cansancio, rendimiento, +/− y marcador. Desde el tercer cuarto, si la diferencia es amplia, da más cancha a los suplentes. Si se estrecha, vuelven las rotaciones normales.</p></section><section class="card"><div class="eyebrow">Pizarra · Estilo de juego</div><h3 class="mt">Táctica de partido</h3><div class="playcalls mt">${select('pace')}${select('attack')}${select('defense')}<label class="field">Jugador destacado<select id="focus"><option value="">Sin preferencia</option>${r.map(q=>`<option value="${es(q[0])}" ${S.focus===q[0]?'selected':''}>${es(q[0])}</option>`).join('')}</select><span class="fieldnote">Recibe más tiros si está en cancha.</span></label></div><div class="compact">${btn('screen','Volver al partido','primary','home')}</div></section>`;
+ const low=coming?preview.filter(n=>energy.get(n)<=lowEnergy):[];
+ const energyHint=coming?'<p class="footnote">Energía prevista para el próximo partido: los minutos recientes cansan y el descanso recupera. Un jugador con poca energía puede jugar de inicio, pero rinde algo menos y descansa más durante el partido.</p>':'';
+ return `<section class="card lineupCard"><div class="eyebrow">Pizarra · Alineación</div><div class="split"><h2 class="mt">Quinteto titular</h2><span class="pill">${S.lineup?'Manual':'Automático'}</span></div><p class="hint">${coming?`Próximo partido: ${day(coming.date)} · ${K[k]}. `:''}Elige quién empieza y quién espera en el banquillo. Si eliges a alguien que ya tiene plaza, se intercambia con el jugador de esa plaza.</p><div class="lineupSlots mt">${Array.from({length:5},(_,i)=>lineupField('starters',i,base.starters[i])).join('')}</div>${fallback?`<p class="notice mt">Quinteto disponible: ${preview.map(es).join(' · ')}.${coming?` Energía: ${preview.map(n=>`${energy.get(n)}%`).join(' · ')}.`:''}</p>`:''}${low.length?`<p class="notice mt" role="status"><b>Energía baja en el quinteto:</b> ${low.map(n=>`${es(n)} (${energy.get(n)}%)`).join(' · ')}. Puedes mantenerlos o dar entrada a un suplente.</p>`:''}${energyHint}<div class="compact">${S.lineup?btn('lineupReset','Volver a la alineación automática'):''}</div></section><section class="card benchCard"><div class="split"><div><div class="eyebrow">Rotación</div><h3 class="mt">Banquillo</h3></div><span class="badge">${count}/7</span></div><p class="hint">Elige hasta siete suplentes. Puedes dejar plazas libres.</p><div class="lineupSlots mt">${Array.from({length:Math.min(7,count+1)},(_,i)=>lineupField('bench',i,base.bench[i])).join('')}</div><p class="footnote">El juego ajusta los minutos durante el partido por cansancio, rendimiento, +/− y marcador. Desde el tercer cuarto, si la diferencia es amplia, da más cancha a los suplentes. Si se estrecha, vuelven las rotaciones normales.</p></section><section class="card"><div class="eyebrow">Pizarra · Estilo de juego</div><h3 class="mt">Táctica de partido</h3><div class="playcalls mt">${select('pace')}${select('attack')}${select('defense')}<label class="field">Jugador destacado<select id="focus"><option value="">Sin preferencia</option>${r.map(q=>`<option value="${es(q[0])}" ${S.focus===q[0]?'selected':''}>${es(q[0])}</option>`).join('')}</select><span class="fieldnote">Recibe más tiros si está en cancha.</span></label></div><div class="compact">${btn('screen','Volver al partido','primary','home')}</div></section>`;
 }
 function defaultComp(){return comps(S.t).find(k=>k!=='s')||'a'}
 function competitionSelect(id,keys,value){return `<label class="field mt">Competición<select class="select" id="${id}">${keys.map(k=>`<option value="${k}" ${k===value?'selected':''}>${es(K[k])}</option>`).join('')}</select></label>`}
@@ -2220,10 +2304,54 @@ function currentRecord(s){
  return {year:s.year,winners:s.winners,mine:s.track.mine,awards:awardsCache.get(s),legacy:s.track.legacy,europe:q?.draw??null,complete:!pending(s).length,rules:'champions',euroDisplaced:q?[q.droppedE,q.droppedC]:null};
 }
 const awardPlayer=([n,t,age,g,pp,def,rp,ap,val,partial],asDef=false)=>`<div><b>${es(n)}</b><div class="meta">${clubLine(t)} · ${age} años · ${g} PJ${asDef?` · ${avgDisplay(def)} índ. def.`:''}</div><div class="meta awardStats" aria-label="Estadísticas por partido"><span>${avgDisplay(pp)} PTS</span><span>${rp==null?noStat:avgDisplay(rp)} REB</span><span>${ap==null?noStat:avgDisplay(ap)} AST</span><span>${val==null?noStat:avgDisplay(val)} VAL</span></div></div>`;
+const fameMinGames=180;
+const fameThresholds=[['PTS',18],['REB',8],['AST',6],['ROB',1.7],['TAP',1.7]];
+function fameMerit(row,awardYears){
+ const x=row??[], games=x[0]??0, detailed=x[1]??0;
+ const averages=[games?x[2]/games:null,...[4,3,5,6].map(i=>detailed?x[i]/detailed:null)];
+ const flags=fameThresholds.flatMap(([label,min],i)=>(i?detailed:games)>=fameMinGames&&averages[i]>=min?[label]:[]);
+ if(awardYears<2&&!flags.length)return null;
+ return {games,honors:awardYears,flags,avg:averages.map(n=>n===null?null:Math.round(n*10)/10)};
+}
+function fameInductees(s,active=false,saved=s.hof){
+ const retired=s.career.life.retired, roster=registry(s).all, entries=active?[]:[...(saved??[])], seen=new Set(entries.map(e=>e.n));
+ const archive=s.archive, awardsByName=new Map(), books=active?mergeCareerBooks(pastCareerBook(s),seasonCareerBook(s)):pastCareerBook(s);
+ const records=active&&!pending(s).length?[...archive,currentRecord(s)]:archive;
+ for(const r of records)for(const award of Object.values(r.awards??{}))for(const p of [award.mvp,award.def]){
+  if(!p)continue;
+  if(!awardsByName.has(p[0]))awardsByName.set(p[0],new Set());
+  awardsByName.get(p[0]).add(r.year);
+ }
+ const candidates=[];
+ for(const p of roster){
+  const n=p.row[0], year=retired[p.id]??null;
+  if(seen.has(n)||active!==(year===null)||active&&!owner(s,p))continue;
+  const merit=fameMerit(Object.hasOwn(books.rows,n)?books.rows[n]:null,awardsByName.get(n)?.size??0);
+  if(merit)candidates.push({n,year,club:null,...merit});
+ }
+ const candidateNames=new Map(candidates.map(c=>[c.n,c])), played=new Map();
+ for(const [club,team] of Object.entries(books.teams??{}))for(const [n,row] of Object.entries(team.rows)){
+  const c=candidateNames.get(n);if(!c)continue;
+  if(row[0]>(played.get(n)??0)||row[0]===played.get(n)&&rankName(club,c.club)<0){c.club=club;played.set(n,row[0]);}
+ }
+ return entries.concat(candidates).sort((a,b)=>(b.year??0)-(a.year??0)||b.honors-a.honors||b.flags.length-a.flags.length||b.games-a.games||rankName(a.n,b.n));
+}
+function validFame(s){
+ if(s.hof===undefined)return true;
+ const validNumber=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi, keys=fameThresholds.map(([k])=>k);
+ const retired=registry(s).all, known=new Map(Object.entries(s.career.life.retired).map(([i,y])=>[retired[i]?.row[0],y]));
+ return Array.isArray(s.hof)&&s.hof.length<=known.size&&new Set(s.hof.map(x=>x?.n)).size===s.hof.length&&s.hof.every(x=>x&&typeof x.n==='string'&&known.get(x.n)===x.year&&validNumber(x.year,FIRST,s.year)&&(x.club===null||names.includes(x.club))&&validNumber(x.games,0,MAX_GAMES*(s.year-FIRST+1))&&validNumber(x.honors,0,s.year-FIRST+1)&&Array.isArray(x.flags)&&new Set(x.flags).size===x.flags.length&&x.flags.every(k=>keys.includes(k))&&(x.honors>=2||x.games>=fameMinGames&&x.flags.length>0)&&Array.isArray(x.avg)&&x.avg.length===keys.length&&x.avg.every(n=>n===null||typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=250));
+}
+let fameBack='hall',fameLimit=15;
+function fameScreen(){
+ const admitted=fameInductees(S), active=fameInductees(S,true), partial=pastCareerBook(S).missed>0||S.archive.some(r=>!r.awards);
+ const rows=entries=>entries.map(x=>`<li><div class="fameName"><strong>${es(x.n)}</strong><span class="meta">${x.year?`Retirada · ${x.year}`:'En activo'}</span></div>${x.club?`<div class="meta">${clubLine(x.club)}</div>`:''}<div class="fameHonor">${x.honors>=2?`<span class="pill">Premiado en ${x.honors} temporadas</span>`:''}${x.flags.length?`<span class="pill">Trayectoria · ${x.flags.join(' / ')}</span>`:''}</div><div class="fameNumbers">${x.games?`<span>${x.games} PJ</span>`:''}${x.avg.map((n,i)=>n===null?'':`<span>${avgDisplay(n)} ${fameThresholds[i][0]}</span>`).join('')}</div></li>`).join('');
+ return `<div class="boxback">${btn('fameBack','‹ Volver')}</div><section class="card fameHero"><div class="eyebrow">Leyendas de tu partida</div><h2 class="mt">Salón de la Fama</h2><p class="hint">${admitted.length?`${admitted.length} ${admitted.length===1?'jugador admitido':'jugadores admitidos'}.`:'Todavía no ha ingresado ningún jugador.'} La entrada es automática al retirarse si el jugador cumple los méritos.</p></section><section class="card"><h3>Jugadores admitidos</h3>${admitted.length?`<ul class="fameList fameInducted">${rows(admitted.slice(0,fameLimit))}</ul>`:'<p class="hint">Aquí aparecerán los jugadores retirados que hayan destacado por sus premios o por sus números de carrera.</p>'}${admitted.length>fameLimit?btn('moreFame','Ver más leyendas'):''}</section>${active.length?`<section class="card"><h3>En activo con méritos</h3><p class="hint">Cumplen la regla deportiva, pero aún no han ingresado.${active.length>6?` Se muestran 6 de ${active.length}.`:''}</p><ul class="fameList">${rows(active.slice(0,6))}</ul></section>`:''}<section class="card"><details class="fameRules" open><summary>Cómo se ingresa</summary><p class="hint">Al retirarse, basta con cumplir una de estas dos vías:</p><ul class="hint"><li>Haber ganado un MVP o el premio de mejor defensor en al menos dos temporadas distintas, en cualquier competición.</li><li>Haber registrado al menos ${fameMinGames} partidos y promediar ${fameThresholds.map(([label,m])=>`${m.toLocaleString('es-ES')} ${label}`).join(' / ')} en al menos una de esas categorías. Rebotes, asistencias, robos y tapones requieren ${fameMinGames} fichas detalladas.</li></ul><p class="footnote">PJ y medias se basan en los partidos que tienen datos guardados. Si se muestra un club, es aquel con más partidos registrados para ese jugador.${partial?' Algunas temporadas antiguas no conservaron todos los premios o las estadísticas; se cuenta lo que queda en la partida.':''}</p></details></section>`;
+}
 function hallScreen(){
  const records=[currentRecord(S),...S.archive.slice().reverse()], rec=records.find(a=>a.year===recordYear)??records[0];
  const trophies=records.flatMap(r=>(r.mine??[]).map(([k,t])=>({k,t,y:r.year})));const a=rec.awards?.[awardComp];
- const top=`<section class="card hallHero"><div class="eyebrow">Archivo de tu carrera</div><h2 class="mt">Palmarés</h2><p class="hint">Consulta los campeones de cada temporada, los premios y los títulos que has ganado en el banquillo.</p><div class="filters mt">${toggle('hallMode','Campeones',hallMode,'honors')}${toggle('hallMode','Premios',hallMode,'awards')}${toggle('hallMode','Clasificación',hallMode,'ranking')}${toggle('hallMode',`Mis títulos · ${trophies.length}`,hallMode,'mine')}</div>${['mine','ranking'].includes(hallMode)?'':`<label class="field mt">Temporada<select id="recordYear" class="select">${records.map(r=>`<option value="${r.year}" ${r.year===rec.year?'selected':''}>${season(r.year)}${r.complete===false?' · En juego':''}</option>`).join('')}</select></label>`}</section>`;
+ const top=`<section class="card hallHero"><div class="eyebrow">Archivo de tu carrera</div><h2 class="mt">Palmarés</h2><p class="hint">Consulta los campeones de cada temporada, los premios y los títulos que has ganado en el banquillo.</p><div class="filters mt">${toggle('hallMode','Campeones',hallMode,'honors')}${toggle('hallMode','Premios',hallMode,'awards')}${toggle('hallMode','Clasificación',hallMode,'ranking')}${toggle('hallMode',`Mis títulos · ${trophies.length}`,hallMode,'mine')}</div><div class="mt">${btn('openFame','Salón de la Fama','secondary')}</div>${['mine','ranking'].includes(hallMode)?'':`<label class="field mt">Temporada<select id="recordYear" class="select">${records.map(r=>`<option value="${r.year}" ${r.year===rec.year?'selected':''}>${season(r.year)}${r.complete===false?' · En juego':''}</option>`).join('')}</select></label>`}</section>`;
  if(hallMode==='mine')return `${top}<section class="card"><h3>Mis títulos</h3>${trophies.length?trophies.map(({k,t,y})=>`<div class="listrow"><div><b>${K[k]}</b><div class="meta">${clubLine(t)}</div></div><span class="pill">${season(y)}</span></div>`).join(''):'<p class="hint">Todavía no tienes títulos registrados en este palmarés.</p>'}${records.some(z=>!z.mine||z.legacy)?'<p class="footnote">Los títulos personales se registran cuando tu club se proclama campeón bajo tu dirección. Las campañas importadas pueden no tener ese registro.</p>':''}</section>`;
  if(hallMode==='honors')return `${top}<section class="card"><h3>Campeones · ${season(rec.year)}</h3>${cp.map(k=>`<div class="honorRow"><span>${cn(k)}</span>${rec.winners[k]?`<b>${clubLine(rec.winners[k])}</b>`:`<span class="meta">${k==='z'&&(!rec.winners.z&&(rec.year!==S.year||!S.phase.z))||k==='u'&&!Object.hasOwn(rec.winners,k)&&rec.complete!==false&&!rec.awards?'Sin edición':isDomestic(k)&&rec.year<leagueStarts(S,k)?'Sin edición':'Por decidir'}</span>`}</div>`).join('')}${rec.up?`<p class="footnote">Ascensos: ${rec.up.map(es).join(' · ')}<br>Descensos: ${rec.down.map(es).join(' · ')}</p>`:''}</section>${euroResult(rec)}`;
  if(hallMode==='ranking'){
@@ -2334,7 +2462,7 @@ function teamScreen(){
  const contr=loan?'<span class="meta">Cedido</span>':y===1?`<span class="warn">1 año</span>`:`${y} años`;
  return `<tr><td class="l"><button type="button" class="playerLink" data-do="openPlayer" data-v="${p.id}">${es(p.row[0])}</button><small class="junior">${es(sub)}</small>${playerTopes(p.row[0])}</td><td>${dateOfAge(S,p)}</td><td class="num green">${p.row[1]}${trend}</td><td>${contr}</td></tr>`};
  const groups=roles.map((label,i)=>{const group=details.filter(p=>p&&position(p.row[0])===i);return group.length?`<section class="rosterGroup"><h3>${label} <span>${group.length}</span></h3>${statTable(['Jugador','Edad','Media','Contr.'],group.map(rowFor).join(''))}</section>`:'';}).join('');
- return `<section class="card"><div class="eyebrow">Temporada ${season(S.year)}</div>${teamBack?`<div class="boxback">${btn('teamBack','‹ Volver')}</div>`:''}<h2 class="mt">Plantilla actual</h2><div class="mt">${btn('openRecords','Récords de este club','secondary',t)}</div><label class="field mt">Club<select class="select" id="teamView">${names.slice().sort(rankName).map(x=>`<option ${x===t?'selected':''}>${es(x)}</option>`).join('')}</select></label><div class="split mt"><h3>${clubLine(t)}</h3><span class="badge">Fuerza ${avg(R)}</span></div><p class="hint">Las medias suben o bajan durante la temporada según edad, rendimiento y minutos. Toca un jugador para ver su ficha y su evolución.${t!==S.t?' Desde la ficha puedes hacer una oferta si el fichaje está disponible.':''}</p></section>${squadLoans(t)}<section class="card rosterGroups"><h3 class="subhead">Jugadores por posición</h3>${groups}<p class="footnote">Las edades, medias y contratos son simulados. Los canteranos son ficticios.</p></section>${healthScreen(t)}${rosterNews(t)}`;
+ return `<section class="card"><div class="eyebrow">Temporada ${season(S.year)}</div>${teamBack?`<div class="boxback">${btn('teamBack','‹ Volver')}</div>`:''}<h2 class="mt">Plantilla actual</h2><div class="mt">${btn('openRecords','Récords de este club','secondary',t)} ${btn('openDuels','Enfrentamientos','secondary',t)}</div><label class="field mt">Club<select class="select" id="teamView">${names.slice().sort(rankName).map(x=>`<option ${x===t?'selected':''}>${es(x)}</option>`).join('')}</select></label><div class="split mt"><h3>${clubLine(t)}</h3><span class="badge">Fuerza ${avg(R)}</span></div><p class="hint">Las medias suben o bajan durante la temporada según edad, rendimiento y minutos. Toca un jugador para ver su ficha y su evolución.${t!==S.t?' Desde la ficha puedes hacer una oferta si el fichaje está disponible.':''}</p></section>${squadLoans(t)}<section class="card rosterGroups"><h3 class="subhead">Jugadores por posición</h3>${groups}<p class="footnote">Las edades, medias y contratos son simulados. Los canteranos son ficticios.</p></section>${healthScreen(t)}${rosterNews(t)}`;
 }
 function infoScreen(){return `<section class="card"><div class="eyebrow">En este dispositivo</div><h2 class="mt">Opciones</h2><p class="hint">La partida se guarda en este navegador después de cada turno. No se envían datos ni hay cuenta.</p><p class="hint">Las ligas nuevas se incorporan al comenzar la siguiente temporada en partidas anteriores. Dubai Basketball juega la ABA y la Euroliga, no la liga de Emiratos. La LBL simula solo el cuadro letón, no la fase conjunta con Estonia.</p><div class="buttons compact">${promptInstall?btn('install','Instalar app'):''}${btn('export','Guardar copia')}${btn('import','Cargar copia')}${btn('reset','Nueva partida')}</div><input id="import" type="file" accept="application/json,.json" hidden><p class="footnote">Instalación: abre la versión alojada en HTTPS y usa «Instalar app» en Chrome o «Añadir a pantalla de inicio» desde Safari en iPhone. Abre el juego online una vez para preparar el modo sin conexión.</p><div id="status" role="status"></div></section><section class="card sources"><h3>Datos y reglas del juego</h3><p class="hint">Temporada 2026/27. Los clubes y los jugadores se basan en registros de participación, consultados en diciembre de 2026. La primera plantilla usa nombres registrados en la temporada base y puede incluir jugadores que cambiaron de club u omitir inscritos sin minutos. Después, las plantillas evolucionan. Las medias son estimaciones, no valoraciones oficiales. En Primera FEB se estima con valoración y puntos, ajustando por minutos y partidos cuando constan.</p><p class="hint">Calendario generado y marcadores ficticios. El cuadro de Copa y los cruces de EuroCup se generan dentro del juego. Primera FEB tiene 34 jornadas, un ascenso directo y una segunda plaza por playoff y Final Four. Bajan los dos últimos de ACB. No se simulan Segunda FEB, la Copa España FEB ni sus efectos sobre el cuadro de ascenso. Los fichajes se mantienen entre temporadas. Las lesiones simuladas sacan al jugador de la rotación hasta el alta. A partir de la segunda temporada, el 1.º al 4.º de Liga Endesa entra en Euroliga y el 5.º al 7.º en EuroCup. Las plazas del resto de clubes europeos se mantienen. Es una regla del simulador, no un sistema oficial de licencias. El juego recupera la <a href="https://www.feb.es/2024/1/13/baloncesto/movistar-estudiantes-leyma-coruna-citan-bajo-embrujo-wizink-center/96847.aspx" target="_blank" rel="noopener">Copa Princesa histórica</a>: final entre los dos primeros de Primera FEB tras la jornada 17, en pista del líder y sin ventaja adicional en el playoff de ascenso. Cada verano los jugadores cumplen un año; los jóvenes mejoran, los veteranos pierden media y empiezan a retirarse desde los 34. Además, la media sube o baja durante la temporada según el rendimiento y los minutos: los jóvenes que rinden progresan, los veteranos declinan y quien no juega se estanca. La ficha de cada jugador muestra su evolución. Los canteranos ficticios se incorporan con 18 años. El mercado, los presupuestos y las edades son simulados. Los contratos (de 1 a 4 temporadas), las renovaciones, las cláusulas de rescisión, los agentes libres y las cesiones son simulados: si pagas la cláusula el fichaje es directo, y con una oferta menor el club acepta o rechaza según el valor del jugador, sus años de contrato y el nivel del club. Si no renuevas a un jugador antes de que acabe contrato, queda libre. Las cesiones duran hasta final de temporada y el jugador vuelve a su club. Las cláusulas y los salarios mostrados son estimaciones. Para las temporadas posteriores, el juego toma los campeones de Liga y Copa más los mejores clasificados elegibles para la Supercopa y el top 8 para la Copa del Rey. Las insignias son diseños propios con colores orientativos, no escudos oficiales.</p><p class="footnote">Puedes importar una copia de la versión anterior. Se conservan los marcadores. Al importar partidas anteriores, los datos nuevos de premios se estiman cuando faltan; las campañas ya archivadas mantienen su palmarés, sin premios retroactivos.</p><p class="hint">Posiciones: <a href="https://acb.com/es/liga/tabla-mercado/2026-27" target="_blank" rel="noopener">tabla oficial ACB</a>, <a href="https://www.realmadrid.com/es-ES/baloncesto/primer-equipo/plantilla" target="_blank" rel="noopener">Real Madrid</a>, <a href="https://www.fcbarcelona.es/es/baloncesto/primer-equipo/jugadores" target="_blank" rel="noopener">Barça</a> y fichas oficiales de club o competición consultadas. Un asterisco marca las posiciones estimadas. Versión 6.3: histórico de jugadores por equipo. La clasificación general, las celebraciones y la plantilla por posición se mantienen. Los totales de temporada en Estadísticas solo cuentan los partidos que guardaron la ficha completa.</p><ul><li>Jugadores y estadísticas de <a href="https://www.basketball-reference.com/international/spain-liga-acb/2027_per_game.html" target="_blank" rel="noopener">Liga Endesa</a>, <a href="https://www.basketball-reference.com/international/euroleague/2027_per_game.html" target="_blank" rel="noopener">Euroliga</a> y <a href="https://www.basketball-reference.com/international/eurocup/2027_per_game.html" target="_blank" rel="noopener">EuroCup</a>.</li><li>Primera FEB: <a href="https://www.hoople.net/leagues/spain-primera-feb?season=26-27" target="_blank" rel="noopener">plantillas y estadísticas</a>, <a href="https://basketball.realgm.com/international/league/55/Spanish-Primera-FEB/stats/2027" target="_blank" rel="noopener">minutos disponibles</a>, <a href="https://www.feb.es/primerafeb/clasificacion.aspx" target="_blank" rel="noopener">equipos FEB</a> y <a href="https://www.feb.es/2026/6/10/baloncesto/asi-sera-primera-feb-202627-novedades-fechas-juego-temporada/105038.aspx" target="_blank" rel="noopener">formato FEB</a>.</li><li><a href="https://acb.com/es/liga/noticias/las-fechas-de-la-temporada-2026-27-145584" target="_blank" rel="noopener">Temporada ACB</a> y <a href="https://acb.com/es/liga/noticias/definido-el-camino-hacia-el-titulo-de-la-supercopa-endesa-badalona-2026-145638" target="_blank" rel="noopener">sorteo de Supercopa</a>.</li><li><a href="https://www.euroleaguebasketball.net/en/euroleague/news/format-el/" target="_blank" rel="noopener">Formato Euroliga</a>, <a href="https://www.euroleaguebasketball.net/eurocup/format-ec/" target="_blank" rel="noopener">formato EuroCup</a> y <a href="https://en.wikipedia.org/wiki/2026%E2%80%9327_EuroCup_Basketball" target="_blank" rel="noopener">grupos EuroCup</a>.</li></ul></section>`}
 function validV4(s,ids){
@@ -2455,7 +2583,7 @@ function validate(s,legacy=false){
  if(s.last&&(!Array.isArray(s.last)||!cp.includes(s.last[0])||typeof s.last[1]!=='string'||!Number.isInteger(s.last[2])))return false;
  if(s.e7&&!names.includes(s.e7))return false;
  if(s.seeds&&(!['a','e','c'].every(k=>s.seeds[k]===undefined||(Array.isArray(s.seeds[k])&&s.seeds[k].every(t=>names.includes(t))))))return false;
- return s.v<3||(s.v===3||validV4(s,ids))&&validCareer(s)&&(s.v<6||validCareerBook(s)&&validCelebration(s)&&validRecords(s)&&validTeamMarks(s)&&validStreaks(s));
+ return s.v<3||(s.v===3||validV4(s,ids))&&validCareer(s)&&(s.v<6||validCareerBook(s)&&validCelebration(s)&&validRecords(s)&&validTeamMarks(s)&&validStreaks(s)&&s.archive.every(a=>a.duels===undefined||validDuelArchive(a.duels))&&validFame(s));
 }
 function upgrade(s){if(s.v===5||s.v===4){const o={...s,v:6,extras:{...newExtras(),...s.extras}};seedFreePool(o);return upgrade(o)}if(s.v===6){const C=s.career;if(C.seasonMoves===undefined||s.archive.some(r=>!Array.isArray(r.moves))){const recent=movesFromRecent(s);if(C.seasonMoves===undefined){C.seasonMoves=recent.get(s.year)??[];C.movesPartial=true} s.archive=s.archive.map(r=>!Array.isArray(r.moves)&&recent.has(r.year)?{...r,moves:recent.get(r.year),movesPartial:true}:r)}return s}const m={...s,v:4};if(s.v!==3)m.career=initialCareer(m);legacyV4(m);if(!pending(m).length)careerTick(m,{},null);m.v=6;return upgrade(m)}
 function attachExpansion(s){
@@ -2509,6 +2637,12 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  case 'backBox':screen=boxBack;render();window.scrollTo(0,boxScroll);document.querySelector(`[data-do="openBox"][data-v="${boxIndex}"]`)?.focus({preventScroll:true});break;
  case 'boxTeam':boxTeam=Number(v);render();document.querySelector(`[data-do="boxTeam"][data-v="${v}"]`)?.focus({preventScroll:true});break;
  case 'boxGroup':if(Object.hasOwn(boxGroups,v)){boxGroup=v;render();document.querySelector(`[data-do="boxGroup"][data-v="${v}"]`)?.focus({preventScroll:true})}break;
+ case 'openFame':fameBack=screen;fameLimit=15;screen='fame';render(true);break;
+ case 'fameBack':screen=fameBack;render(true);break;
+ case 'moreFame':{const i=fameLimit;fameLimit+=15;render();const row=document.querySelectorAll('.fameInducted li')[i];if(row){row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'});}break;}
+ case 'openDuels':duelBack=screen;duelFirst=screen==='team'&&names.includes(v)?v:S.t;duelSecond=names.includes(v)&&v!==duelFirst?v:duelFirst!==S.t?S.t:'';duelComp='';duelYear='';duelLimit=12;screen='duels';render(true);break;
+ case 'duelsBack':screen=duelBack;render(true);break;
+ case 'moreDuels':{const i=duelLimit;duelLimit+=12;render();const row=document.querySelectorAll('.duelRows li')[i];if(row){row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'});}break;}
  case 'openStreaks':streakBack=screen;streakComp=streakComps.includes(v)?v:allStreaks;streakClub='';screen='streaks';render(true);break;
  case 'streaksBack':screen=streakBack;render(true);break;
  case 'openRecords':recordBack=screen;recordClub=names.includes(v)?v:'*';recordMode='team';recordComp='';recordQuery='';recordPlayer='';screen='records';render(true);break;
@@ -2613,6 +2747,13 @@ document.addEventListener('input',e=>{
  if(e.target.id==='recordSearch'){recordQuery=e.target.value;const r=collectRecords(S,recordComp);$('#recordPlayers').innerHTML=recordPlayerList(recordBoard(r,curClub()),recordQuery);return;}if(e.target.id==='findClub'){query=e.target.value;$('#listTeams').innerHTML=pickerList()}if(e.target.id==='statSearch'){statQuery=e.target.value;totalOffset=0;$('#statResults').innerHTML=statsResults()}if(e.target.id==='marketSearch'){marketQuery=e.target.value;marketOffset=0;marketSelected=null;$('#marketResults').innerHTML=marketResults()}});
 document.addEventListener('change',async e=>{const f=e.target;
  if(['compPick','historicPick','awardPick'].includes(f.id)&&cp.includes(f.value)){if(f.id==='compPick')filter=f.value;else if(f.id==='historicPick')tableComp=f.value;else awardComp=f.value;render();document.getElementById(f.id)?.focus({preventScroll:true});return;}
+ if(screen==='duels'&&['duelFirst','duelSecond','duelYear','duelComp'].includes(f.id)){
+  if(f.id==='duelFirst'&&names.includes(f.value)){duelFirst=f.value;if(duelFirst===duelSecond)duelSecond='';}
+  if(f.id==='duelSecond'&&(!f.value||names.includes(f.value)&&f.value!==duelFirst))duelSecond=f.value;
+  if(f.id==='duelYear'&&(!f.value||f.value===String(S.year)||S.archive.some(r=>String(r.year)===f.value)))duelYear=f.value;
+  if(f.id==='duelComp'&&(!f.value||cp.includes(f.value)))duelComp=f.value;
+  duelLimit=12;render();document.getElementById(f.id)?.focus({preventScroll:true});return;
+ }
  if(f.id==='pickLeague'){picker=f.value;query='';chosen='';render();$('#pickLeague')?.focus({preventScroll:true});return;}
  if(f.dataset.lineup&&S&&lineupChoice(S,f.dataset.lineup,Number(f.dataset.slot),f.value)){save();render();document.getElementById(f.id)?.focus({preventScroll:true});}
  if(f.id.startsWith('plan-')){const key=f.id.slice(5);if(Object.hasOwn(plans,key)&&Object.hasOwn(plans[key],f.value)){S.plan={...planOf(S),[key]:f.value,...(key==='rot'?{minutes:{}}:{})};save();render();document.getElementById('plan-'+key)?.focus({preventScroll:true});}}
