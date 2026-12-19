@@ -89,7 +89,7 @@ body[data-screen="team"] .rosterGroup h3{background:var(--tint)}
 </style>
 <style id="arena-style">
 .venueNav .select{display:block;margin:6px 0 0;width:100%;min-height:44px}.venueNav button,.venueImprove button,.venueTeamLinks button{min-height:44px}.venueTeamLinks{display:flex;flex-wrap:wrap;gap:6px}.venueCard{background:linear-gradient(155deg,#eef6ef,#fff 65%)}.venueHead{display:flex;align-items:center;gap:10px}.venueHead h3{margin:3px 0 0;overflow-wrap:anywhere}.venueCard figure{margin:13px 0 12px}.venueArt{display:block;width:100%;height:auto;border-radius:14px;max-height:207px;background:#102623}.venueCard figcaption{color:var(--muted);font-size:11px;margin-top:4px}.venueCapacity{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.venueCapacity strong{display:block;font-size:32px;line-height:1.2;color:#163d2e}.venueCapacity strong small{font-size:14px}.venueBadge{border-radius:8px;background:#eceffa;color:#303e6b;padding:5px 7px;font-size:11px;font-weight:750}.venueBadge.venueVerified{background:#dfefe3;color:#174e38}.venueQuote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.venueQuote div{padding:8px 6px;border-radius:8px;background:#ebf4ed;overflow-wrap:anywhere;display:grid;gap:4px}.venueQuote span{font-size:11px;color:#365748}.venueQuote b{font-size:14px;line-height:1.2}.venueImprove button{width:100%}.venueCard a{color:#16543b;text-underline-offset:2px}
-.venueFixture{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;margin-top:9px;padding:6px 8px;border-radius:8px;background:#edf4ef}.venueFixture>span{flex:1 1 160px;overflow-wrap:anywhere}.venueFixture button{min-height:44px}
+.venueFinance .select{display:block;margin:6px 0 0;width:100%;min-height:44px}.venueFinance .venueQuote+.hint{margin-top:10px}.venueFinance .noteLine{border-top:1px solid #d9e8de;margin-top:14px;padding-top:12px}.venueFinance summary{min-height:32px}.venueFixture{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;margin-top:9px;padding:6px 8px;border-radius:8px;background:#edf4ef}.venueFixture>span{flex:1 1 160px;overflow-wrap:anywhere}.venueFixture button{min-height:44px}
 </style>
 </head><body><header id="head"></header><main id="app" tabindex="-1"></main><div id="bar" class="sticky"></div><noscript>Activa JavaScript para jugar a Cancha Manager.</noscript><script>
 'use strict';
@@ -437,7 +437,7 @@ function carryCareer(old,s){
  return {...C,board:carryBoard(old),seasonMoves:[],movesPartial:false,wages,cash,seen:[],trust:changed?69:clamp(Math.round((C.trust+72)/2),52,85),played:0,streak:0,fired:false,offers:[],evaluated:false,lastDelta:0,clubEvent:null};
 }
 function validCareer(s){
- if(!validArenas(s.career?.arenas))return false;
+ if(!validArenas(s.career?.arenas)||!validArenaFinance(s))return false;
  const c=s.career, int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max, club=t=>names.includes(t), year=y=>int(y,FIRST,s.year);
  const length=players.length+(s.v>=4?c?.life?.youth?.length??0:0)+(s.v>=6?c?.life?.free?.length??0:0);
  if(c?.board!==undefined&&(!c.board||Array.isArray(c.board)||typeof c.board!=='object'||!Object.entries(c.board).every(([t,x])=>club(t)&&Array.isArray(x)&&x.length===3&&leagueKeys.includes(x[0])&&int(x[1],0,4)&&[-1,0,1].includes(x[2]))))return false;
@@ -826,6 +826,7 @@ function afterBracket(S,k,w,l,x){const put=(label,pairs,target,when,neutral=fals
  else if(x.label==='Semifinales')put('Final',seeded(w),2,at(3,21),false,4);else done();
 }
 function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.career)marketAI(S,ev);const before={...S.winners}, beforePlayoff=S.bPlayoff, atRisk=!!S.career&&ev.k==='a'&&ev.reg&&S.round.a===roundMax.a-1&&S.div.a.includes(S.t)&&lastDayRisk(S,ev);const games=ev.pairs.map(([h,a])=>game(S,ev,h,a));S.history.push(...games);const mine=games.find(g=>[g.h,g.a].includes(S.t));if(mine)S.prev=S.history.indexOf(mine);S.last=[ev.k,ev.label,games.length,!!mine];
+ if(mine)settleArena(S,ev,mine);
  if(ev.reg){const k=ev.k,n=++S.round[k];S.seeds??={};
   if(k==='a'&&n===17){const ids=table(S,'a',S.div.a).map(r=>r.t);const cup=ids.slice(0,8);if(S.year===FIRST&&!cup.includes('Valencia Basket'))cup[7]='Valencia Basket';S.phase.p='bracket';S.play.p=stage('p','Cuartos de final',bracket(cup,standard),1,at(1,18),true,1)}
   if(isDomestic(k)&&n===roundMax[k]){
@@ -2086,7 +2087,7 @@ function tableEntry(){return `<section class="card careerNav tableNav"><div clas
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.16.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.17.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
@@ -2463,26 +2464,74 @@ const arenaRows=Object.freeze({"AEK Atenas":["Ano Liosia Olympic Hall","Athens (
 // The venue rows are [name, city, seats, sourceIndex, sourceWeight].
 // Source weights: 2 = direct or explicit basketball source; 1 = published reference.
 const arenaSeat=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const ARENA_MAX_STAGES=3;
+const ARENA_LIMIT=20000, TICKET_DEFAULT=16;
+const ticketPrices=new Map([[8,1.36],[12,1.17],[16,1],[22,.75],[30,.51]]);
 const arenaEstimate=t=>{
  const k=D.a.includes(t)?'a':D.b.includes(t)?'b':homeCountry.get(t), q=baseline.get(t);
  return k==='a'?6500:k==='b'?3000:Math.round(clamp((q-52)*140,800,7100)/100)*100;
 };
-function arenaInfo(s,t){
- const row=arenaRows[t];
- const base=row?.[2]??arenaEstimate(t), step=Math.max(100,Math.round(base*.15/50)*50);
- const stage=s.career?.arenas?.[t]??0;
- return {name:row?.[0]||'Pabellón local',city:row?.[1]||'', realSeats:row?.[2]??null, source:row?arenaSources[row[3]]:null, kind:row?.[4]??0, base, step, stage, seats:base+step*stage,cost:Math.ceil(step*(.52+.18*stage)/5)*5};
+function arenaScale(t){
+ const base=arenaRows[t]?.[2]??arenaEstimate(t);
+ return {base, step:Math.max(100,Math.round(base*.15/50)*50)};
 }
+function arenaInfo(s,t){
+ const row=arenaRows[t], {base,step}=arenaScale(t);
+ const stage=s.career?.arenas?.[t]??0, seats=Math.min(ARENA_LIMIT,base+step*stage);
+ const added=Math.min(step,ARENA_LIMIT-seats), cost=Math.ceil(added*(.52+.18*stage)/5)*5;
+ return {name:row?.[0]||'Pabellón local', city:row?.[1]||'',realSeats:row?.[2]??null,source:row?arenaSources[row[3]]:null,kind:row?.[4]??0,base,stage,seats,added,cost,upkeep:arenaUpkeep(seats)};
+}
+const arenaUpkeep=seats=>Math.ceil(2+seats*.00225);
+const arenaEuro=n=>`${n<0?'−':''}${euro(Math.abs(n))}`;
+const arenaPrice=(s,t)=>s.career?.ticketPrices?.[t]??TICKET_DEFAULT;
+const arenaMap=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function validArenas(map){
- return map===undefined||(map!==null&&typeof map==='object'&&!Array.isArray(map)&&Object.entries(map).every(([t,stage])=>names.includes(t)&&Number.isInteger(stage)&&stage>=1&&stage<=ARENA_MAX_STAGES));
+ return map===undefined||(arenaMap(map)&&Object.entries(map).every(([t,stage])=>{
+  if(!names.includes(t)||!Number.isInteger(stage)||stage<1)return false;
+  const {base,step}=arenaScale(t);
+  return stage<=Math.max(3,Math.ceil((ARENA_LIMIT-base)/step)); // keep stages already bought under the old rule
+ }));
+}
+function validArenaFinance(s){
+ const C=s.career, prices=C?.ticketPrices, list=C?.arenaFinance;
+ if(prices!==undefined&&(!arenaMap(prices)||!Object.entries(prices).every(([t,p])=>names.includes(t)&&ticketPrices.has(p))))return false;
+ if(list===undefined)return true;
+ const int=(x,l,h)=>Number.isInteger(x)&&x>=l&&x<=h;
+ return arenaMap(list)&&Object.entries(list).every(([t,log])=>{
+  if(!names.includes(t)||!arenaMap(log))return false;
+  const {year,home,gross,upkeep,debt,last}=log;
+  if(!int(year,FIRST,s.year)||!int(home,1,1000)||!int(gross,0,600000)||!int(upkeep,1,47000)||!int(debt,0,10000000)||!arenaMap(last))return false;
+  const {date,k,opponent,price,seats,attendance,gross:g,upkeep:u}=last;
+  return cp.includes(k)&&names.includes(opponent)&&t!==opponent&&Number.isSafeInteger(date)&&ticketPrices.has(price)&&int(seats,1,ARENA_LIMIT)&&int(attendance,0,seats)&&g===Math.round(attendance*price/1000)&&u===arenaUpkeep(seats)&&g<=gross&&u<=upkeep;
+ });
 }
 function expandArena(s,t,expected){
  if(t!==s.t||!s.career||s.career.fired||!names.includes(t))return false;
  const info=arenaInfo(s,t), i=names.indexOf(t);
- if(info.stage!==expected||info.stage>=ARENA_MAX_STAGES||!Number.isFinite(budget(s,t))||budget(s,t)<info.cost)return false;
+ if(info.stage!==expected||!info.added||!Number.isFinite(budget(s,t))||budget(s,t)<info.cost)return false;
  s.career.cash[i]-=info.cost;
  s.career.arenas={...s.career.arenas,[t]:info.stage+1};
+ return true;
+}
+function arenaQuote(s,k,h,a){
+ const info=arenaInfo(s,h), price=arenaPrice(s,h);
+ const european=k==='e'?1.20:k==='c'?1.08:1, draw=clamp(1+(baseline.get(a)-72)*.018,.76,1.32);
+ const demand=(info.base*.84+(info.seats-info.base)*.49)*european*draw*ticketPrices.get(price);
+ const attendance=clamp(Math.round(demand),0,info.seats);
+ return {k,opponent:a,price,seats:info.seats,attendance,gross:Math.round(attendance*price/1000),upkeep:info.upkeep};
+}
+function settleArena(s,ev,g){
+ if(!s.career||ev.neutral||g.h!==s.t)return false;
+ const C=s.career, i=names.indexOf(g.h), old=C.arenaFinance?.[g.h], current=old?.year===s.year;
+ if(current&&old.last.date===g.date&&old.last.k===g.k&&old.last.opponent===g.a)return false;
+ const last={date:g.date,...arenaQuote(s,g.k,g.h,g.a)};
+ const remainder=C.cash[i]+last.gross-last.upkeep-(old?.debt??0);
+ C.cash[i]=clamp(remainder,0,10000000);
+ C.arenaFinance={...C.arenaFinance,[g.h]:{year:s.year,home:(current?old.home:0)+1,gross:(current?old.gross:0)+last.gross,upkeep:(current?old.upkeep:0)+last.upkeep,debt:Math.max(0,-remainder),last}};
+ return true;
+}
+function chooseArenaPrice(s,t,price){
+ if(!s.career||s.career.fired||t!==s.t||!names.includes(t)||!ticketPrices.has(price))return false;
+ s.career.ticketPrices={...s.career.ticketPrices,[t]:price};
  return true;
 }
 let arenaClub='', arenaBack='', arenaNotice='';
@@ -2494,13 +2543,27 @@ function arenaFixture(t){
  const info=arenaInfo(S,t);
  return `<div class="venueFixture"><span class="meta">${es(info.name)} · ${arenaSeat(info.seats)} plazas en el juego</span>${btn('openArena','Ver pabellón','secondary',t)}</div>`;
 }
+function arenaFinanceScreen(t,info){
+ const record=S.career.arenaFinance?.[t], current=record?.year===S.year?record:null, p=arenaPrice(S,t);
+ const next=cp.flatMap(upcoming).filter(g=>g.h===t&&!g.neutral).sort((a,b)=>a.date-b.date)[0];
+ const q=next?arenaQuote(S,next.k,t,next.a):null;
+ const tiles=(a,b,c)=>`<div class="venueQuote">${[a,b,c].map(([label,value])=>`<div><span>${label}</span><b>${value}</b></div>`).join('')}</div>`;
+ const balance=(x)=>tiles(['Taquilla',euro(x.gross)],['Mantenimiento',euro(x.upkeep)],['Saldo',arenaEuro(x.gross-x.upkeep)]);
+ return `<section class="card venueFinance"><div class="eyebrow">Economía del club · ${season(S.year)}</div><h3 class="mt">Taquilla y mantenimiento</h3>
+ <label class="field mt" for="arenaPrice">Precio de la entrada<select class="select" id="arenaPrice" ${S.career.fired?'disabled':''}>${[...ticketPrices.keys()].map(n=>`<option value="${n}" ${n===p?'selected':''}>${n} €</option>`).join('')}</select></label>
+ <p class="hint">El precio se guarda para este club y se aplica a los próximos partidos. Una entrada más cara suele reducir la asistencia. La taquilla y el mantenimiento van al presupuesto de fichajes; solo cuentan los partidos que diriges en casa, no los de pista neutral.</p>
+ ${q?`<div class="noteLine"><b>Próximo en casa: ${es(next.a)}</b><p class="hint">${K[next.k]} · ${day(next.date)} · ${arenaSeat(q.attendance)} asistentes previstos</p>${balance(q)}</div>`:`<p class="hint">No hay otro partido en casa confirmado. Mantenimiento: ${euro(info.upkeep)} por partido.</p>`}
+ <div class="noteLine"><b>Acumulado de la temporada</b>${current?`<p class="hint">${current.home} ${current.home===1?'partido contabilizado':'partidos contabilizados'}</p>${balance(current)}`:'<p class="hint">Todavía no hay partidos contabilizados. No se recalculan partidos que ya jugaste antes de esta actualización.</p>'}
+ ${record?.debt?`<p class="notice">Mantenimiento pendiente: ${euro(record.debt)}. Se descontará en próximos partidos en casa si hay saldo.</p>`:''}</div>
+ ${current?`<details class="noteLine"><summary>Último partido · ${es(current.last.opponent)}</summary><p class="hint">${day(current.last.date)} · ${arenaSeat(current.last.attendance)} asistentes · Entrada a ${current.last.price} €</p>${balance(current.last)}</details>`:''}</section>`;
+}
 function arenaScreen(){
- const t=names.includes(arenaClub)?arenaClub:S.t, info=arenaInfo(S,t), isMine=t===S.t, cash=budget(S,t), max=info.stage>=ARENA_MAX_STAGES;
+ const t=names.includes(arenaClub)?arenaClub:S.t, info=arenaInfo(S,t), isMine=t===S.t, cash=budget(S,t), max=!info.added;
  const able=isMine&&!S.career.fired&&!max&&cash>=info.cost;
  const status=info.kind===2?'Aforo de baloncesto verificado':info.kind===1&&info.realSeats?'Aforo publicado · referencia':'Aforo estimado para el juego';
  return `<section class="card venueNav"><div class="eyebrow">Instalaciones del club</div><div class="split"><h2 class="mt">Pabellones</h2>${arenaBack?btn('backArena','‹ Volver'):''}</div><label class="field mt" for="arenaClub">Club</label><select class="select" id="arenaClub">${names.slice().sort(rankName).map(x=>`<option ${x===t?'selected':''}>${es(x)}</option>`).join('')}</select></section>
- <section class="card venueCard"><div class="venueHead">${mark(t)}<div><div class="eyebrow">${es(t)}${info.city?' · '+es(info.city):''}</div><h3>${es(info.name)}</h3></div></div><figure>${arenaIllustration(t,info)}<figcaption>Vista esquemática del juego</figcaption></figure><div class="venueCapacity"><div><span class="eyebrow">Aforo en tu partida</span><strong>${arenaSeat(info.seats)} <small>plazas</small></strong></div><span class="venueBadge ${info.kind===2?'venueVerified':''}">${info.stage?'Ampliación '+info.stage+' / '+ARENA_MAX_STAGES:status}</span></div><p class="hint">${info.realSeats?`Aforo base: ${arenaSeat(info.realSeats)} plazas. La configuración puede variar según la competición.`:`No hay un aforo real confirmado para ${info.name==='Pabellón local'?'este club':'esta sede'}. Las ${arenaSeat(info.base)} plazas de partida son una estimación.`}${info.source?` <a href="${es(info.source[0])}" target="_blank" rel="noopener noreferrer">${es(info.source[1])}</a>.`:''}</p></section>
- <section class="card venueImprove"><div class="eyebrow">Infraestructura</div><h3 class="mt">Ampliar el pabellón</h3>${arenaNotice?`<p class="notice" role="status">${es(arenaNotice)}</p>`:''}${!isMine?'<p class="hint">Puedes consultar este pabellón. Solo puedes ampliar el del club que diriges.</p>':max?'<p class="notice">Has completado las tres ampliaciones de este pabellón.</p>':`<div class="venueQuote"><div><span>Plazas nuevas</span><b>+${arenaSeat(info.step)}</b></div><div><span>Nuevo aforo</span><b>${arenaSeat(info.seats+info.step)}</b></div><div><span>Coste</span><b>${euro(info.cost)}</b></div></div><p class="hint">Sale del presupuesto de fichajes (${euro(cash)} disponibles). Las plazas se añaden al momento y se quedan con el club. Es una mejora dentro del juego; no cambia los resultados ni los ingresos.</p>${able?btn('expandArena','Confirmar ampliación','primary',info.stage):`<p class="notice">${S.career.fired?'Necesitas tener un puesto en el club para ampliar.':'No hay presupuesto suficiente para esta ampliación.'}</p>`}`}</section>`;
+ <section class="card venueCard"><div class="venueHead">${mark(t)}<div><div class="eyebrow">${es(t)}${info.city?' · '+es(info.city):''}</div><h3>${es(info.name)}</h3></div></div><figure>${arenaIllustration(t,info)}<figcaption>Vista esquemática del juego</figcaption></figure><div class="venueCapacity"><div><span class="eyebrow">Aforo en tu partida</span><strong>${arenaSeat(info.seats)} <small>plazas</small></strong></div><span class="venueBadge ${info.kind===2?'venueVerified':''}">${info.stage?info.stage+(info.stage===1?' ampliación':' ampliaciones'):status}</span></div><p class="hint">${info.realSeats?`Aforo base: ${arenaSeat(info.realSeats)} plazas. La configuración puede variar según la competición.`:`No hay un aforo real confirmado para ${info.name==='Pabellón local'?'este club':'esta sede'}. Las ${arenaSeat(info.base)} plazas de partida son una estimación.`}${info.source?` <a href="${es(info.source[0])}" target="_blank" rel="noopener noreferrer">${es(info.source[1])}</a>.`:''}</p></section>
+ <section class="card venueImprove"><div class="eyebrow">Infraestructura</div><h3 class="mt">Ampliar el pabellón</h3>${arenaNotice?`<p class="notice" role="status">${es(arenaNotice)}</p>`:''}${!isMine?'<p class="hint">Puedes consultar este pabellón. Solo puedes ampliar el del club que diriges.</p>':max?'<p class="notice">Has alcanzado el aforo máximo de 20.000 plazas.</p>':`<div class="venueQuote"><div><span>Plazas nuevas</span><b>+${arenaSeat(info.added)}</b></div><div><span>Nuevo aforo</span><b>${arenaSeat(info.seats+info.added)}</b></div><div><span>Coste</span><b>${euro(info.cost)}</b></div></div><p class="hint">Sale del presupuesto de fichajes (${euro(cash)} disponibles). Las plazas se añaden al momento y se quedan con el club. Puedes volver a ampliar hasta llegar a 20.000 plazas. A mayor aforo, más mantenimiento y más entradas disponibles.</p>${able?btn('expandArena','Confirmar ampliación','primary',info.stage):`<p class="notice">${S.career.fired?'Necesitas tener un puesto en el club para ampliar.':'No hay presupuesto suficiente para esta ampliación.'}</p>`}`}</section>${isMine?arenaFinanceScreen(t,info):''}`;
 }
 
 function teamScreen(){
@@ -2685,7 +2748,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  case 'backArena':if(S&&arenaBack){screen=arenaBack;arenaBack='';arenaNotice='';render(true)}break;
  case 'expandArena':if(S&&screen==='arenas'&&arenaClub===S.t&&!S.career.fired){
   const info=arenaInfo(S,S.t);
-  if(info.stage<ARENA_MAX_STAGES&&info.stage===Number(v)&&budget(S,S.t)>=info.cost&&window.confirm(`¿Añadir ${arenaSeat(info.step)} plazas por ${euro(info.cost)} del presupuesto de fichajes? El nuevo aforo será ${arenaSeat(info.seats+info.step)} plazas.`)&&expandArena(S,S.t,Number(v))){arenaNotice=`Ampliación hecha: +${arenaSeat(info.step)} plazas.`;save();render();document.querySelector('.venueImprove [role=status]')?.scrollIntoView({block:'nearest'});}
+  if(info.added>0&&info.stage===Number(v)&&budget(S,S.t)>=info.cost&&window.confirm(`¿Añadir ${arenaSeat(info.added)} plazas por ${euro(info.cost)} del presupuesto de fichajes? El nuevo aforo será ${arenaSeat(info.seats+info.added)} plazas.`)&&expandArena(S,S.t,Number(v))){arenaNotice=`Ampliación hecha: +${arenaSeat(info.added)} plazas.`;save();render();document.querySelector('.venueImprove [role=status]')?.scrollIntoView({block:'nearest'});}
  }break;
  case 'teamBack':if(teamBack){screen=teamBack;teamBack='';render(true)}break;
  case 'tableView':tableView=v;render();break;
@@ -2827,6 +2890,7 @@ document.addEventListener('change',async e=>{const f=e.target;
  if(f.id==='movesYear'){movesYear=Number(f.value);movesLimit=30;render();$('#movesYear').focus({preventScroll:true})}
  if(f.id==='movesClub'){movesClub=f.value;movesDirection='';movesLimit=30;render();$('#movesClub').focus({preventScroll:true})}
  if(f.id==='marketPosition'&&(f.value===''||roles.some((_,i)=>String(i)===f.value))){marketPos=f.value;marketOffset=0;marketSelected=null;marketAction='';$('#marketResults').innerHTML=marketResults();return;}
+ if(f.id==='arenaPrice'&&S&&screen==='arenas'&&arenaClub===S.t){if(chooseArenaPrice(S,S.t,Number(f.value))){save();render();$('#arenaPrice')?.focus({preventScroll:true})}return;}
  if(f.id==='arenaClub'&&names.includes(f.value)){arenaClub=f.value;arenaNotice='';render();$('#arenaClub')?.focus({preventScroll:true})}
  if(f.id==='teamView'){teamView=f.value;rosterView='';render()}
  if(f.id==='import'&&f.files.length){try{if(f.files[0].size>72000000)throw Error();const restored=readSave(JSON.parse(await f.files[0].text()));if(!restored)throw Error();if(S&&!window.confirm('¿Sustituir la partida actual por la copia?')){f.value='';return}S=restored;resetMoveFilters();careerClub='';careerComp='';teamView='';rosterView='';screen='home';filter=defaultComp();save();render(true)}catch{f.value='';$('#status').textContent='No se pudo cargar esa copia. La partida actual sigue intacta.'}}
