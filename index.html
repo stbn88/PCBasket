@@ -66,6 +66,8 @@ body[data-screen="team"] .rosterGroup h3{background:var(--tint)}
 .fameHero{background:#183b31;color:#fff;border-color:#183b31}.card.fameHero:not(.festCard):not(.result)>.eyebrow{color:#d5eadf}.fameHero .hint{color:#e1f0e8}.fameRules{line-height:1.45}.fameRules summary{cursor:pointer;font-weight:750}.fameList{list-style:none;padding:0;margin:8px 0 0}.fameList li{display:grid;gap:6px;border-top:1px solid var(--line);padding:12px 0}.fameName{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}.fameName strong{font-size:16px;overflow-wrap:anywhere}.fameHonor,.fameNumbers{display:flex;gap:5px 9px;flex-wrap:wrap;align-items:center;font-size:11px;font-variant-numeric:tabular-nums}.fameNumbers span{color:var(--muted)}.fameHonor .pill{min-height:0;background:#fbf1d9;color:#655019;border-color:#edd8a3;font-size:10px}
 </style>
 <style id="prematch-standings-style">
+.venueDuels{margin:10px 0 0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#f4f8f5;overflow-wrap:anywhere}.venueDuels h3{margin:0;font-size:13px;line-height:1.25}.venueDuels p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.4}.venueDuels .venueDuelsName{font-weight:750;color:var(--ink)}.venueDuelsBalance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.venueDuelsBalance span{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 7px;font-size:11px;line-height:1.3}.venueDuelsBalance b{display:block;margin-top:2px;font-size:13px}.venueDuelsList{margin:6px 0 0;padding:0;list-style:none}.venueDuelsList li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:11px;line-height:1.3}.venueDuelsList li b{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}.venueDuels details summary{cursor:pointer;min-height:44px;padding:13px 0;font-size:12px;font-weight:750}.venueDuels .venueDuelsNote{font-size:11px}
+
 .preMatchStats{margin:12px 0 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f4f8f5;min-width:0}
 .preMatchHeading{font-size:11px;font-weight:800;color:var(--muted);line-height:1.25}
 .preMatchGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
@@ -825,7 +827,7 @@ function afterBracket(S,k,w,l,x){const put=(label,pairs,target,when,neutral=fals
  else if(x.label==='Cuartos de final')put('Semifinales',seeded(w),2,at(2,31),false,4);
  else if(x.label==='Semifinales')put('Final',seeded(w),2,at(3,21),false,4);else done();
 }
-function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.career)marketAI(S,ev);const before={...S.winners}, beforePlayoff=S.bPlayoff, atRisk=!!S.career&&ev.k==='a'&&ev.reg&&S.round.a===roundMax.a-1&&S.div.a.includes(S.t)&&lastDayRisk(S,ev);const games=ev.pairs.map(([h,a])=>game(S,ev,h,a));S.history.push(...games);const mine=games.find(g=>[g.h,g.a].includes(S.t));if(mine)S.prev=S.history.indexOf(mine);S.last=[ev.k,ev.label,games.length,!!mine];
+function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.career)marketAI(S,ev);const before={...S.winners}, beforePlayoff=S.bPlayoff, atRisk=!!S.career&&ev.k==='a'&&ev.reg&&S.round.a===roundMax.a-1&&S.div.a.includes(S.t)&&lastDayRisk(S,ev);const games=ev.pairs.map(([h,a])=>({...game(S,ev,h,a),site:ev.neutral?null:homeVenueKey(h)}));S.history.push(...games);const mine=games.find(g=>[g.h,g.a].includes(S.t));if(mine)S.prev=S.history.indexOf(mine);S.last=[ev.k,ev.label,games.length,!!mine];
  if(mine)settleArena(S,ev,mine);
  if(ev.reg){const k=ev.k,n=++S.round[k];S.seeds??={};
   if(k==='a'&&n===17){const ids=table(S,'a',S.div.a).map(r=>r.t);const cup=ids.slice(0,8);if(S.year===FIRST&&!cup.includes('Valencia Basket'))cup[7]='Valencia Basket';S.phase.p='bracket';S.play.p=stage('p','Cuartos de final',bracket(cup,standard),1,at(1,18),true,1)}
@@ -2040,31 +2042,65 @@ const escClub=n=>es(n);
 
 // Season archives only need match scores, not player rows. Each archive stores
 // its own club and competition dictionaries so additions do not shift IDs.
+// Match records used to omit the arena. The saved stage identifies neutral play
+// in a live season, but only the date and competition survived older rollovers.
+const legacyHomeOnly=k=>k==='a'||k==='c'||k==='u'||isDomestic(k);
+function legacyCurrentSite(g){
+ if(g.reg||legacyHomeOnly(g.k))return homeVenueKey(g.h);
+ if(['p','s','z'].includes(g.k)||g.label.startsWith('Final Four'))return null;
+ if(g.k==='b'&&g.label.startsWith('Cuartos de ascenso')||g.k==='e'&&/^(Play-in|Cuartos de final)/.test(g.label))return homeVenueKey(g.h);
+ return undefined;
+}
+function legacyArchivedSite(k,date,h){
+ // In the legacy calendar the first possible neutral date in those mixed
+ // competitions was June 5 (Primera FEB) and May 28 (Euroliga).
+ if(legacyHomeOnly(k)||k==='b'&&date<at(5,5)||k==='e'&&date<at(4,28))return homeVenueKey(h);
+ if(['p','s','z'].includes(k))return null;
+ return undefined;
+}
+const validSiteKey=x=>typeof x==='string'&&x.length>0&&x.length<=240;
 function archiveDuels(games){
  const clubs=[...new Set(games.flatMap(g=>[g.h,g.a]))], comps=[...new Set(games.map(g=>g.k))];
  const teamId=new Map(clubs.map((t,i)=>[t,i])), compId=new Map(comps.map((k,i)=>[k,i])), rows=[];
- for(const g of games)rows.push(g.date,teamId.get(g.h),teamId.get(g.a),compId.get(g.k),g.x,g.y);
- return {clubs,comps,rows};
+ const siteKeys=[], sites=[], siteId=new Map();
+ for(const g of games){
+  rows.push(g.date,teamId.get(g.h),teamId.get(g.a),compId.get(g.k),g.x,g.y);
+  const inferred=g.site===undefined, site=inferred?legacyCurrentSite(g):g.site;
+  if(site==null){sites.push(site===null?1:0);continue}
+  if(!siteId.has(site)){siteId.set(site,siteKeys.length+2);siteKeys.push(site)}
+  sites.push(siteId.get(site)*(inferred?-1:1));
+ }
+ return {clubs,comps,rows,siteKeys,sites};
 }
 function validDuelArchive(d){
  const keys=(xs,all)=>Array.isArray(xs)&&xs.length<=all.length&&new Set(xs).size===xs.length&&xs.every(x=>all.includes(x));
  if(!d||!keys(d.clubs,names)||!keys(d.comps,cp)||!Array.isArray(d.rows)||d.rows.length%6||d.rows.length>MAX_GAMES*6)return false;
  const inRange=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+ if(d.sites!==undefined||d.siteKeys!==undefined){
+  if(!Array.isArray(d.siteKeys)||d.siteKeys.length>d.rows.length/6||!d.siteKeys.every(validSiteKey)||new Set(d.siteKeys).size!==d.siteKeys.length||!Array.isArray(d.sites)||d.sites.length!==d.rows.length/6||!d.sites.every(n=>n===0||n===1||typeof n==='number'&&inRange(Math.abs(n)-2,d.siteKeys.length)))return false;
+ }
  const r=d.rows;
  for(let i=0;i<r.length;i+=6)if(!Number.isSafeInteger(r[i])||!inRange(r[i+1],d.clubs.length)||!inRange(r[i+2],d.clubs.length)||r[i+1]===r[i+2]||!inRange(r[i+3],d.comps.length)||!inRange(r[i+4],251)||!inRange(r[i+5],251)||r[i+4]===r[i+5])return false;
  return true;
 }
-function duelGames(s,first,second,k='',year=''){
+function duelGames(s,first,second,k='',year='',withVenue=false){
  const found=[];
  const pair=(h,a)=>h===first&&a===second||h===second&&a===first;
- if(!year||Number(year)===s.year)for(const g of s.history)if(pair(g.h,g.a)&&(!k||g.k===k))found.push({year:s.year,date:g.date,h:g.h,a:g.a,k:g.k,x:g.x,y:g.y});
+ if(!year||Number(year)===s.year)for(const g of s.history)if(pair(g.h,g.a)&&(!k||g.k===k))found.push({year:s.year,date:g.date,h:g.h,a:g.a,k:g.k,x:g.x,y:g.y,...(withVenue?{site:g.site===undefined?legacyCurrentSite(g):g.site,inferred:g.site===undefined}:{})});
  for(const rec of s.archive){
   if(!rec.duels||year&&Number(year)!==rec.year)continue;
   const {clubs,comps,rows}=rec.duels, i=clubs.indexOf(first),j=clubs.indexOf(second),c=k?comps.indexOf(k):-1;
   if(i<0||j<0||k&&c<0)continue;
   for(let p=0;p<rows.length;p+=6){
    const h=rows[p+1],a=rows[p+2];
-   if((h===i&&a===j||h===j&&a===i)&&(!k||rows[p+3]===c))found.push({year:rec.year,date:rows[p],h:clubs[h],a:clubs[a],k:comps[rows[p+3]],x:rows[p+4],y:rows[p+5]});
+   if(!(h===i&&a===j||h===j&&a===i)||(k&&rows[p+3]!==c))continue;
+   const g={year:rec.year,date:rows[p],h:clubs[h],a:clubs[a],k:comps[rows[p+3]],x:rows[p+4],y:rows[p+5]};
+   if(withVenue){
+    const code=rec.duels.sites?.[p/6];
+    g.inferred=code===undefined||code<0;
+    g.site=code===undefined?legacyArchivedSite(g.k,g.date,g.h):code===0?undefined:code===1?null:rec.duels.siteKeys[Math.abs(code)-2];
+   }
+   found.push(g);
   }
  }
  return found.sort((a,b)=>b.year-a.year||b.date-a.date);
@@ -2087,7 +2123,7 @@ function tableEntry(){return `<section class="card careerNav tableNav"><div clas
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.17.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.18.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
@@ -2120,7 +2156,7 @@ function home(){if(S.career.fired&&pending(S).length)return careerBanner();const
  if(!ev){const {up,down}=movement(S);const shift=up.includes(S.t)?'¡Tu equipo asciende a Liga Endesa!':down.includes(S.t)?'Tu equipo jugará en Primera FEB.':'Sigues al frente de tu equipo.';
  return `${banner}<section class="card seasonEnd"><div class="eyebrow">Temporada completa</div><h2 class="mt">Ascensos y descensos</h2><p class="notice">${shift}</p><h3>Suben a Liga Endesa</h3>${up.map((t,i)=>`<div class="listrow"><b>${clubLine(t)}</b><span class="pill moveup">${i?'Final Four':'Directo'}</span></div>`).join('')}<h3 class="movehead">Bajan a Primera FEB</h3>${down.map(t=>`<div class="listrow"><b>${clubLine(t)}</b><span class="pill movedown">Descenso</span></div>`).join('')}<div class="compact">${S.career.fired?'':btn('next','Empezar '+season(S.year+1),'primary')}${btn('screen','Ver ofertas de trabajo','secondary careerLink mt','career')}${btn('showAwards','Ver premios de la temporada','secondary careerLink mt')}</div></section><section class="card"><h2>Palmarés ${season(S.year)}</h2>${cp.filter(k=>S.winners[k]).map(k=>`<div class="listrow"><span>${K[k]}</span><b>${clubLine(S.winners[k])}</b></div>`).join('')}</section>${euroResult(currentRecord(S))}${prev?scorecard(prev):''}`; }
  const p=planOf(S);
- return `${banner}${last}${!level(S,S.t)?'<p class="notice">Tu club no tiene competición esta temporada. Puedes simular las jornadas restantes o consultar la directiva.</p>':''}${S.extras.headlines.length?`<section class="card quickNews"><div><div class="eyebrow">Última jornada</div><b>${es(S.extras.headlines[3][0]?.[1]||S.extras.headlines[1])}</b></div>${btn('screen','Resumen','secondary','headlines')}</section>`:''}${prev?scorecard(prev):''}<section class="card"><div class="split"><div class="eyebrow">${mypair?'Tu próximo partido':'Siguiente jornada'}</div><div class="date">${day(ev.date)}</div></div><h2 class="mt">${K[ev.k]}</h2><p class="meta">${es(ev.label)}${ev.neutral?' · Sede única':''}</p>${mypair?matchup(...mypair,'<span class="pill">VS</span>')+`<div class="mt">${btn('openDuels','Historial del cruce','secondary',mypair.find(t=>t!==S.t))}</div>${ev.neutral?'':arenaFixture(mypair[0])}`:`<p class="hint compact">Tu equipo no juega en este turno. Se simularán ${ev.pairs.length} ${ev.pairs.length===1?'partido':'partidos'} de esta competición.</p>`}<div class="lineup compact"><span class="meta">${plans.pace[p.pace][0]} · ${attackLabel(p)}</span>${btn('screen','Alineación','secondary','tactics')}</div><div class="compact">${btn('advance',mypair?'Simular partido':'Simular jornada','primary')}${!mypair?btn('advanceOthers',myNext?'Adelantar hacia mi partido':'Adelantar jornadas','secondary'):''}</div><p class="footnote">Se juegan los cruces de esta jornada; tu club juega como máximo un partido por turno.</p></section>${!mypair&&myNext?`<section class="card"><div class="eyebrow">Tu próximo cruce confirmado</div><p class="hint">${day(myNext.date)} · ${K[myNext.k]} · ${es(myNext.pairs.find(p=>p.includes(S.t)).find(t=>t!==S.t))}</p></section>`:''}`
+ return `${banner}${last}${!level(S,S.t)?'<p class="notice">Tu club no tiene competición esta temporada. Puedes simular las jornadas restantes o consultar la directiva.</p>':''}${S.extras.headlines.length?`<section class="card quickNews"><div><div class="eyebrow">Última jornada</div><b>${es(S.extras.headlines[3][0]?.[1]||S.extras.headlines[1])}</b></div>${btn('screen','Resumen','secondary','headlines')}</section>`:''}${prev?scorecard(prev):''}<section class="card"><div class="split"><div class="eyebrow">${mypair?'Tu próximo partido':'Siguiente jornada'}</div><div class="date">${day(ev.date)}</div></div><h2 class="mt">${K[ev.k]}</h2><p class="meta">${es(ev.label)}${ev.neutral?' · Sede única':''}</p>${mypair?matchup(...mypair,'<span class="pill">VS</span>')+venueDuelsPanel(S,ev,mypair)+`<div class="mt">${btn('openDuels','Historial en todos los pabellones','secondary',mypair.find(t=>t!==S.t))}</div>${ev.neutral?'':arenaFixture(mypair[0])}`:`<p class="hint compact">Tu equipo no juega en este turno. Se simularán ${ev.pairs.length} ${ev.pairs.length===1?'partido':'partidos'} de esta competición.</p>`}<div class="lineup compact"><span class="meta">${plans.pace[p.pace][0]} · ${attackLabel(p)}</span>${btn('screen','Alineación','secondary','tactics')}</div><div class="compact">${btn('advance',mypair?'Simular partido':'Simular jornada','primary')}${!mypair?btn('advanceOthers',myNext?'Adelantar hacia mi partido':'Adelantar jornadas','secondary'):''}</div><p class="footnote">Se juegan los cruces de esta jornada; tu club juega como máximo un partido por turno.</p></section>${!mypair&&myNext?`<section class="card"><div class="eyebrow">Tu próximo cruce confirmado</div><p class="hint">${day(myNext.date)} · ${K[myNext.k]} · ${es(myNext.pairs.find(p=>p.includes(S.t)).find(t=>t!==S.t))}</p></section>`:''}`
 }
 function lineupContext(s){
  const coming=pending(s).find(ev=>ev.pairs.some(pp=>pp.includes(s.t)));
@@ -2463,6 +2499,9 @@ const arenaRows=Object.freeze({"AEK Atenas":["Ano Liosia Olympic Hall","Athens (
 
 // The venue rows are [name, city, seats, sourceIndex, sourceWeight].
 // Source weights: 2 = direct or explicit basketball source; 1 = published reference.
+// Key a physical venue by its saved designation and city, not by the home club.
+// Shared arenas get the same key. Expansions never affect a venue's identity.
+const homeVenueKey=t=>arenaRows[t]?arenaRows[t].slice(0,2).join(' | '):undefined;
 const arenaSeat=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const ARENA_LIMIT=20000, TICKET_DEFAULT=16;
 const ticketPrices=new Map([[8,1.36],[12,1.17],[16,1],[22,.75],[30,.51]]);
@@ -2538,6 +2577,23 @@ let arenaClub='', arenaBack='', arenaNotice='';
 function arenaIllustration(t,info){
  const p='#'+badges[t][1], tier=info.seats>=11000?3:info.seats>=4100?2:1;
  return `<svg class="venueArt" viewBox="0 0 330 158" aria-hidden="true"><defs><linearGradient id="arenaWood" x2="0" y2="1"><stop stop-color="#f5d49b"/><stop offset="1" stop-color="#d69c64"/></linearGradient></defs><rect width="330" height="158" rx="16" fill="#102623"/><rect x="8" y="11" width="314" height="136" rx="55" fill="#23403a"/><rect x="13" y="16" width="304" height="126" rx="49" fill="none" stroke="${p}" stroke-width="5" opacity=".72"/>${[0,1,2].map(i=>`<rect x="${18+5*i}" y="${21+5*i}" width="${294-10*i}" height="${116-10*i}" rx="${42-3*i}" fill="none" stroke="${i<info.stage?'#79d8aa':'#6f9e8d'}" opacity="${i<info.stage?'.95':i<tier?'.57':'0'}" stroke-width="3" stroke-dasharray="2 5"/>`).join('')}<rect x="54" y="33" width="222" height="92" rx="18" fill="#07352e" stroke="#83b5a1" stroke-width=".8"/><rect x="68" y="43" width="194" height="72" rx="2" fill="url(#arenaWood)" stroke="#fff6e7" stroke-width="1.2"/><path d="M165 43v72m-97-54h43v36H68m194-36h-43v36h43M68 53c64 0 64 52 0 52m194-52c-64 0-64 52 0 52" fill="none" stroke="#fff6e7" stroke-width="1.1"/><circle cx="165" cy="79" r="15" fill="${p}" fill-opacity=".75" stroke="#fff6e7"/><path d="M75 72v14m180-14v14" stroke="#fff6e7" stroke-width="2"/><circle cx="81" cy="79" r="3" stroke="#fff6e7" fill="none"/><circle cx="249" cy="79" r="3" stroke="#fff6e7" fill="none"/></svg>`;
+}
+function venueDuelsPanel(s,ev,[h,a]){
+ const title='<h3>Cara a cara en este pabellón</h3>';
+ const site=ev.neutral?null:homeVenueKey(h);
+ if(!site)return `<section class="venueDuels">${title}<p>${ev.neutral?'Sede neutral: el juego no registra qué pabellón se usa.':'El juego no tiene identificado el pabellón de este partido.'}</p></section>`;
+ const name=arenaInfo(s,h).name, all=duelGames(s,h,a,'','',true), here=all.filter(g=>g.site===site);
+ const excluded=all.some(g=>g.site===undefined)||s.archive.some(r=>!r.duels);
+ const caveat=excluded?'<p class="venueDuelsNote">Las temporadas sin marcadores y los cruces sin sede identificable no cuentan.</p>':'';
+ if(!here.length)return `<section class="venueDuels">${title}<p class="venueDuelsName">${es(name)}</p><p>No hay enfrentamientos registrados aquí en tu partida.</p>${caveat}</section>`;
+ const homeWins=here.filter(g=>winner(g)===h).length;
+ const rows=games=>`<ul class="venueDuelsList">${games.map(g=>{
+  const score=g.h===h?[g.x,g.y]:[g.y,g.x];
+  return `<li><span>${season(g.year)} · ${es(K[g.k])} · ${day(g.date,g.year)}</span><b aria-label="${es(h)} ${score[0]}, ${es(a)} ${score[1]}">${score.join(' – ')}</b></li>`;
+ }).join('')}</ul>`;
+ const more=here.length>3?`<details><summary>Ver ${here.length-3} ${here.length===4?'resultado más':'resultados más'}</summary>${rows(here.slice(3))}</details>`:'';
+ const inferred=here.some(g=>g.inferred)?'<p class="venueDuelsNote">En resultados antiguos sin sede guardada se usa el pabellón local del juego cuando se puede identificar.</p>':'';
+ return `<section class="venueDuels">${title}<p class="venueDuelsName">${es(name)}</p><div class="venueDuelsBalance"><span>${es(h)} <b>${homeWins} V</b></span><span>${es(a)} <b>${here.length-homeWins} V</b></span></div>${rows(here.slice(0,3))}${more}${inferred}${caveat}</section>`;
 }
 function arenaFixture(t){
  const info=arenaInfo(S,t);
@@ -2673,6 +2729,7 @@ function validate(s,legacy=false){
  }
  const validScore=n=>Number.isInteger(n)&&n>=0&&n<=250;
  for(const g of s.history){if(!g||!cp.includes(g.k)||(legacy&&g.k==='b')||!names.includes(g.h)||!names.includes(g.a)||g.h===g.a||!Number.isInteger(g.date)||typeof g.label!=='string'||g.label.length>100||![g.x,g.y,g.rx,g.ry].every(validScore)||g.x===g.y||typeof g.reg!=='boolean')return false;
+  if(g.site!==undefined&&g.site!==null&&!validSiteKey(g.site))return false;
   if(s.v>=5&&g.box!==undefined){if(!validBox(s,g,validScore))return false;continue}
   if(g.period!==undefined||g.stats!==undefined||(s.v<3&&(g.h===s.t||g.a===s.t))){if(!Array.isArray(g.period)||g.period.length<4||!g.period.every(p=>Array.isArray(p)&&p.length===2&&p.every(validScore))||!Array.isArray(g.stats)||g.stats.length!==2||!g.stats.every(a=>Array.isArray(a)&&a.every(p=>Array.isArray(p)&&(p.length===2||(p.length===3&&Number.isInteger(p[2])&&p[2]>=0&&p[2]<=40))&&typeof p[0]==='string'&&validScore(p[1]))))return false}
  }
