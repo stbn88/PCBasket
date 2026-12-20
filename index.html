@@ -1,4 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173b32"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Simulador de baloncesto europeo 2026/27"><title>Cancha Manager</title><style>
+.leagueClubPicker{min-width:0;display:grid;align-content:start;gap:5px}.leagueClubPicker>.field{margin:0}.leagueClubPicker>.select{width:100%;min-width:0;font-size:.9rem;padding-inline:10px}.leagueClubPicker>.select+.field,.newsFilters select+label{margin-top:7px}.duelFilters>.leagueClubPicker{min-width:0}.pickGroup{grid-column:1/-1;min-width:0}.pickGroup h3{margin:10px 0 7px}.pickGroup .clubgrid{margin-top:0}.newsFilters{display:grid;grid-template-columns:1fr 1fr;gap:12px}.newsFilters>div{min-width:0}.newsFilters .select{width:100%;min-width:0}.newsFilters .field{display:block;margin-bottom:5px}.newsList{list-style:none;margin:0;padding:0}.newsItem{border-left:4px solid #247455}.newsItem[data-news-kind=inj]{border-left-color:#a85b33}.newsItem[data-news-kind=title],.newsItem[data-news-kind=fame]{border-left-color:#936319}.newsMeta{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;color:var(--muted);font-size:.8rem}.newsItem h3{color:var(--dark);margin:7px 0 4px;font-size:1.04rem;line-height:1.25}.newsItem p{margin:0;font-size:.9rem;color:var(--muted)}.newsHero .hint{max-width:54ch}@media(max-width:360px){.newsFilters{grid-template-columns:1fr}}
+
 :root{--paper:#f4f6f3;--card:#fff;--ink:#172920;--muted:#53665a;--green:#176342;--dark:#173b32;--mint:#e4f1e7;--line:#dce6df;--orange:#ffc481;--shadow:0 4px 22px #173b320c;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e09941;outline-offset:3px}button:disabled{opacity:.65;cursor:default}h1,h2,h3,p{margin:0}header{background:var(--dark);color:white;border-radius:0 0 27px 27px;padding:21px 18px 25px;position:relative;overflow:hidden}header::after{content:"";pointer-events:none;position:absolute;width:240px;height:240px;border:1px solid #ffffff21;border-radius:50%;right:-81px;top:5px;box-shadow:0 0 0 20px #ffffff0a,0 0 0 52px #ffffff09}header .inner{position:relative;z-index:1;max-width:680px;margin:auto}.brandline,.row,.split,.filters,.buttons,.countline{display:flex;align-items:center;gap:9px}.split,.brandline{justify-content:space-between}.brand{display:flex;gap:9px;align-items:center;font-weight:800;letter-spacing:-.025em}.ball{background:var(--orange);color:#183b31;border-radius:11px;width:32px;height:32px;display:grid;place-items:center;font-size:23px;font-weight:500;line-height:1}.season{border:1px solid #ffffff55;border-radius:99px;padding:4px 9px;color:#f1f8f3;font-size:11px;font-weight:750;white-space:nowrap}.hero{padding-top:23px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}header .eyebrow{color:#f8c98b}header h1{font-size:clamp(27px,8vw,42px);line-height:1.07;letter-spacing:-.045em;margin:6px 0 9px}header p{font-size:13px;color:#dbe8df;max-width:48ch}main{max-width:716px;margin:auto;padding:16px 16px 106px}main:focus{outline:none}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:20px;letter-spacing:-.035em;line-height:1.15}.hint,.meta{color:var(--muted);font-size:12px}.hint{margin-top:7px}h3{font-size:14px;line-height:1.25}.search,.select{width:100%;padding:12px;border-radius:11px;border:1px solid #c6d6cb;background:#fff;color:var(--ink);min-height:44px}.search{margin:12px 0 9px}.filters,.buttons{flex-wrap:wrap}.filters button,.pill,.secondary,.primary,.textbtn{border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px;padding:8px 10px;font-weight:700;font-size:13px}.filters button[aria-pressed=true],.pill{background:var(--mint);color:var(--green);border-color:#c9dfcf}.primary{width:100%;background:var(--green);border-color:var(--green);color:white;min-height:48px;font-size:15px}.primary:hover{background:#125235}.secondary:hover,.club:hover{background:#edf5ee}.clubgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}.club{text-align:left;background:#fbfcfb;color:var(--ink);border:1px solid var(--line);border-radius:13px;min-height:91px;padding:9px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}.club[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#eaf4ec}.mark{background:var(--mint);color:var(--green);width:33px;height:33px;border-radius:10px;display:inline-grid;place-items:center;flex:none;font-size:11px;letter-spacing:.025em;font-weight:850}.club .mark{width:26px;height:26px;border-radius:8px}.club b{font-size:13px;line-height:1.25}.club small{font-size:10px;color:var(--muted);font-weight:650}.sticky{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px max(16px,calc((100vw - 680px)/2)) calc(11px + env(safe-area-inset-bottom));background:#f4f6f3f5;border-top:1px solid var(--line)}.bottom{padding-top:4px;display:flex;justify-content:center;gap:3px;background:#fff}.bottom button{border:0;background:transparent;color:var(--muted);flex:1;padding:6px 1px 5px;font-size:10px;font-weight:750;border-radius:10px;min-height:52px}.bottom button span{display:block;font-size:19px;line-height:22px}.bottom button[aria-current=page]{background:var(--mint);color:var(--green)}.scoreline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;margin:14px 0}.scoreline .mark{margin:0 auto 5px}.name{display:block;font-size:12px;font-weight:750;line-height:1.18;overflow-wrap:anywhere}.score{font-weight:900;font-size:30px;letter-spacing:-.055em;white-space:nowrap;font-variant-numeric:tabular-nums}.date{font-size:11px;font-weight:750;color:var(--muted);white-space:nowrap}.result{background:#e9f4eb}.result.loss{background:#fff0e4}.result .pill{font-size:11px;min-height:auto;padding:3px 8px}.loss .pill{background:#f9dfcd;color:#78411e;border-color:#f1d4c2}.compact{margin-top:10px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field{display:block;font-size:12px;color:var(--muted);font-weight:700}.field select{display:block;font-size:13px;width:100%;min-width:0;margin-top:5px;padding:7px;border:1px solid #c6d6cb;border-radius:8px;background:#fff;color:var(--ink);height:37px}.listrow{padding:10px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;justify-content:space-between}.listrow:last-child{border-bottom:0;padding-bottom:0}.listrow:first-child{padding-top:0}.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}.num.green{color:var(--green)}.tabScroll{overflow:auto}.tab{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.22}.tab th,.tab td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.tab td.l,.tab th.l{text-align:left;white-space:normal}.tab th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.03em}.tab td:last-child,.tab th:last-child{padding-right:3px}.tab tr.mine td{background:var(--mint);font-weight:800;color:#124a33}.tab tr:last-child td{border-bottom:0}.cut td:first-child{border-left:3px solid #6fa887}.subhead{margin:0 0 11px}.mt{margin-top:11px}.sources{font-size:13px;color:var(--muted)}.sources a{color:var(--green);overflow-wrap:anywhere}.sources li{margin:7px 0}.sources ul{padding-left:17px}.note{font-size:12px;color:var(--muted);padding:8px 3px}.brief{display:flex;gap:7px;flex-wrap:wrap;color:#dbe8df;font-size:11px;font-weight:630;margin-top:11px}.brief span{background:#ffffff17;padding:4px 7px;border-radius:7px}.notice{background:#fff0dc;border-radius:12px;padding:11px;font-size:12px;color:#614420;margin-bottom:10px}.periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px;margin-top:9px}.period{text-align:center;padding:6px 2px;background:#ffffffaa;border-radius:8px;font-size:11px}.period b{display:block;font-size:12px}.hidden{display:none!important}details summary{cursor:pointer;font-weight:750}details[open] summary{margin-bottom:9px}.brief.team{display:block}.badge{font-size:10px;color:#315e47;background:#edf4ee;border-radius:5px;padding:2px 5px;white-space:nowrap}.right{text-align:right}.row>.grow{flex:1}.sel-info{font-size:12px;font-weight:700;margin:0 0 4px;color:var(--muted);text-align:center}.footnote{margin-top:7px;font-size:11px;color:var(--muted)}@media(min-width:580px){.clubgrid{grid-template-columns:repeat(3,1fr)}.club{min-height:99px}.tab th,.tab td{padding:11px 9px}.bottom button{max-width:138px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .mark,.club .mark{display:inline-block;flex:none;width:34px;height:38px;background:none;border-radius:0;vertical-align:middle}
@@ -394,7 +396,7 @@ function validClubFinances(s){
  });
 }
 const protectedRoster=9, maxRoster=22;
-function transfer(s,p,buyer,fee,kind,window){
+function transfer(s,p,buyer,fee,kind,window,simDay){
  if(!p||Object.hasOwn(s.career.life?.retired??{},p.id)||!names.includes(buyer)||!window||!Number.isInteger(fee)||fee<0||fee>20000)return false;
  if(!['buy','sell','auto','clause','free'].includes(kind)||(kind!=='free'&&(fee<1||!['Verano','Enero'].includes(window))))return false;
  const C=s.career,seller=owner(s,p), i=names.indexOf(buyer), j=seller?names.indexOf(seller):-1;
@@ -407,7 +409,7 @@ function transfer(s,p,buyer,fee,kind,window){
  if(kind==='buy'||kind==='clause'||kind==='free'){setContract(s,p,kind==='free'?2:2+hash(`ficha|${p.id}|${s.year}`)%3);setSalary(s,p,salaryOf(s,p))}
  if(Object.hasOwn(C.listed??{},p.id)){C.listed={...C.listed};delete C.listed[p.id]}
  C.log.unshift({i:p.id,from:seller,to:buyer,fee,kind,window,year:s.year,rating:p.row[1]}); C.log.length=Math.min(C.log.length,75);
- C.seasonMoves=[...(C.seasonMoves??[]),{n:p.row[0],from:seller,to:buyer,fee,kind,window,rating:p.row[1]}];
+ C.seasonMoves=[...(C.seasonMoves??[]),{n:p.row[0],from:seller,to:buyer,fee,kind,window,rating:p.row[1],date:simDay??s.history.at(-1)?.date??at(8,1)}];
  if(seller===s.t){if(s.focus===p.row[0])s.focus=null;pruneLineup(s);if(s.extras?.renewRejected)delete s.extras.renewRejected[p.id]}
  return true;
 }
@@ -476,7 +478,7 @@ function marketAI(s,ev){
    if(listed==='loan'&&profile[role].length<2&&dateOfAge(s,p)<=30)candidates.push({p,fee:0,kind:'loan',score:need-6+tie});
   }
   candidates.sort((a,b)=>b.score-a.score);
-  for(const {p,fee,kind} of candidates)if(kind==='loan'?loan(s,p,t,w):transfer(s,p,t,fee,kind,w)){
+  for(const {p,fee,kind} of candidates)if(kind==='loan'?loan(s,p,t,w):transfer(s,p,t,fee,kind,w,ev.date)){
    dealt.add(p.id);bought.set(t,attempted+1);break;
   }
  }
@@ -516,14 +518,14 @@ function careerTick(s,ev,mine){
   C.rep=clamp(C.rep+(win?(p<.49?2:1):(p>.52?-2:-1)),15,99);
   if(C.played>=8&&C.trust<=22&&pending(s).length){
    C.fired=true;C.offers=generateOffers(s);
-   C.jobs.unshift({t:s.t,y:s.year,out:'Despido'});C.jobs.length=Math.min(C.jobs.length,60);return;
+   C.jobs.unshift({t:s.t,y:s.year,out:'Despido',date:ev.date,k:ev.k});C.jobs.length=Math.min(C.jobs.length,60);return;
   }
  }
  if(!pending(s).length&&!C.evaluated){
   const success=objectiveMet(s,s.t);
   C.trust=clamp(C.trust+(success?12:-11),0,100);C.rep=clamp(C.rep+(success?5:-3)+(Object.values(s.winners).includes(s.t)?5:0),15,99);
   C.evaluated=true;C.fired=C.played>=8&&C.trust<=22;C.offers=generateOffers(s);
-  C.jobs.unshift({t:s.t,y:s.year,out:C.fired?'Despido':success?'Objetivo cumplido':'Por debajo del objetivo'});C.jobs.length=Math.min(C.jobs.length,60);
+  C.jobs.unshift({t:s.t,y:s.year,out:C.fired?'Despido':success?'Objetivo cumplido':'Por debajo del objetivo',...(C.fired&&validNewsDate(ev.date)?{date:ev.date,k:ev.k}:{})});C.jobs.length=Math.min(C.jobs.length,60);
  }
 }
 function takeJob(s,t){
@@ -601,7 +603,7 @@ function setupEuroSupercup(old,s){
  const e=old.winners.e,c=old.winners.c;
  if(names.includes(e)&&names.includes(c)&&e!==c){s.phase.z='bracket';s.play.z=stage('z','Final',[[e,c]],1,at(8,16),true,1);}
 }
-function nextSeason(old,t=old.t){if(pending(old).length||(old.career?.fired&&t===old.t))return old;const {up,down}=movement(old);const a=[...old.div.a.filter(t=>!down.includes(t)),...up],b=[...old.div.b.filter(t=>!up.includes(t)),...down];const seeds=[...new Set([old.winners.a,old.winners.p,...old.seeds.a])].filter(t=>a.includes(t)).slice(0,4);const nextEuro=europeNext(old), s=fresh(t,old.year+1,{a,b},seeds,true,nextEuro,old.domesticFrom??old.year+1,old.worldFrom??old.year+1);s.archive=[...old.archive,{...currentRecord(old),euroPlayed:[...new Set(old.history.filter(g=>g.k==='e'||g.k==='c').flatMap(g=>[g.h,g.a]))],up,down,duels:archiveDuels(old.history),moves:[...(old.career?.seasonMoves??[])],movesPartial:!!old.career?.movesPartial}].slice(-60);if(t===old.t){s.tactic=old.tactic;s.plan=old.plan;s.focus=old.focus;s.lineup=old.lineup}s.career=carryCareer(old,s);keepOlderMoveRecords(old,s);s.career.moves={...s.career.moves};s.extras=newExtras();s.extras.prizeIncome=Object.fromEntries(seasonIncome(old));carryAcademy(old,s);ageLeague(old,s);setupEuroSupercup(old,s);s.track=seasonStats(s);s.playerHistory=mergeCareerBooks(pastCareerBook(old),seasonCareerBook(old));s.playerHistory.byCompetition=archiveCareerCompetitions(old,s.playerHistory);s.recordsArchive=archiveRecords(old);s.teamMarksArchive=archiveTeamMarks(old);s.streakArchive=archiveStreaks(old);loanReturns(old,s);contractsLeague(old,s);s.hof=fameInductees(s,false,old.hof);s.career.listed=Object.fromEntries(Object.entries(s.career.listed).filter(([i])=>{const p=registry(s).all[i];return p&&baseOwner(s,p)&&!Object.hasOwn(s.career.life.retired,i)}));pruneLineup(s);openFinances(s,old);s.extras.historical=Object.fromEntries(cp.map(k=>[k,historical(old,k)]));ensureAcademy(s);refreshBids(s);aiListings(s,'Verano',names.filter(t=>t!==s.t&&clubAvailable(s,t)));return s}
+function nextSeason(old,t=old.t){if(pending(old).length||(old.career?.fired&&t===old.t))return old;const {up,down}=movement(old);const a=[...old.div.a.filter(t=>!down.includes(t)),...up],b=[...old.div.b.filter(t=>!up.includes(t)),...down];const seeds=[...new Set([old.winners.a,old.winners.p,...old.seeds.a])].filter(t=>a.includes(t)).slice(0,4);const nextEuro=europeNext(old), s=fresh(t,old.year+1,{a,b},seeds,true,nextEuro,old.domesticFrom??old.year+1,old.worldFrom??old.year+1);s.archive=[...old.archive,{...currentRecord(old),euroPlayed:[...new Set(old.history.filter(g=>g.k==='e'||g.k==='c').flatMap(g=>[g.h,g.a]))],up,down,duels:archiveDuels(old.history),moves:[...(old.career?.seasonMoves??[])],movesPartial:!!old.career?.movesPartial,newsRecords:seasonNewsRecords(old),...(old.newsInjury?.length?{newsInjury:old.newsInjury}:{})}].slice(-60);if(t===old.t){s.tactic=old.tactic;s.plan=old.plan;s.focus=old.focus;s.lineup=old.lineup}s.career=carryCareer(old,s);keepOlderMoveRecords(old,s);s.career.moves={...s.career.moves};s.extras=newExtras();s.extras.prizeIncome=Object.fromEntries(seasonIncome(old));carryAcademy(old,s);ageLeague(old,s);setupEuroSupercup(old,s);s.track=seasonStats(s);s.playerHistory=mergeCareerBooks(pastCareerBook(old),seasonCareerBook(old));s.playerHistory.byCompetition=archiveCareerCompetitions(old,s.playerHistory);s.recordsArchive=archiveRecords(old);s.teamMarksArchive=archiveTeamMarks(old);s.streakArchive=archiveStreaks(old);loanReturns(old,s);contractsLeague(old,s);const priorFame=new Set((old.hof??[]).map(e=>e.n));s.hof=fameInductees(s,false,old.hof).map(e=>priorFame.has(e.n)?e:{...e,inducted:s.year});s.career.listed=Object.fromEntries(Object.entries(s.career.listed).filter(([i])=>{const p=registry(s).all[i];return p&&baseOwner(s,p)&&!Object.hasOwn(s.career.life.retired,i)}));pruneLineup(s);openFinances(s,old);s.extras.historical=Object.fromEntries(cp.map(k=>[k,historical(old,k)]));ensureAcademy(s);refreshBids(s);aiListings(s,'Verano',names.filter(t=>t!==s.t&&clubAvailable(s,t)));return s}
 const winner=g=>g.x>g.y?g.h:g.a;
 function table(S,k,ids){
  const rows=Object.fromEntries(ids.map(t=>[t,{t,p:0,w:0,f:0,c:0}]));
@@ -1316,7 +1318,7 @@ function injuriesAfter(s,ev,games){
   const rotate=logged?logged.map(r=>[registry(s).all[r[0]].row,r[B.min]]):minutesFor(list,{rot:'normal',minutes:{}},null).filter(([,m])=>m>0);
   if(!rotate.length)continue;
   const n=rotate[(h>>>8)%rotate.length][0][0], weeks=1+((h>>>14)%5), kind=injuryTypes[(h>>>22)%injuryTypes.length];
-  E.inj[n]=[ev.date+7*weeks,kind,t];if(t===s.t)alerts.push(['Lesión',`${n}: ${kind.toLowerCase()}, ${weeks} ${weeks===1?'semana':'semanas'} de baja.`]);
+  E.inj[n]=[ev.date+7*weeks,kind,t];if(s.career)noteInjury(s,ev,t,n,kind,weeks);if(t===s.t)alerts.push(['Lesión',`${n}: ${kind.toLowerCase()}, ${weeks} ${weeks===1?'semana':'semanas'} de baja.`]);
  }
  return alerts;
 }
@@ -1706,14 +1708,45 @@ function validStreaks(s){
  return a.all===undefined||map(a.all)&&validSince(a.all.since)&&a.all.since>=a.since&&validBoard(a.all.clubs,a.all.since);
 }
 let streakComp=allStreaks, streakClub='', streakBack='more';
+// A club appears once, in its primary league. Domestic membership follows the
+// career's promotions and relegations; clubs with no domestic league fall back to Europe.
+function pickerClubLeague(s,t){
+ if((s?.div.a??D.a).includes(t))return 'a';
+ if((s?.div.b??D.b).includes(t))return 'b';
+ return homeCountry.get(t)??((s?euroField(s,'e'):D.e).includes(t)?'e':(s?euroField(s,'c'):D.c).some(g=>g.includes(t))?'c':D.e.includes(t)?'e':D.c.some(g=>g.includes(t))?'c':'other');
+}
+const pickerLeagueOrder=['a','b',...domesticKeys.slice().sort((a,b)=>rankName(K[a],K[b])),'e','c','other'];
+const pickerLeagueTitle=k=>domestic[k]?.short??K[k]??'Otros equipos';
+function groupedClubs(s,clubs){
+ const grouped=new Map();
+ for(const t of clubs.slice().sort(rankName)){
+  const k=pickerClubLeague(s,t);
+  if(!grouped.has(k))grouped.set(k,[]);
+  grouped.get(k).push(t);
+ }
+ return pickerLeagueOrder.filter(k=>grouped.has(k)).map(k=>[k,grouped.get(k)]);
+}
+let clubLeagueUI=new Map();
+const clubOption=(id,label,selected)=>`<option value="${es(id)}"${id===selected?' selected':''}>${es(label)}</option>`;
+function clubPicker(id,label,selected,allLabel='',allValue='',exclude='',clubs=names){
+ const entries=groupedClubs(S,clubs.filter(t=>t!==exclude));
+ const old=clubLeagueUI.get(id);
+ const preferred=pickerClubLeague(S,names.includes(selected)?selected:S.t);
+ const k=old?.selected===selected&&(old.k==='all'||entries.some(([key])=>key===old.k))?old.k:entries.some(([key])=>key===preferred)?preferred:entries[0]?.[0]??'all';
+ const entry=entries.find(([key])=>key===k)?.[1]??[];
+ const options=(allLabel?clubOption(allValue,allLabel,selected):'')+(k==='all'?entries.map(([key,teams])=>`<optgroup label="${es(pickerLeagueTitle(key))}">${teams.map(t=>clubOption(t,t,selected)).join('')}</optgroup>`).join(''):
+  (names.includes(selected)&&!entry.includes(selected)?clubOption(selected,`${selected} (seleccionado)`,selected):'')+entry.map(t=>clubOption(t,t,selected)).join(''));
+ const leagueLabel=label==='Equipo 1'?'Liga del equipo 1':label==='Equipo 2'?'Liga del equipo 2':'Liga del club';
+ return `<div class="leagueClubPicker"><label class="field" for="${id}League">${leagueLabel}</label><select class="select" id="${id}League" data-club-league="${id}">${entries.map(([key])=>clubOption(key,pickerLeagueTitle(key),k)).join('')}${clubOption('all','Todas las ligas',k)}</select><label class="field" for="${id}">${es(label)}</label><select class="select" id="${id}">${options}</select></div>`;
+}
+
 function streaksScreen(){
  const now=seasonStreaks(S)[streakComp], history=streakBoard(S,streakComp), since=streakSince(S,streakComp), all=streakComp===allStreaks, label=streakLabel(streakComp);
  const clubs=Object.keys(history).filter(t=>!streakClub||t===streakClub).sort((a,b)=>(now[b]?.[1]??0)-(now[a]?.[1]??0)||(now[a]?.[2]??0)-(now[b]?.[2]??0)||(history[b]?.[1]??0)-(history[a]?.[1]??0)||rankName(a,b));
  const values=r=>r?`<td>${r[1]}</td><td>${r[2]}</td>`:'<td>—</td><td>—</td>';
  const compOptions=streakComps.map(k=>`<option value="${k}" ${k===streakComp?'selected':''}>${streakLabel(k)}</option>`).join('');
- const clubOptions=names.slice().sort(rankName).map(t=>`<option value="${es(t)}" ${t===streakClub?'selected':''}>${es(t)}</option>`).join('');
  const table=clubs.length?`<div class="streakTable"><table class="tab" aria-label="Mejores rachas · ${label}"><colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup><thead><tr><th rowspan="2" scope="col" class="l">Equipo</th><th colspan="2" scope="colgroup">Temporada</th><th colspan="2" scope="colgroup">Histórico</th></tr><tr>${'<th scope="col"><abbr title="Victorias">V</abbr></th><th scope="col"><abbr title="Derrotas">D</abbr></th>'.repeat(2)}</tr></thead><tbody>${clubs.map(t=>`<tr class="${t===S.t?'mine':''}"><th scope="row" class="l">${standingsClub(t,false)}</th>${values(now[t])}${values(history[t])}</tr>`).join('')}</tbody></table></div>`:'<p class="hint">No hay partidos guardados para este filtro.</p>';
- return `<section class="card hallHero"><div class="boxback">${btn('streaksBack','‹ Volver')}</div><div class="eyebrow">Mejores rachas · ${season(S.year)}</div><h2 class="mt">Rachas por equipo</h2><p class="hint">Victorias (V) y derrotas (D) seguidas por orden de partido, incluidas las eliminatorias.${all?' Cambiar de competición no corta la racha.':''}</p><div class="streakFilters mt"><label class="field" for="streakComp">Competición<select id="streakComp" class="select">${compOptions}</select></label><label class="field" for="streakClub">Equipo<select id="streakClub" class="select"><option value="">Todos los equipos</option>${clubOptions}</select></label></div></section><section class="card"><h3>${label}</h3><p class="hint">Temporada ${season(S.year)} · El histórico incluye la temporada en juego y puede enlazar partidos de temporadas distintas.</p>${table}${since>FIRST?`<p class="footnote">Histórico desde ${season(since)}. ${all?'No hay datos suficientes para combinar las competiciones de temporadas anteriores.':'Las temporadas anteriores no guardaron el orden de los partidos.'}</p>`:''}</section>`;
+ return `<section class="card hallHero"><div class="boxback">${btn('streaksBack','‹ Volver')}</div><div class="eyebrow">Mejores rachas · ${season(S.year)}</div><h2 class="mt">Rachas por equipo</h2><p class="hint">Victorias (V) y derrotas (D) seguidas por orden de partido, incluidas las eliminatorias.${all?' Cambiar de competición no corta la racha.':''}</p><div class="streakFilters mt"><label class="field" for="streakComp">Competición<select id="streakComp" class="select">${compOptions}</select></label>${clubPicker('streakClub','Equipo',streakClub,'Todos los equipos')}</div></section><section class="card"><h3>${label}</h3><p class="hint">Temporada ${season(S.year)} · El histórico incluye la temporada en juego y puede enlazar partidos de temporadas distintas.</p>${table}${since>FIRST?`<p class="footnote">Histórico desde ${season(since)}. ${all?'No hay datos suficientes para combinar las competiciones de temporadas anteriores.':'Las temporadas anteriores no guardaron el orden de los partidos.'}</p>`:''}</section>`;
 }
 
 function historicScreen(){
@@ -2069,7 +2102,7 @@ function recordsScreen(){
  const since=competitionSince(S), coverage=`${data.coverage[0]} partidos con marcador · ${data.coverage[1]} con ficha completa${data.coverage[2]?` · ${data.coverage[2]} con anotación parcial`:''}`;
  const info=recordComp&&since>FIRST?`${coverage} desde ${season(since)}. De las temporadas anteriores solo se muestran los topes conservados de esta competición; puede que falten marcas.`:`${coverage}. Los topes no incluyen temporadas antiguas que solo conservan totales.`;
  const compSelector=`<label class="field mt" for="recordComp">Competición</label><select class="select" id="recordComp"><option value="">Todas las competiciones</option>${cp.map(k=>`<option value="${k}" ${recordComp===k?'selected':''}>${K[k]}</option>`).join('')}</select>`;
- const selector=`<label class="field mt" for="recordClub">Equipo</label><select class="select" id="recordClub">${team?`<option value="*" ${club==='*'?'selected':''}>Todos los equipos (clasificación)</option>`:''}${names.slice().sort(rankName).map(t=>`<option value="${es(t)}" ${club===t?'selected':''}>${es(t)}</option>`).join('')}</select>`;
+ const selector=clubPicker('recordClub','Equipo',club,team?'Todos los equipos (clasificación)':'','*');
  return `<section class="card hallHero recordUI"><div class="boxback">${btn('recordsBack','‹ Volver')}</div><div class="eyebrow">Máximos en un partido</div><h2 class="mt">Récords</h2><div class="filters mt">${toggle('recordMode','Por equipo',recordMode,'team')}${toggle('recordMode','Por jugador',recordMode,'players')}${toggle('recordMode','Jugadores del club',recordMode,'club')}</div>${compSelector}${league?'':selector}<p class="hint">${info}</p><p class="footnote">Robos y recuperaciones son la misma estadística en el juego.</p></section>${allTeams?`<section class="card recordUI"><h3>Clasificación de topes · ${recordComp?K[recordComp]:'Todas las competiciones'}</h3><p class="hint">Las 5 mejores marcas de partido. Un club puede aparecer varias veces si las logró en distintos encuentros.</p>${(S.teamMarksArchive?.since??S.year)>FIRST?`<p class="footnote">Desde ${season(S.teamMarksArchive?.since??S.year)} se cuentan todas las marcas. De temporadas previas solo se conservan algunos topes por equipo.</p>`:''}${recordRanking(teamRecordCats,j=>leaders[j],true)}</section>`:team?`<section class="card recordUI"><h3>${es(club)} · Topes colectivos</h3>${recordDetails(teamRecordCats,data.teams[club])}</section>`:player?`<section class="card recordUI"><div class="boxback">${btn('recordPlayer','‹ Volver a jugadores')}</div><h3>${es(player)}</h3><p class="meta">${league?'Todos sus equipos':es(club)}</p>${recordDetails(recordCats,board[player])}</section>`:`<section class="card recordUI"><h3>${league?'Clasificación de topes de jugadores':`Clasificación de topes · ${es(club)}`}</h3><p class="hint">Los 5 mejores de cada marca${recordComp?` en ${K[recordComp]}`:''}.</p>${recordLeaders(board)}</section><section class="card recordUI"><label class="field" for="recordSearch">Buscar jugador</label><input type="search" class="search" id="recordSearch" value="${es(recordQuery)}" placeholder="Nombre del jugador"><div id="recordPlayers">${recordPlayerList(board,recordQuery)}</div></section>`}`;
 }
 function validCareerBook(s,b=s.playerHistory,split=false){
@@ -2105,7 +2138,6 @@ function validCareerBook(s,b=s.playerHistory,split=false){
  return teamCoverage.every((v,i)=>v<=2*b.coverage[i])&&(b.withoutTeam||Object.entries(b.rows).every(([n,x])=>totals.has(n)&&addCareerRows(totals.get(n),[]).every((v,i)=>v===(x[i]??0))&&x.every((v,i)=>v===(totals.get(n)[i]??0))));
 }
 let careerOrder=2, careerClub='', careerComp='';
-const careerClubs=names.slice().sort(rankName);
 function careerRanking(){
  const archive=pastCareerBook(S), club=careerClub, comp=careerComp;
  const split=comp?careerCompetitions(archive):null;
@@ -2123,9 +2155,8 @@ function careerRanking(){
  const header=careerStats.map(([short,long,i])=>`<th scope="col"${i===careerOrder?' aria-sort="descending" class="statChosen"':''}><abbr title="${long}" aria-label="${long}">${short}</abbr></th>`).join('');
  const options=careerStats.map(([,long,i])=>`<option value="${i}" ${i===careerOrder?'selected':''}>${long}</option>`).join('');
  const body=rows.map(([n,x],j)=>`<tr><th scope="row"><span class="careerRank">${j+1}</span><button class="playerLink" type="button" data-do="openPlayer" data-v="${namesToIds.get(n)}">${es(n)}</button></th>${careerStats.map(([,long,i])=>`<td ${i===careerOrder?'class="statChosen"':''}>${i===9?valText(x[10]?x[9]:null,x[11]<x[10]):i>=3&&!x[1]?noStat:nums(x[i])}</td>`).join('')}</tr>`).join('');
- const clubs=careerClubs.map(t=>`<option value="${es(t)}" ${t===club?'selected':''}>${es(t)}</option>`).join('');
  const missingTeam=club&&(noTeamData(past)||noTeamData(now));
- return `<section class="card hallHero"><div class="eyebrow">${compName}</div><h2 class="mt">Histórico de jugadores</h2><p class="hint">Los 50 primeros de tu partida. Puedes combinar los filtros de equipo y competición.</p></section><section class="card careerStats"><div class="careerFilters"><div class="careerCompField"><label class="field" for="careerComp">Competición</label><select id="careerComp" class="select"><option value="">Todas las competiciones</option>${compOptions}</select></div><div><label class="field" for="careerClub">Equipo</label><select id="careerClub" class="select"><option value="">Todos los equipos</option>${clubs}</select></div><div><label class="field" for="careerSort">Ordenar por</label><select id="careerSort" class="select">${options}</select></div></div><p class="footnote careerCoverage">${games?`Cobertura: ${sf(full)} de ${sf(games)} partidos con ficha completa.${partial?` En ${sf(partial)} más constan apariciones y puntos.`:''}${games>full+partial?' El resto no tiene registros por jugador.':''}`:club||comp?'No hay partidos guardados para esta selección.':'La clasificación se llena al simular partidos.'}${past.missed?` ${past.missed===1?'Una temporada anterior no conserva datos individuales.':`${sf(past.missed)} temporadas anteriores no conservan datos individuales.`}`:''}${missingTeam?' Los registros sin equipo confirmado solo cuentan en «Todos los equipos».':''}${older}${Object.values(b.rows).some(x=>(x[10]??0)<x[1])?' El VAL histórico no incluye temporadas archivadas sin ese dato.':''}${Object.values(b.rows).some(x=>x[11]<x[10])?' '+oldValNote:''}</p>${body?`<div class="careerTable"><table class="tab" aria-label="${club?`Primeros 50 jugadores de ${es(club)}`:'Primeros 50 jugadores de todos los equipos'}"><thead><tr><th scope="col">Jugador</th>${header}</tr></thead><tbody>${body}</tbody></table></div>`:'<p class="hint">No hay jugadores con datos para esta clasificación.</p>'}</section>`;
+ return `<section class="card hallHero"><div class="eyebrow">${compName}</div><h2 class="mt">Histórico de jugadores</h2><p class="hint">Los 50 primeros de tu partida. Puedes combinar los filtros de equipo y competición.</p></section><section class="card careerStats"><div class="careerFilters"><div class="careerCompField"><label class="field" for="careerComp">Competición</label><select id="careerComp" class="select"><option value="">Todas las competiciones</option>${compOptions}</select></div>${clubPicker('careerClub','Equipo',club,'Todos los equipos')}<div><label class="field" for="careerSort">Ordenar por</label><select id="careerSort" class="select">${options}</select></div></div><p class="footnote careerCoverage">${games?`Cobertura: ${sf(full)} de ${sf(games)} partidos con ficha completa.${partial?` En ${sf(partial)} más constan apariciones y puntos.`:''}${games>full+partial?' El resto no tiene registros por jugador.':''}`:club||comp?'No hay partidos guardados para esta selección.':'La clasificación se llena al simular partidos.'}${past.missed?` ${past.missed===1?'Una temporada anterior no conserva datos individuales.':`${sf(past.missed)} temporadas anteriores no conservan datos individuales.`}`:''}${missingTeam?' Los registros sin equipo confirmado solo cuentan en «Todos los equipos».':''}${older}${Object.values(b.rows).some(x=>(x[10]??0)<x[1])?' El VAL histórico no incluye temporadas archivadas sin ese dato.':''}${Object.values(b.rows).some(x=>x[11]<x[10])?' '+oldValNote:''}</p>${body?`<div class="careerTable"><table class="tab" aria-label="${club?`Primeros 50 jugadores de ${es(club)}`:'Primeros 50 jugadores de todos los equipos'}"><thead><tr><th scope="col">Jugador</th>${header}</tr></thead><tbody>${body}</tbody></table></div>`:'<p class="hint">No hay jugadores con datos para esta clasificación.</p>'}</section>`;
 }
 function playerAverages(s,n){
  const now=seasonCareerBook(s).rows[n]??careerStatRow(), prior=pastCareerBook(s), all=addCareerRows(now,prior.rows[n]??careerStatRow());
@@ -2244,29 +2275,158 @@ let duelBack='more',duelFirst='',duelSecond='',duelComp='',duelYear='',duelLimit
 function duelsScreen(){
  const first=duelFirst||S.t,second=duelSecond, games=second?duelGames(S,first,second,duelComp,duelYear):[];
  const old=S.archive.filter(r=>!r.duels), noCoverage=old.some(r=>String(r.year)===duelYear);
- const n=games.length, wins=games.filter(g=>winner(g)===first).length, list=names.slice().sort(rankName);
+ const n=games.length, wins=games.filter(g=>winner(g)===first).length;
  const draw=(xs,selected)=>xs.map(([id,name])=>`<option value="${es(id)}" ${String(id)===selected?'selected':''}>${es(name)}</option>`).join('');
  const field=(name,id,opts,selected)=>`<label class="field">${name}<select class="select" id="${id}">${draw(opts,selected)}</select></label>`;
  const club=(t,w)=>`<div class="duelClub">${mark(t)}<b>${es(t)}</b><strong>${w}</strong><small>${w===1?'victoria':'victorias'}</small></div>`;
  const total=second&&!noCoverage?`<section class="card duelHero" aria-label="Balance de victorias"><div class="duelClubs">${club(first,wins)}<b class="duelVs">${n} ${n===1?'partido':'partidos'}</b>${club(second,n-wins)}</div></section>`:'';
  const listRows=games.slice(0,duelLimit).map(g=>`<li><div class="meta">${day(g.date,g.year)} · ${season(g.year)} · ${K[g.k]}</div><div class="duelScore"><span>${es(g.h)}</span><b>${g.x} : ${g.y}</b><span>${es(g.a)}</span></div></li>`).join('');
  const note=old.length?' Algunas temporadas cerradas antes de esta actualización no guardaban marcadores por partido y no cuentan en el balance.':'';
- return `<div class="boxback">${btn('duelsBack','‹ Volver')}</div><section class="card"><div class="eyebrow">Cara a cara</div><h2 class="mt">Historial de enfrentamientos</h2><p class="hint">Resultados simulados de tu partida.${note}</p><div class="duelFilters mt">${field('Equipo 1','duelFirst',list.map(t=>[t,t]),first)}${field('Equipo 2','duelSecond',[['','Elige un rival'],...list.filter(t=>t!==first).map(t=>[t,t])],second)}${field('Competición','duelComp',[['','Todas'],...cp.map(k=>[k,K[k]])],duelComp)}${field('Temporada','duelYear',[['','Todas'],[S.year,season(S.year)],...S.archive.slice().reverse().map(r=>[r.year,season(r.year)+(r.duels?'':' · Sin datos')])],duelYear)}</div></section>${total}<section class="card"><h3>Resultados</h3>${n?`<ul class="duelRows">${listRows}</ul>${n>duelLimit?`<div class="duelMore mt">${btn('moreDuels','Ver más partidos')}</div>`:''}`:`<p class="hint">${noCoverage?'No se conservaron los marcadores de esta temporada.':second?'No hay partidos guardados entre estos equipos con estos filtros.':'Elige un segundo equipo para comparar los resultados.'}</p>`}</section>`;
+ return `<div class="boxback">${btn('duelsBack','‹ Volver')}</div><section class="card"><div class="eyebrow">Cara a cara</div><h2 class="mt">Historial de enfrentamientos</h2><p class="hint">Resultados simulados de tu partida.${note}</p><div class="duelFilters mt">${clubPicker('duelFirst','Equipo 1',first)}${clubPicker('duelSecond','Equipo 2',second,'Elige un rival','',first)}${field('Competición','duelComp',[['','Todas'],...cp.map(k=>[k,K[k]])],duelComp)}${field('Temporada','duelYear',[['','Todas'],[S.year,season(S.year)],...S.archive.slice().reverse().map(r=>[r.year,season(r.year)+(r.duels?'':' · Sin datos')])],duelYear)}</div></section>${total}<section class="card"><h3>Resultados</h3>${n?`<ul class="duelRows">${listRows}</ul>${n>duelLimit?`<div class="duelMore mt">${btn('moreDuels','Ver más partidos')}</div>`:''}`:`<p class="hint">${noCoverage?'No se conservaron los marcadores de esta temporada.':second?'No hay partidos guardados entre estos equipos con estos filtros.':'Elige un segundo equipo para comparar los resultados.'}</p>`}</section>`;
 }
-function moreScreen(){return `<section class="card hallHero"><div class="eyebrow">Cancha Manager</div><h2 class="mt">Más secciones</h2></section><section class="card quickLinks">${btn('screen','Histórico de jugadores','secondary','careerRanking')}${btn('openDuels','Historial de enfrentamientos')}${btn('openFame','Salón de la Fama')}${btn('screen','Historial de fichajes','secondary','moves')}${btn('openRecords','Récords por equipo y jugador')}${btn('openStreaks','Rachas por equipo','secondary')}${btn('screen','Estadísticas y líderes','secondary','stats')}${btn('screen','Resumen de la jornada','secondary','headlines')}${btn('openArena','Pabellones','secondary')}${btn('screen','Opciones y partidas','secondary','info')}</section>`;}
+const newsTypes={top:'Portada',all:'Todas las noticias',move:'Fichajes',run:'Rachas',inj:'Lesiones',record:'Récords',title:'Títulos y ascensos',job:'Directivas',fame:'Salón de la Fama'};
+const newsLabels={move:'Fichaje',run:'Racha',inj:'Lesión',record:'Récord',title:'Título',moveUp:'Ascenso',moveDown:'Descenso',job:'Directiva',fame:'Salón de la Fama'};
+const newsRecordKinds=['puntos de equipo','puntos','rebotes','asistencias','robos','diferencia de puntos'];
+const newsInjuryMax=1000, newsRecordMax=100;
+const validNewsDate=d=>Number.isInteger(d)&&d>=-60&&d<=400;
+const validNewsName=n=>typeof n==='string'&&n.length>0&&n.length<=160;
+const validNewsInjury=a=>Array.isArray(a)&&a.length<=newsInjuryMax&&a.every(r=>Array.isArray(r)&&r.length===6&&validNewsDate(r[0])&&cp.includes(r[1])&&names.includes(r[2])&&validNewsName(r[3])&&injuryTypes.includes(r[4])&&Number.isInteger(r[5])&&r[5]>=1&&r[5]<=5);
+const validNewsRecords=a=>Array.isArray(a)&&a.length<=newsRecordMax&&a.every(r=>Array.isArray(r)&&r.length===7&&validNewsDate(r[0])&&cp.includes(r[1])&&names.includes(r[2])&&names.includes(r[3])&&r[2]!==r[3]&&(r[4]===null||validNewsName(r[4]))&&Number.isInteger(r[5])&&r[5]>0&&r[5]<=250&&Number.isInteger(r[6])&&r[6]>=0&&r[6]<newsRecordKinds.length);
+function validNews(s){
+ return (s.newsInjury===undefined||validNewsInjury(s.newsInjury))&&s.archive.every(r=>(r.newsInjury===undefined||validNewsInjury(r.newsInjury))&&(r.newsRecords===undefined||validNewsRecords(r.newsRecords)))&&
+  (s.hof??[]).every(e=>e.inducted===undefined||Number.isInteger(e.inducted)&&e.inducted>=e.year&&e.inducted<=s.year);
+}
+function noteInjury(s,ev,t,n,kind,weeks){
+ const injuries=s.newsInjury??=[];
+ injuries.push([ev.date,ev.k,t,n,kind,weeks]);
+ if(injuries.length>newsInjuryMax)injuries.splice(0,injuries.length-newsInjuryMax);
+}
+function newsGames(s,rec){
+ if(!rec)return s.history.slice().sort((a,b)=>a.date-b.date);
+ const d=rec.duels;if(!d)return [];
+ const out=[];
+ for(let i=0;i<d.rows.length;i+=6){
+  const [date,h,a,k,x,y]=d.rows.slice(i,i+6);
+  out.push({date,h:d.clubs[h],a:d.clubs[a],k:d.comps[k],x,y});
+ }
+ return out.sort((a,b)=>a.date-b.date);
+}
+function archivedNewsMarks(s){
+ const rows=[];
+ for(const [board,mapping] of [[s.recordsArchive?.teams,[[0,0],[5,5]]],[s.recordsArchive?.players,[[0,1],[1,2],[2,3],[3,4]]]]){
+  for(const [from,to] of mapping){
+   let best=null,n=null;
+   for(const [key,r] of Object.entries(board??{}))if(r[from]&&(!best||r[from][0]>best[0]||r[from][0]===best[0]&&(r[from][1]<best[1]||r[from][1]===best[1]&&r[from][3]<best[3]))){best=r[from];n=key;}
+   if(best){const [v,y,k,d,h,a,,,t]=best;rows.push([y,[d,k,t,t===h?a:h,board===s.recordsArchive.teams?null:n,v,to]]);}
+  }
+ }
+ return rows;
+}
+const newsRecordsCache=new WeakMap();
+function seasonNewsRecords(s){
+ const cached=newsRecordsCache.get(s);
+ if(cached?.len===s.history.length)return cached.rows;
+ const top=new Array(newsRecordKinds.length).fill(0), out=[];
+ for(const [,[,,,,,v,j]] of archivedNewsMarks(s))top[j]=v;
+ const minimum=[100,25,12,8,4,24], playerIds=registry(s).all;
+ for(const g of newsGames(s,null)){
+  const marks=new Array(newsRecordKinds.length);
+  const update=(t,other,j,v,n)=>{if(!marks[j]||v>marks[j][5])marks[j]=[g.date,g.k,t,other,n,v,j];};
+  for(let i=0;i<2;i++){
+   const t=i?g.a:g.h, other=i?g.h:g.a, score=i?g.y:g.x, opp=i?g.x:g.y;
+   update(t,other,0,score,null);if(score>opp)update(t,other,5,score-opp,null);
+   if(g.box){
+    for(const r of g.box[i])if(r[B.min]>0){
+     const n=playerIds[r[0]]?.row[0];if(!n)continue;
+     recordValues(r).slice(0,4).forEach((v,j)=>update(t,other,j+1,v,n));
+    }
+   }else if(g.stats){
+    const all=g.stats.flat().map(x=>x[0]);
+    for(const [n,pts] of g.stats[i])if(validNewsName(n)&&all.indexOf(n)===all.lastIndexOf(n))update(t,other,1,pts,n);
+   }
+  }
+  for(const mark of marks){
+   if(!mark)continue;
+   const [d,,,,,v,j]=mark;
+   if(v<=top[j])continue;
+   if(top[j]&&v>=minimum[j]&&validNewsDate(d)&&v<=250)out.push(mark);
+   top[j]=v;
+  }
+ }
+ const rows=out.slice(-newsRecordMax);
+ newsRecordsCache.set(s,{len:s.history.length,rows});return rows;
+}
+function newsStories(s,y){
+ const rec=y===s.year?null:s.archive.find(r=>r.year===y);
+ if(y!==s.year&&!rec)return [];
+ const source=rec??s, stories=[], games=newsGames(s,rec), last=new Map(), runs=new Map();
+ const add=(type,title,detail,clubs,k,d,slot=d,major=true)=>stories.push({type,title,detail,clubs,k,d,slot:slot??-90,major,seq:stories.length});
+ for(const g of games){
+  last.set(g.k,g.date);
+  const w=winner(g);
+  for(const t of [g.h,g.a]){
+   const key=g.k+'|'+t, old=runs.get(key)??0, won=t===w, next=won?Math.max(0,old)+1:Math.min(0,old)-1;
+   runs.set(key,next);
+   if(Math.abs(next)%5===0)add('run',`${t}: ${Math.abs(next)} ${won?'victorias':'derrotas'} seguidas`,`${g.h} ${g.x}–${g.y} ${g.a}`, [t],g.k,g.date);
+  }
+ }
+ const endB=games.some(g=>g.k==='b'&&g.date===Bdate[33])?Bdate[33]:null, endA=games.some(g=>g.k==='a'&&g.date===Adate[33])?Adate[33]:null;
+ for(const [k,t] of Object.entries(source.winners??{}))if(cp.includes(k)&&names.includes(t)){
+  const d=k==='b'?endB:last.get(k)??null;
+  add('title',`${t} gana ${K[k]}`,k==='b'?'Campeón de la fase regular y ascenso directo.':'Campeón de la competición.',[t],k,d);
+ }
+ const viaPlayoff=rec?.up?.[1]??s.bPlayoff;
+ if(names.includes(viaPlayoff))add('moveUp',`${viaPlayoff} asciende a Liga Endesa`,'Consigue la plaza del playoff de ascenso.',[viaPlayoff],'b',last.get('b')??null);
+ for(const t of rec?rec.down:s.seeds?.a?.slice(-2)??[])add('moveDown',`${t} desciende a Primera FEB`,'Acaba en una de las dos últimas plazas de Liga Endesa.',[t],'a',endA);
+ for(const m of (rec?rec.moves:s.career.seasonMoves)??[]){
+  if(!validMove(m)||!['buy','sell','auto','clause','free'].includes(m.kind)||!(m.fee>=1200||m.rating>=88))continue;
+  const d=validNewsDate(m.date)?m.date:null, w=moveWindows.includes(m.window)?m.window:'';
+  const slot=d??(w==='Verano'?at(8,1):w==='Enero'?at(0,1):null);
+  add('move',`${m.to} ficha a ${m.n}`,[m.from?`Procede de ${m.from}`:'Llega libre',m.fee?moveCost(m.fee):'sin traspaso',hasMoveRating(m.rating)?`media ${m.rating}`:'',w].filter(Boolean).join(' · '),[m.to,m.from].filter(Boolean),null,d,slot);
+ }
+ const logged=new Set();
+ for(const [d,k,t,n,kind,weeks] of source.newsInjury??[]){
+  logged.add(JSON.stringify([d+weeks*7,kind,t,n]));
+  add('inj',`${n}, de baja con ${t}`,`${kind} · ${weeks} ${weeks===1?'semana':'semanas'} de baja`,[t],k,d,d,weeks>=4||t===s.t);
+ }
+ if(!rec)for(const [n,[until,kind,t]] of Object.entries(s.extras?.inj??{}))if(!logged.has(JSON.stringify([until,kind,t,n])))
+  add('inj',`${n}, de baja con ${t}`,`${kind} · En el parte médico guardado; no consta cuándo empezó.`,[t],null,null,Math.max(-60,s.history.at(-1)?.date??-60),t===s.t);
+ const savedRecords=rec?(rec.newsRecords??archivedNewsMarks(s).filter(([year])=>year===y).map(([,r])=>r)):seasonNewsRecords(s);
+ for(const [d,k,t,other,n,v,j] of savedRecords){
+  const kind=rec&&!rec.newsRecords?'Récord conservado':'Nuevo récord';
+  add('record',`${kind}: ${n??t}, ${v} ${newsRecordKinds[j]}`,`${n?t+' · ':''}Ante ${other}. Entre los partidos guardados de toda la partida.`,[t],k,d);
+ }
+ for(const j of [...s.career.jobs].reverse())if(j.y===y&&j.out==='Despido')
+  add('job',`${j.t} destituye a su entrenador`,'La directiva pone fin a tu etapa al frente del club.',[j.t],cp.includes(j.k)?j.k:null,validNewsDate(j.date)?j.date:null);
+ for(const f of s.hof??[])if((f.inducted??f.year)===y){
+  const known=!!f.inducted;
+  add('fame',`${f.n} entra en el Salón de la Fama`,[f.club,known?'Ingreso confirmado al abrir la temporada.':'Entrada registrada; se muestra la temporada de su retirada.'].filter(Boolean).join(' · '),[f.club].filter(Boolean),null,null,at(8,1));
+ }
+ return stories.sort((a,b)=>b.slot-a.slot||b.seq-a.seq);
+}
+let newsYear=null,newsType='top',newsClub='',newsLimit=20;
+function resetNewsFilters(){newsYear=null;newsType='top';newsClub='';newsLimit=20;}
+function newsScreen(){
+ const years=[S.year,...S.archive.slice().reverse().map(r=>r.year)], y=years.includes(newsYear)?newsYear:S.year;
+ const list=newsStories(S,y).filter(a=>(newsType==='all'||newsType==='top'&&a.major||newsType===a.type||newsType==='title'&&['moveUp','moveDown'].includes(a.type))&&(!newsClub||a.clubs.includes(newsClub)));
+ const items=list.slice(0,newsLimit).map(a=>`<li class="card newsItem" data-news-kind="${a.type}"><div class="newsMeta"><span class="pill">${newsLabels[a.type]}</span><span>${a.d===null?'':`${day(a.d,y)} · `}${season(y)}${a.k?' · '+es(K[a.k]):''}</span></div><h3>${es(a.title)}</h3><p>${es(a.detail)}</p></li>`).join('');
+ return `<div class="boxback">${btn('screen','‹ Volver a Más','secondary','more')}</div><section class="card hallHero newsHero"><div class="eyebrow">El mundo de tu partida</div><h2 class="mt">Noticias</h2><p class="hint">Titulares de tu partida, del más reciente al más antiguo. En portada, las grandes noticias y las lesiones importantes o de tu club.</p><div class="newsFilters mt"><div><label class="field" for="newsYear">Temporada</label><select class="select" id="newsYear">${years.map(yr=>clubOption(yr,season(yr),y)).join('')}</select><label class="field" for="newsType">Sección</label><select class="select" id="newsType">${Object.entries(newsTypes).map(([k,l])=>clubOption(k,l,newsType)).join('')}</select></div>${clubPicker('newsClub','Equipo',newsClub,'Todos')}</div></section>${list.length?`<ul class="newsList">${items}</ul>`:'<section class="card"><p class="hint">Aún no hay noticias para esta selección. Simula partidos o prueba con otro filtro.</p></section>'}${list.length>newsLimit?`<section class="card">${btn('moreNews','Ver más noticias','secondary')}</section>`:''}<section class="card"><details class="noteLine"><summary>Qué datos aparecen</summary><p class="hint">Las noticias salen de los datos guardados del juego. Las temporadas antiguas pueden tener campeones, ascensos, fichajes, destituciones y entradas en el Salón de la Fama. Las rachas necesitan marcadores partido a partido; los récords, las estadísticas guardadas. Las lesiones que ya se habían curado antes de la actualización no pueden recuperarse. Si falta la fecha, solo mostramos la temporada y, cuando consta, la ventana de mercado.</p></details></section>`;
+}
+
+function moreScreen(){return `<section class="card hallHero"><div class="eyebrow">Cancha Manager</div><h2 class="mt">Más secciones</h2></section><section class="card quickLinks">${btn('screen','Noticias','primary','news')}${btn('screen','Histórico de jugadores','secondary','careerRanking')}${btn('openDuels','Historial de enfrentamientos')}${btn('openFame','Salón de la Fama')}${btn('screen','Historial de fichajes','secondary','moves')}${btn('openRecords','Récords por equipo y jugador')}${btn('openStreaks','Rachas por equipo','secondary')}${btn('screen','Estadísticas y líderes','secondary','stats')}${btn('screen','Resumen de la jornada','secondary','headlines')}${btn('openArena','Pabellones','secondary')}${btn('screen','Opciones y partidas','secondary','info')}</section>`;}
 function tableEntry(){return `<section class="card careerNav tableNav"><div class="filters">${toggle('tableView','Temporada actual',tableView,'now')}${toggle('tableView','Histórica',tableView,'past')}${btn('gotoTotals','Totales','secondary')}${btn('openStreaks','Rachas','secondary',tableView==='past'?tableComp:filter||defaultComp())}${btn('screen','Histórico de jugadores','secondary','careerRanking')}</div></section>${tableView==='past'?historicScreen():tableScreen()}`;}
 const statTable=(headers,body)=>`<div class="tabScroll"><table class="tab"><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i===0||h==='Equipo'||h==='Jugador'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 function render(toTop=false){
  document.body.dataset.screen=S?screen:'picker';
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.20.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">◉</span> Cancha Manager <small>v6.21.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
  }
  const missing=S?`<div id="saveWarning" role="status" class="notice" ${storageOK?'hidden':''}>No se pudo guardar el último turno en este navegador. Guarda una copia desde Más → Opciones y partidas antes de cerrar.</div>`:'';
- $('#app').innerHTML=missing+(S&&screen==='home'?celebrationCard():'')+(!S?pickerScreen():({home,moves:movesScreen,records:recordsScreen,contracts:contractsScreen,careerRanking,calendar:calScreen,table:tableEntry,team:teamScreen,arenas:arenaScreen,tactics:tacticsScreen,career:careerScreen,hall:hallScreen,info:infoScreen,more:moreScreen,stats:statsScreen,headlines:headlinesScreen,box:boxScreen,player:playerScreen,streaks:streaksScreen,duels:duelsScreen,fame:fameScreen})[screen]());
+ $('#app').innerHTML=missing+(S&&screen==='home'?celebrationCard():'')+(!S?pickerScreen():({home,moves:movesScreen,records:recordsScreen,contracts:contractsScreen,careerRanking,calendar:calScreen,table:tableEntry,team:teamScreen,arenas:arenaScreen,tactics:tacticsScreen,career:careerScreen,hall:hallScreen,info:infoScreen,more:moreScreen,stats:statsScreen,news:newsScreen,headlines:headlinesScreen,box:boxScreen,player:playerScreen,streaks:streaksScreen,duels:duelsScreen,fame:fameScreen})[screen]());
  $('#bar').className='sticky '+(S?'bottom':'');
- $('#bar').innerHTML=S?`<nav aria-label="Secciones" style="display:contents">${tabs.map(([id,ico,label])=>`<button type="button" data-do="screen" data-v="${id}" ${(id===screen||id==='career'&&screen==='contracts'||id==='hall'&&screen==='fame'||id==='more'&&['arenas','info','stats','headlines','careerRanking','records','moves','streaks','duels'].includes(screen))?'aria-current="page"':''}><span aria-hidden="true">${ico}</span>${label}</button>`).join('')}</nav>`:`<div id="selInfo" class="sel-info">${chosen?es(chosen):'Selecciona un equipo para empezar'}</div><button type="button" class="primary" data-do="start" id="begin" ${chosen?'':'disabled'}>Empezar temporada</button>`;
+ $('#bar').innerHTML=S?`<nav aria-label="Secciones" style="display:contents">${tabs.map(([id,ico,label])=>`<button type="button" data-do="screen" data-v="${id}" ${(id===screen||id==='career'&&screen==='contracts'||id==='hall'&&screen==='fame'||id==='more'&&['arenas','info','stats','news','headlines','careerRanking','records','moves','streaks','duels'].includes(screen))?'aria-current="page"':''}><span aria-hidden="true">${ico}</span>${label}</button>`).join('')}</nav>`:`<div id="selInfo" class="sel-info">${chosen?es(chosen):'Selecciona un equipo para empezar'}</div><button type="button" class="primary" data-do="start" id="begin" ${chosen?'':'disabled'}>Empezar temporada</button>`;
  if(toTop){window.scrollTo(0,0);$('#app').focus({preventScroll:true})}
 }
 function playerScreen(){
@@ -2284,7 +2444,12 @@ function playerScreen(){
  <section class="card"><h3 class="subhead">Últimos partidos</h3>${mine||'<p class="hint">Todavía no ha disputado partidos con ficha completa esta temporada.</p>'}</section>`;
 }
 function pickerScreen(){return `<section class="card"><div class="eyebrow">Nueva partida</div><h2 class="mt">Elige tu equipo</h2><p class="hint">Elige una liga o busca un equipo. Las plantillas nuevas combinan jugadores reales y simulados. Los calendarios, playoffs y medias son del juego.</p><input id="findClub" class="search" type="search" autocomplete="off" placeholder="Buscar un equipo…" aria-label="Buscar equipo" value="${es(query)}"><label class="field mt">Competición<select class="select" id="pickLeague">${[['a','Liga Endesa'],['b','Primera FEB'],['e','Euroliga'],['c','EuroCup'],...domesticKeys.map(k=>[k,K[k]]),['all','Todos los equipos']].map(([k,l])=>`<option value="${k}" ${k===picker?'selected':''}>${es(l)}</option>`).join('')}</select></label><div id="listTeams" class="clubgrid">${pickerList()}</div><div class="compact">${btn('import','Cargar partida')}</div><input id="import" type="file" accept="application/json,.json" hidden><p id="status" role="status" class="footnote"></p></section>`;}
-function pickerList(){const ids=(query.trim()?names:picker==='all'?names:picker==='c'?D.c.flat():D[picker]).filter(t=>uk(t).includes(uk(query.trim()))).sort(rankName);return ids.map(t=>`<button type="button" class="club" data-do="choose" data-v="${es(t)}" aria-pressed="${t===chosen}">${mark(t)}<b>${es(t)}</b><small>${comps(t).filter(k=>k!=='s').map(k=>k==='a'?'ACB':K[k]).join(' · ')}</small></button>`).join('')||'<p class="hint">No hay equipos con ese nombre.</p>'}
+function pickerList(){
+ const ids=(query.trim()||picker==='all'?names:picker==='c'?D.c.flat():D[picker]).filter(t=>uk(t).includes(uk(query.trim()))).sort(rankName);
+ const card=t=>`<button type="button" class="club" data-do="choose" data-v="${es(t)}" aria-pressed="${t===chosen}">${mark(t)}<b>${es(t)}</b><small>${comps(t).filter(k=>k!=='s').map(k=>k==='a'?'ACB':K[k]).join(' · ')}</small></button>`;
+ if(!ids.length)return '<p class="hint">No hay equipos con ese nombre.</p>';
+ return picker==='all'||query.trim()?groupedClubs(null,ids).map(([k,teams])=>`<section class="pickGroup"><h3>${es(pickerLeagueTitle(k))}</h3><div class="clubgrid">${teams.map(card).join('')}</div></section>`).join(''):ids.map(card).join('');
+}
 function matchup(h,a,mid){return `<div class="scoreline"><div>${mark(h)}<span class="name">${es(h)}</span></div>${mid}<div>${mark(a)}<span class="name">${es(a)}</span></div></div>`}
 function scorecard(g){const win=winner(g)===S.t;return `<section class="card result ${win?'':'loss'}" aria-label="Último resultado"><div class="split"><div class="eyebrow">Último resultado</div><span class="pill">${win?'Victoria':'Derrota'}</span></div><div class="meta mt">${K[g.k]} · ${es(g.label)} · ${day(g.date)}</div>${matchup(g.h,g.a,`<div class="score">${g.x}<span aria-label=" a "> : </span>${g.y}</div>`)}<div class="periods">${g.period.map((r,i)=>`<div class="period">${i<4?i+1+'C':'P'+(i-3)}<b>${r.join(' : ')}</b></div>`).join('')}</div>${g.rotation?`<p class="benchRecap"><b>Banquillo: ${g.rotation.minutes} min en total</b>${g.rotation.wideBench?'<br>La rotación dio más cancha a los suplentes con el marcador abierto.':''}</p>`:''}<div class="mt">${btn('openBox','Ver ficha del partido','primary',S.history.indexOf(g))}</div></section>`}
 function home(){if(S.career.fired&&pending(S).length)return careerBanner();const banner=careerBanner()+contractAlert();const q=pending(S),ev=q[0],mypair=ev?.pairs.find(p=>p.includes(S.t)), prev=S.prev===null?null:S.history[S.prev], myNext=q.find(x=>x.pairs.some(p=>p.includes(S.t)));let last=S.last&&!S.last[3]?`<p class="note" role="status">${K[S.last[0]]} · ${es(S.last[1])}: ${S.last[2]} ${S.last[2]===1?'partido simulado':'partidos simulados'}. Tu equipo no jugó.</p>`:'';
@@ -2625,7 +2790,7 @@ function movesScreen(){
  const club=names.includes(movesClub)?movesClub:'', focus=rows.find(r=>r.t===club);
  const list=rec.moves.slice().reverse().filter(m=>!club||(movesDirection==='in'?m.to===club:movesDirection==='out'?m.from===club:m.to===club||m.from===club));
  const note=rec.partial?'<p class="footnote">Esta temporada tiene un registro parcial: solo se muestran los movimientos que quedaron guardados.</p>':all.some(r=>!r.available)?'<p class="footnote">Las temporadas antiguas sin datos de fichajes no aparecen en el selector.</p>':'';
- return `${top}<section class="card movePanel"><div class="moveFilters"><label class="field">Temporada<select id="movesYear" class="select">${records.map(r=>`<option value="${r.year}" ${r.year===rec.year?'selected':''}>${season(r.year)}</option>`).join('')}</select></label><label class="field">Club<select id="movesClub" class="select"><option value="">Todos los clubes</option>${names.slice().sort(rankName).map(t=>`<option value="${es(t)}" ${t===club?'selected':''}>${es(t)}</option>`).join('')}</select></label></div><h3 class="mt">${club?'Altas y bajas':'Movimientos del mercado'}</h3>${club?`<p class="hint">${moveCost(focus?.spent??0)} de gasto · ${moveCost(focus?.earned??0)} de ingresos</p><div class="filters mt" role="group" aria-label="Tipo de movimiento">${toggle('movesDirection','Todas',movesDirection,'')}${toggle('movesDirection',`Altas (${focus?.inn.length??0})`,movesDirection,'in')}${toggle('movesDirection',`Bajas (${focus?.out.length??0})`,movesDirection,'out')}</div>`:'<p class="hint">Jugador, club de origen, destino e importe. Elige un club para separar sus altas y bajas.</p>'}${list.length?`<ul class="moveList">${list.slice(0,movesLimit).map(m=>moveLine(m,null,club)).join('')}</ul>${list.length>movesLimit?`<div class="buttons mt">${btn('moreMoves',`Ver más (${movesLimit} de ${list.length})`,'secondary')}</div>`:''}`:`<p class="hint">${club&&movesDirection==='out'?'No hay bajas registradas.':club&&movesDirection==='in'?'No hay altas registradas.':'No hay movimientos registrados.'}</p>`}${note}</section>${rows.length?`<section class="card moveSummary"><details><summary>Gasto e ingresos por club · ${season(rec.year)}</summary>${rows.map(r=>`<div class="listrow"><div><b>${clubLine(r.t)}</b><div class="meta">${r.inn.length} ${r.inn.length===1?'alta':'altas'} · ${r.out.length} ${r.out.length===1?'baja':'bajas'}</div></div><div><div><b class="num green">${moveCost(r.spent)}</b> <span class="meta">gasto</span></div><div><b class="num">${moveCost(r.earned)}</b> <span class="meta">ingresos</span></div></div></div>`).join('')}<p class="footnote">El gasto y los ingresos solo cuentan traspasos y cláusulas.</p></details></section>`:''}`;
+ return `${top}<section class="card movePanel"><div class="moveFilters"><label class="field">Temporada<select id="movesYear" class="select">${records.map(r=>`<option value="${r.year}" ${r.year===rec.year?'selected':''}>${season(r.year)}</option>`).join('')}</select></label>${clubPicker('movesClub','Club',club,'Todos los clubes')}</div><h3 class="mt">${club?'Altas y bajas':'Movimientos del mercado'}</h3>${club?`<p class="hint">${moveCost(focus?.spent??0)} de gasto · ${moveCost(focus?.earned??0)} de ingresos</p><div class="filters mt" role="group" aria-label="Tipo de movimiento">${toggle('movesDirection','Todas',movesDirection,'')}${toggle('movesDirection',`Altas (${focus?.inn.length??0})`,movesDirection,'in')}${toggle('movesDirection',`Bajas (${focus?.out.length??0})`,movesDirection,'out')}</div>`:'<p class="hint">Jugador, club de origen, destino e importe. Elige un club para separar sus altas y bajas.</p>'}${list.length?`<ul class="moveList">${list.slice(0,movesLimit).map(m=>moveLine(m,null,club)).join('')}</ul>${list.length>movesLimit?`<div class="buttons mt">${btn('moreMoves',`Ver más (${movesLimit} de ${list.length})`,'secondary')}</div>`:''}`:`<p class="hint">${club&&movesDirection==='out'?'No hay bajas registradas.':club&&movesDirection==='in'?'No hay altas registradas.':'No hay movimientos registrados.'}</p>`}${note}</section>${rows.length?`<section class="card moveSummary"><details><summary>Gasto e ingresos por club · ${season(rec.year)}</summary>${rows.map(r=>`<div class="listrow"><div><b>${clubLine(r.t)}</b><div class="meta">${r.inn.length} ${r.inn.length===1?'alta':'altas'} · ${r.out.length} ${r.out.length===1?'baja':'bajas'}</div></div><div><div><b class="num green">${moveCost(r.spent)}</b> <span class="meta">gasto</span></div><div><b class="num">${moveCost(r.earned)}</b> <span class="meta">ingresos</span></div></div></div>`).join('')}<p class="footnote">El gasto y los ingresos solo cuentan traspasos y cláusulas.</p></details></section>`:''}`;
 }
 function rosterNews(t){
  const rec=S.career.life?.recent.find(a=>a[0]===t);
@@ -2876,7 +3041,7 @@ function arenaScreen(){
  const t=names.includes(arenaClub)?arenaClub:S.t, info=arenaInfo(S,t), isMine=t===S.t, cash=budget(S,t), max=!info.added;
  const able=isMine&&!S.career.fired&&!max&&cash>=info.cost;
  const status=info.kind===2?'Aforo de baloncesto verificado':info.kind===1&&info.realSeats?'Aforo publicado · referencia':'Aforo estimado para el juego';
- return `<section class="card venueNav"><div class="eyebrow">Instalaciones del club</div><div class="split"><h2 class="mt">Pabellones</h2>${arenaBack?btn('backArena','‹ Volver'):''}</div><label class="field mt" for="arenaClub">Club</label><select class="select" id="arenaClub">${names.slice().sort(rankName).map(x=>`<option ${x===t?'selected':''}>${es(x)}</option>`).join('')}</select></section>
+ return `<section class="card venueNav"><div class="eyebrow">Instalaciones del club</div><div class="split"><h2 class="mt">Pabellones</h2>${arenaBack?btn('backArena','‹ Volver'):''}</div>${clubPicker('arenaClub','Club',t)}</section>
  <section class="card venueCard"><div class="venueHead">${mark(t)}<div><div class="eyebrow">${es(t)}${info.city?' · '+es(info.city):''}</div><h3>${es(info.name)}</h3></div></div><figure>${arenaIllustration(t,info)}<figcaption>Vista esquemática del juego</figcaption></figure><div class="venueCapacity"><div><span class="eyebrow">Aforo en tu partida</span><strong>${arenaSeat(info.seats)} <small>plazas</small></strong></div><span class="venueBadge ${info.kind===2?'venueVerified':''}">${info.stage?info.stage+(info.stage===1?' ampliación':' ampliaciones'):status}</span></div><p class="hint">${info.realSeats?`Aforo base: ${arenaSeat(info.realSeats)} plazas. La configuración puede variar según la competición.`:`No hay un aforo real confirmado para ${info.name==='Pabellón local'?'este club':'esta sede'}. Las ${arenaSeat(info.base)} plazas de partida son una estimación.`}${info.source?` <a href="${es(info.source[0])}" target="_blank" rel="noopener noreferrer">${es(info.source[1])}</a>.`:''}</p></section>
  <section class="card venueImprove"><div class="eyebrow">Infraestructura</div><h3 class="mt">Ampliar el pabellón</h3>${arenaNotice?`<p class="notice" role="status">${es(arenaNotice)}</p>`:''}${!isMine?'<p class="hint">Puedes consultar este pabellón. Solo puedes ampliar el del club que diriges.</p>':max?'<p class="notice">Has alcanzado el aforo máximo de 20.000 plazas.</p>':`<div class="venueQuote"><div><span>Plazas nuevas</span><b>+${arenaSeat(info.added)}</b></div><div><span>Nuevo aforo</span><b>${arenaSeat(info.seats+info.added)}</b></div><div><span>Coste</span><b>${euro(info.cost)}</b></div></div><p class="hint">Sale del presupuesto de fichajes (${euro(cash)} disponibles). Las plazas se añaden al momento y se quedan con el club. Puedes volver a ampliar hasta llegar a 20.000 plazas. A mayor aforo, más mantenimiento y más entradas sueltas. Si ya cerraste la campaña, no se añaden abonos hasta la próxima temporada.</p>${able?btn('expandArena','Confirmar ampliación','primary',info.stage):`<p class="notice">${S.career.fired?'Necesitas tener un puesto en el club para ampliar.':'No hay presupuesto suficiente para esta ampliación.'}</p>`}`}</section>${isMine?passCampaign(S,t,info)+arenaFinanceScreen(t,info):''}`;
 }
@@ -3013,7 +3178,7 @@ function validate(s,legacy=false){
  if(s.last&&(!Array.isArray(s.last)||!cp.includes(s.last[0])||typeof s.last[1]!=='string'||!Number.isInteger(s.last[2])))return false;
  if(s.e7&&!names.includes(s.e7))return false;
  if(s.seeds&&(!['a','e','c'].every(k=>s.seeds[k]===undefined||(Array.isArray(s.seeds[k])&&s.seeds[k].every(t=>names.includes(t))))))return false;
- return s.v<3||(s.v===3||validV4(s,ids))&&validCareer(s)&&(s.v<6||validCareerBook(s)&&validCelebration(s)&&validRecords(s)&&validTeamMarks(s)&&validStreaks(s)&&s.archive.every(a=>a.duels===undefined||validDuelArchive(a.duels))&&validFame(s));
+ return s.v<3||(s.v===3||validV4(s,ids))&&validCareer(s)&&(s.v<6||validCareerBook(s)&&validCelebration(s)&&validRecords(s)&&validTeamMarks(s)&&validStreaks(s)&&s.archive.every(a=>a.duels===undefined||validDuelArchive(a.duels))&&validFame(s)&&validNews(s));
 }
 function upgrade(s){if(s.v===5||s.v===4){const o={...s,v:6,extras:{...newExtras(),...s.extras}};seedFreePool(o);return upgrade(o)}if(s.v===6){const C=s.career;if(C.seasonMoves===undefined||s.archive.some(r=>!Array.isArray(r.moves))){const recent=movesFromRecent(s);if(C.seasonMoves===undefined){C.seasonMoves=recent.get(s.year)??[];C.movesPartial=true} s.archive=s.archive.map(r=>!Array.isArray(r.moves)&&recent.has(r.year)?{...r,moves:recent.get(r.year),movesPartial:true}:r)}return s}const m={...s,v:4};if(s.v!==3)m.career=initialCareer(m);legacyV4(m);if(!pending(m).length)careerTick(m,{},null);m.v=6;return upgrade(m)}
 function attachExpansion(s){
@@ -3052,6 +3217,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  case 'choose':{chosen=v;document.querySelectorAll('[data-do=choose]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===v)));$('#selInfo').textContent=v;$('#begin').disabled=false;break}
  case 'start':if(!S&&names.includes(chosen)){S=fresh(chosen);openFinances(S);screen='home';filter=defaultComp();save();render(true)}break;
  case 'screen':if(S){if(screen==='player'){marketSelected=null;marketAction='';careerMessage=''}if(v==='team')teamBack='';screen=v;if(v==='career'&&S.career.fired)careerView='board';filter=filter||defaultComp();render(true)}break;
+ case 'moreNews':{const i=newsLimit;newsLimit+=20;render();const item=document.querySelectorAll('.newsItem')[i];if(item){item.tabIndex=-1;item.focus({preventScroll:true});item.scrollIntoView({block:'nearest'});}break;}
  case 'showAwards':screen='hall';hallMode='awards';recordYear=S.year;awardComp=awardKeys.includes(defaultComp())?defaultComp():'a';render(true);break;
  case 'hallMode':hallMode=v;render();break;
  case 'awardComp':awardComp=v;render();break;
@@ -3178,7 +3344,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  case 'mode':calMode=v;render();break;
  case 'cal':historyView=v==='true';render();break;
  case 'roster':rosterView=v;render();break;
- case 'reset':if(S&&window.confirm('¿Crear una partida nueva? Se perderá la partida actual si no guardaste una copia.')){if(!clearSave()){storageOK=false;render();break}S=null;resetMoveFilters();careerClub='';careerComp='';screen='home';chosen='';query='';picker='a';teamView='';rosterView='';filter='';calMode='mine';historyView=false;render(true)}break;
+ case 'reset':if(S&&window.confirm('¿Crear una partida nueva? Se perderá la partida actual si no guardaste una copia.')){if(!clearSave()){storageOK=false;render();break}S=null;clubLeagueUI.clear();resetNewsFilters();resetMoveFilters();careerClub='';careerComp='';screen='home';chosen='';query='';picker='a';teamView='';rosterView='';filter='';calMode='mine';historyView=false;render(true)}break;
  case 'export':{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='cancha-manager-partida.json';x.click();setTimeout(()=>URL.revokeObjectURL(u),1000);break}
  case 'import':$('#import').click();break;
  case 'install':if(promptInstall){await promptInstall.prompt();promptInstall=null;render();}break;
@@ -3187,6 +3353,16 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
 document.addEventListener('input',e=>{
  if(e.target.id==='recordSearch'){recordQuery=e.target.value;const r=collectRecords(S,recordComp);$('#recordPlayers').innerHTML=recordPlayerList(recordBoard(r,curClub()),recordQuery);return;}if(e.target.id==='findClub'){query=e.target.value;$('#listTeams').innerHTML=pickerList()}if(e.target.id==='statSearch'){statQuery=e.target.value;totalOffset=0;$('#statResults').innerHTML=statsResults()}if(e.target.id==='marketSearch'){marketQuery=e.target.value;marketOffset=0;marketSelected=null;$('#marketResults').innerHTML=marketResults()}});
 document.addEventListener('change',async e=>{const f=e.target;
+ if(S&&f.dataset.clubLeague){
+  const id=f.dataset.clubLeague, selected=document.getElementById(id)?.value;
+  clubLeagueUI.set(id,{k:f.value,selected});render();document.getElementById(f.id)?.focus({preventScroll:true});return;
+ }
+ if(S&&screen==='news'&&['newsType','newsYear','newsClub'].includes(f.id)){
+  if(f.id==='newsType'&&Object.hasOwn(newsTypes,f.value))newsType=f.value;
+  if(f.id==='newsYear')newsYear=Number(f.value);
+  if(f.id==='newsClub'&&(!f.value||names.includes(f.value)))newsClub=f.value;
+  newsLimit=20;render();document.getElementById(f.id)?.focus({preventScroll:true});return;
+ }
  if(['compPick','historicPick','awardPick'].includes(f.id)&&cp.includes(f.value)){if(f.id==='compPick')filter=f.value;else if(f.id==='historicPick')tableComp=f.value;else awardComp=f.value;render();document.getElementById(f.id)?.focus({preventScroll:true});return;}
  if(screen==='duels'&&['duelFirst','duelSecond','duelYear','duelComp'].includes(f.id)){
   if(f.id==='duelFirst'&&names.includes(f.value)){duelFirst=f.value;if(duelFirst===duelSecond)duelSecond='';}
@@ -3215,7 +3391,7 @@ document.addEventListener('change',async e=>{const f=e.target;
  if(f.id==='arenaPrice'&&S&&screen==='arenas'&&arenaClub===S.t){if(chooseArenaPrice(S,S.t,Number(f.value))){save();render();$('#arenaPrice')?.focus({preventScroll:true})}return;}
  if(f.id==='arenaClub'&&names.includes(f.value)){arenaClub=f.value;arenaNotice='';render();$('#arenaClub')?.focus({preventScroll:true})}
  if(f.id==='teamView'){teamView=f.value;rosterView='';render()}
- if(f.id==='import'&&f.files.length){try{if(f.files[0].size>72000000)throw Error();const restored=readSave(JSON.parse(await f.files[0].text()));if(!restored)throw Error();if(S&&!window.confirm('¿Sustituir la partida actual por la copia?')){f.value='';return}S=restored;resetMoveFilters();careerClub='';careerComp='';teamView='';rosterView='';screen='home';filter=defaultComp();save();render(true)}catch{f.value='';$('#status').textContent='No se pudo cargar esa copia. La partida actual sigue intacta.'}}
+ if(f.id==='import'&&f.files.length){try{if(f.files[0].size>72000000)throw Error();const restored=readSave(JSON.parse(await f.files[0].text()));if(!restored)throw Error();if(S&&!window.confirm('¿Sustituir la partida actual por la copia?')){f.value='';return}S=restored;clubLeagueUI.clear();resetNewsFilters();resetMoveFilters();careerClub='';careerComp='';teamView='';rosterView='';screen='home';filter=defaultComp();save();render(true)}catch{f.value='';$('#status').textContent='No se pudo cargar esa copia. La partida actual sigue intacta.'}}
 });
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e;if(S&&screen==='info')render()});
 if(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)){
