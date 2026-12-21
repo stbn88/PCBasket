@@ -22,6 +22,21 @@
 .quote input[type=number]{width:100%;padding:10px;border-radius:9px;border:1px solid #c6d6cb;font:inherit;margin-top:8px;min-height:44px}
 .statchip{display:inline-block;background:#edf4ee;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:700;color:#315e47;margin:2px 4px 2px 0}
 .boxGroups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 8px}.boxGroups button{padding:7px 3px}.boxCompact{border:1px solid var(--line);border-radius:9px;overflow:hidden}.boxCompact .tab{table-layout:fixed;width:100%}.boxCompact .tab th,.boxCompact .tab td{padding:8px 3px;text-align:center;font-size:12px}.boxCompact .tab thead th{font-size:10px}.boxCompact .tab thead th,.boxCompact .totalrow{background:#e8f3eb}.boxCompact .tab th:first-child{width:38%;text-align:left;white-space:normal;overflow-wrap:anywhere;padding-left:8px}.boxCompact .tab tbody th{text-transform:none;letter-spacing:normal;color:var(--ink)}.boxCompact abbr{text-decoration:none}.boxCompact .totalrow{font-weight:700}.matchstats .filters button{min-width:0;overflow-wrap:anywhere}
+/* The player card uses the same recorded career data as the archive. */
+.playerCareerCard{background:linear-gradient(160deg,#e8f6ef,#fff 185px);border-color:#cfe2d8}
+.playerHonorsCard{background:linear-gradient(160deg,#fff0da,#fff 215px);border-color:#eddbbc}
+.card.playerHonorsCard>.eyebrow{color:#865016}
+.playerCareerCard .hint,.playerHonorsCard .hint{margin-bottom:2px}
+.playerStatus{margin-top:10px;padding:9px 11px;border-radius:10px;background:#fff;border:1px solid #d8e7de;display:grid;gap:3px}
+.playerStatus .clubline,.playerHonorList .clubline,.playerClubStats .clubline{white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.25}
+.playerCareerList,.playerHonorList,.playerClubStats{list-style:none;margin:10px 0 0;padding:0}
+.playerCareerList li,.playerHonorList li,.playerClubStats li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:3px 8px;padding:8px 0;border-top:1px solid #dbe6df;overflow-wrap:anywhere}
+.playerCareerList .careerRoute,.playerHonorList .honorClub{grid-column:1/-1}
+.playerCareerList .careerYear,.playerHonorList .careerYear{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.playerHonorList li{border-color:#eddfc8}.playerHonorList strong{color:#623e13}.playerHonorList .meta{margin-top:2px}
+.playerClubStats li{align-items:center}.playerClubStats .num{white-space:nowrap}
+.playerCareerCard summary,.playerHonorsCard summary{margin-top:10px;padding:7px 0;color:var(--ink);font-weight:700;cursor:pointer}
+
 /* Historical stats and roster are designed to fit down to 320 CSS px. */
 .careerFilters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}.careerCompField{grid-column:1/-1}.careerFilters>div{min-width:0}.careerStats .select{margin:4px 0 0;width:100%;min-width:0}.careerFilters label{display:block}.careerFilters .select{min-height:44px}.careerCoverage{margin:11px 0 13px}.careerTable{border:1px solid var(--line);border-radius:10px;overflow:hidden}.careerTable .tab{table-layout:fixed;width:100%;border-collapse:collapse}.careerTable .tab th,.careerTable .tab td{padding:9px 2px;text-align:right;white-space:normal;overflow-wrap:normal}.careerTable .tab thead{background:#edf4ee}.careerTable .tab thead th{font-size:10px;line-height:1.25}.careerTable .tab th:first-child{width:31%;text-align:left;padding-left:7px;overflow-wrap:anywhere}.careerStats .tab tbody th,.playerAverages .tab tbody th{text-transform:none;color:var(--ink);font-weight:700;letter-spacing:normal}.careerTable .tab td:last-child,.careerTable .tab th:last-child{padding-right:5px}.careerTable .tab th.statChosen,.careerTable .tab td.statChosen{background:#e4f3e9;font-weight:850;color:#16533c}.careerTable abbr{text-decoration:none}.careerTable .tab td{font-size:clamp(9px,2.7vw,13px);line-height:1.1}.careerRank{display:block;color:#42725c;font-size:9px;font-weight:850}.careerTable .playerLink{display:inline-block;font-size:12px;max-width:100%;overflow-wrap:anywhere;line-height:1.2}.playerAverages .careerTable{margin-top:12px}.playerAverages .careerTable .tab th:first-child{width:41%}.playerAverages .careerTable .tab td,.playerAverages .careerTable .tab th:not(:first-child){text-align:center}.playerAverages .careerTable .tab td{font-size:13px}.playerAverages .careerTable .tab tbody th{font-size:12px}
 .rosterGroup{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.rosterGroup h3{padding:8px 10px;background:#e7f2e9;font-size:13px}.rosterGroup h3 span{margin-left:4px;font-size:10px;color:#42634d}.rosterGroup .tab th,.rosterGroup .tab td{padding:8px 3px}.rosterGroup .tab th:first-child,.rosterGroup .tab td:first-child{width:53%;padding-left:8px;overflow-wrap:anywhere}.rosterGroup .tab td:nth-child(2),.rosterGroup .tab th:nth-child(2){width:12%}.rosterGroup .tab td:last-child,.rosterGroup .tab th:last-child{padding-right:6px}.rosterGroup .playerLink{overflow-wrap:anywhere}.rosterGroup .tab th{font-size:9px}
@@ -143,17 +158,17 @@ body[data-screen="home"] .gameForm{display:flex;align-items:center;gap:7px 10px;
 .gameForm ol{list-style:none;display:flex;gap:4px;margin:0;padding:0}
 .gameForm li{display:grid;place-items:center;min-width:23px;min-height:25px;border-radius:7px;background:#ddf3e7;color:#18563e;font-size:12px;font-weight:850}
 .gameForm li[data-form="loss"]{background:#f8e3eb;color:#802543}
-body[data-screen="home"] .gameResult{background:#fff;border-color:#d2e1ee;box-shadow:0 5px 14px #153a590d}
-.gameResult .eyebrow{color:#365873}
-.gameResult:not(.loss) .pill{background:#d9f3e5;color:#155840;border-color:#c7e8d5}
-.gameResult.loss .pill{background:#f8e3eb;color:#802543;border-color:#efd1dd}
-.gameResult .scoreline{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;margin:9px 0;color:#102a43}
+body[data-screen="home"] .gameResult{--result-bg:#e3f4e9;--result-edge:#afd5bd;--result-ink:#183b2c;--result-sub:#285641;--result-chip:#d0eadb;--result-hover:#bee1cc;background:var(--result-bg);border-color:var(--result-edge);color:var(--result-ink);box-shadow:0 5px 14px #153a590d}
+body[data-screen="home"] .gameResult.loss{--result-bg:#fae6e6;--result-edge:#e3b8b8;--result-ink:#512727;--result-sub:#6a3335;--result-chip:#f3d7d8;--result-hover:#efc9cb}
+.gameResult .eyebrow,.gameResult .meta{color:var(--result-sub)}
+.gameResult .pill{background:var(--result-chip);color:var(--result-ink);border-color:var(--result-edge)}
+.gameResult .scoreline{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;margin:9px 0;color:var(--result-ink)}
 .gameResult .score{font-size:clamp(28px,10.5vw,58px);line-height:1.1;font-weight:900}
 .gameResult .scoreline .mark{width:clamp(23px,8vw,39px);height:auto}
-.gameResult .scoreline .name{color:#284963;font-size:11px}
-.gameResult .period{background:#edf4fb;color:#203d56}
-.gameResult [data-do=openBox]{background:#e2edf8;color:#1d3f60;border-color:#c9ddee;min-height:44px}
-.gameResult [data-do=openBox]:hover{background:#cfe3f6}
+.gameResult .scoreline .name{color:var(--result-sub);font-size:11px}
+.gameResult .period{background:#ffffff96;color:var(--result-ink)}
+.gameResult [data-do=openBox]{background:var(--result-chip);color:var(--result-ink);border-color:var(--result-edge);min-height:44px}
+.gameResult [data-do=openBox]:hover{background:var(--result-hover)}
 .gameTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 13px}
 .gameTiles h2{grid-column:1/-1;margin:0 1px;font-size:12px;color:#345371;font-weight:750}
 .gameTile{min-width:0;padding:9px 11px;border:1px solid #c9dcf5;border-radius:13px;background:#dceafb;color:#173e64}
@@ -2316,8 +2331,8 @@ function careerRanking(){
  const missingTeam=club&&(noTeamData(past)||noTeamData(now));
  return `<section class="card hallHero"><div class="eyebrow">${compName}</div><h2 class="mt">Histórico de jugadores</h2><p class="hint">Los 50 primeros de tu partida. Puedes combinar los filtros de equipo y competición.</p></section><section class="card careerStats"><div class="careerFilters"><div class="careerCompField"><label class="field" for="careerComp">Competición</label><select id="careerComp" class="select"><option value="">Todas las competiciones</option>${compOptions}</select></div>${clubPicker('careerClub','Equipo',club,'Todos los equipos')}<div><label class="field" for="careerSort">Ordenar por</label><select id="careerSort" class="select">${options}</select></div></div><p class="footnote careerCoverage">${games?`Cobertura: ${sf(full)} de ${sf(games)} partidos con ficha completa.${partial?` En ${sf(partial)} más constan apariciones y puntos.`:''}${games>full+partial?' El resto no tiene registros por jugador.':''}`:club||comp?'No hay partidos guardados para esta selección.':'La clasificación se llena al simular partidos.'}${past.missed?` ${past.missed===1?'Una temporada anterior no conserva datos individuales.':`${sf(past.missed)} temporadas anteriores no conservan datos individuales.`}`:''}${missingTeam?' Los registros sin equipo confirmado solo cuentan en «Todos los equipos».':''}${older}${Object.values(b.rows).some(x=>(x[10]??0)<x[1])?' El VAL histórico no incluye temporadas archivadas sin ese dato.':''}${Object.values(b.rows).some(x=>x[11]<x[10])?' '+oldValNote:''}</p>${body?`<div class="careerTable"><table class="tab" aria-label="${club?`Primeros 50 jugadores de ${es(club)}`:'Primeros 50 jugadores de todos los equipos'}"><thead><tr><th scope="col">Jugador</th>${header}</tr></thead><tbody>${body}</tbody></table></div>`:'<p class="hint">No hay jugadores con datos para esta clasificación.</p>'}</section>`;
 }
-function playerAverages(s,n){
- const now=seasonCareerBook(s).rows[n]??careerStatRow(), prior=pastCareerBook(s), all=addCareerRows(now,prior.rows[n]??careerStatRow());
+function playerAverages(n,current,prior){
+ const now=current.rows[n]??careerStatRow(), all=addCareerRows(now,prior.rows[n]??careerStatRow());
  const val=(x,i,d)=>x[d]?avgDisplay(x[i]/x[d]):'<span aria-label="Sin datos">—</span>';
  const rows=[['Partidos registrados',x=>sf(x[0])],['Minutos',x=>val(x,7,8)],...careerStats.slice(1).map(([,l,i])=>[i===9?'Valoración':l,x=>i===9?avgValText(x[9],x[10],x[11]):val(x,i,i===2?0:1)])].map(([l,f])=>`<tr><th scope="row">${l}</th><td>${f(now)}</td><td>${f(all)}</td></tr>`).join('');
  const sample=now[0]!==now[1]||all[0]!==all[1];
@@ -2586,7 +2601,7 @@ function render(toTop=false){
   if(typeof color==='string'&&/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(color))document.body.style.setProperty(key,'#'+color);
   else document.body.style.removeProperty(key);
  }
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.23.1</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.24.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
@@ -2597,17 +2612,55 @@ function render(toTop=false){
  $('#bar').innerHTML=S?`<nav aria-label="Secciones" style="display:contents">${tabs.map(([id,ico,label])=>`<button type="button" data-do="screen" data-v="${id}" ${(id===screen||id==='career'&&screen==='contracts'||id==='hall'&&screen==='fame'||id==='more'&&['arenas','info','stats','news','headlines','careerRanking','records','moves','streaks','duels'].includes(screen))?'aria-current="page"':''}><span aria-hidden="true">${ico}</span>${label}</button>`).join('')}</nav>`:`<div id="selInfo" class="sel-info">${chosen?es(chosen):'Selecciona un equipo para empezar'}</div><button type="button" class="primary" data-do="start" id="begin" ${chosen?'':'disabled'}>Empezar temporada</button>`;
  if(toTop){window.scrollTo(0,0);$('#app').focus({preventScroll:true})}
 }
+const individualAwardKeys=['mvp','def','young','rookie','five'];
+function playerHonors(s,n){
+ const records=[...(pending(s).length?[]:[currentRecord(s)]),...s.archive.slice().reverse()];
+ return records.flatMap(r=>Object.entries(r.awards??{}).flatMap(([k,a])=>individualAwardKeys.flatMap(kind=>{
+  const entry=kind==='five'?a.five.find(x=>x[0]===n):a[kind];
+  return entry?.[0]===n?[{year:r.year,k,kind,club:entry[1]}]:[];
+ })));
+}
+function playerCareerList(rows,renderRow,listClass,more){
+ const limit=4;
+ const list=x=>`<ul class="${listClass}">${x.map(renderRow).join('')}</ul>`;
+ return list(rows.slice(0,limit))+(rows.length>limit?`<details><summary>${more} (${rows.length-limit})</summary>${list(rows.slice(limit))}</details>`:'');
+}
+function playerCareerCards(s,p,o,retired,current,prior){
+ const n=p.row[0], loan=s.career.loans?.[p.id];
+ const records=moveRecords(s), moves=records.flatMap(r=>r.moves.filter(m=>m.n===n).reverse().map(m=>({...m,year:r.year})));
+ const gamesByClub=new Map();
+ for(const book of [prior,current])for(const [t,b] of Object.entries(book.teams??{})){
+  const pj=Object.hasOwn(b.rows,n)?b.rows[n][0]:0;
+  if(pj)gamesByClub.set(t,(gamesByClub.get(t)??0)+pj);
+ }
+ const clubs=[...gamesByClub].sort(([a,x],[b,y])=>y-x||rankName(a,b));
+ const noClub=(prior.rows[n]?.[0]??0)+(current.rows[n]?.[0]??0)>clubs.reduce((x,[,pj])=>x+pj,0);
+ const partialMoves=records.some(r=>r.partial)||s.year-FIRST>s.archive.length;
+ const honors=playerHonors(s,n);
+ const moveItem=m=>`<li><strong>${moveKindLabel[m.kind]}</strong><span class="careerYear">${season(m.year)}</span><div class="meta careerRoute">${m.from?es(m.from):'Sin equipo'} → ${es(m.to)}${moveWindows.includes(m.window)?` · ${m.window}`:''}</div></li>`;
+ const awardItem=a=>`<li><div><strong>${awardLabels[a.kind]}</strong><div class="meta">${es(K[a.k])}</div></div><span class="careerYear">${season(a.year)}</span><div class="meta honorClub">${clubLine(a.club)}</div></li>`;
+ return `<section class="card playerCareerCard"><div class="eyebrow">Historial en esta partida</div><h3 class="mt">Trayectoria</h3>
+ <div class="playerStatus"><span class="meta">${retired!==undefined?'Retirada':loan?'Cedido actualmente':'Situación actual'}</span><strong>${retired!==undefined?season(retired):o?clubLine(o):'Agente libre'}</strong>${loan&&retired===undefined?`<span class="meta">Club de origen: ${es(loan.from)}</span>`:''}</div>
+ ${moves.length?playerCareerList(moves,moveItem,'playerCareerList','Ver más movimientos'):'<p class="hint">Sin fichajes ni cesiones registrados.</p>'}
+ ${clubs.length?`<details><summary>Partidos registrados por club (${clubs.length})</summary><ul class="playerClubStats">${clubs.map(([t,pj])=>`<li>${clubLine(t)}<strong class="num">${sf(pj)} PJ</strong></li>`).join('')}</ul>${noClub?'<p class="footnote">Algunos partidos antiguos no tienen club identificado.</p>':''}</details>`:noClub?'<p class="footnote">Hay partidos registrados, pero no consta el club.</p>':''}
+ ${partialMoves?'<p class="footnote">Esta partida puede tener temporadas antiguas sin movimientos guardados.</p>':''}</section>
+ <section class="card playerHonorsCard"><div class="eyebrow">Premios individuales</div><h3 class="mt">Palmarés</h3>
+ ${honors.length?playerCareerList(honors,awardItem,'playerHonorList','Ver más premios'):'<p class="hint">Sin premios individuales registrados.</p>'}
+ <p class="footnote">Solo se muestran los premios registrados en esta partida.</p></section>`;
+}
 function playerScreen(){
  const p=registry(S).all[playerId];
  if(!p)return `<section class="card"><p class="hint">Jugador no encontrado.</p><div class="mt">${btn('backPlayer','Volver','secondary')}</div></section>`;
- const o=owner(S,p), bo=baseOwner(S,p), L=S.career.life, age=dateOfAge(S,p), start=L.start?.[p.id]??p.row[1], d=p.row[1]-start;
+ const L=S.career.life, retired=L.retired[p.id], o=retired===undefined?owner(S,p):null, age=dateOfAge(S,p), start=L.start?.[p.id]??p.row[1], d=p.row[1]-start;
+ const current=seasonCareerBook(S), prior=pastCareerBook(S);
  const evo=L.evo?.[p.id]??[], y=o?contractYears(S,p):null;
  const trend=d>0?`<span class="trendUp">▲ ${d} esta temporada</span>`:d<0?`<span class="trendDown">▼ ${-d} esta temporada</span>`:'Sin cambios esta temporada';
  const mine=S.history.filter(g=>g.box&&g.box.some(side=>side.some(r=>r[0]===p.id))).slice(-5).reverse().map(g=>{const i=g.box[0].some(r=>r[0]===p.id)?0:1,r=g.box[i].find(r=>r[0]===p.id);return `<div class="listrow"><div><div class="meta">${day(g.date)} · ${K[g.k]}</div><b>${i?g.a:g.h} ${i?g.y:g.x} : ${i?g.x:g.y} ${i?g.h:g.a}</b></div><span class="meta">${r[B.min]} MIN · ${r[B.pts]} PTS · ${r[B.oreb]+r[B.dreb]} REB · ${r[B.ast]} AST · ${valText(boxVal(r),!hasFullVal(r))} VAL</span></div>`}).join('');
- return `<section class="card"><div class="boxback">${btn('backPlayer','‹ Volver','secondary')}</div><div class="split"><div><div class="eyebrow">Ficha del jugador</div><h2 class="mt">${es(p.row[0])}</h2></div><span class="badge">${p.row[1]} MED</span></div><p class="hint">${positionLabel(p.row[0])} · ${age} años · ${o?es(o):'Agente libre'}${p.young?' · Cantera':''}</p></section>
+ return `<section class="card"><div class="boxback">${btn('backPlayer','‹ Volver','secondary')}</div><div class="split"><div><div class="eyebrow">Ficha del jugador</div><h2 class="mt">${es(p.row[0])}</h2></div>${retired===undefined?`<span class="badge">${p.row[1]} MED</span>`:''}</div><p class="hint">${positionLabel(p.row[0])} · ${retired!==undefined?'Retirado':`${age} años · ${o?es(o):'Agente libre'}${p.young?' · Cantera':''}`}</p></section>
  ${playerRecruit(p,o)}
- ${playerAverages(S,p.row[0])}
- <section class="card"><h3 class="subhead">Media y evolución</h3><div class="split"><span class="meta">Inicio de temporada: ${start}</span><b>${trend}</b></div>${evo.length?`<div class="mt">${evo.map(([yr,r])=>`<span class="statchip">${season(yr,false)}: ${r}</span>`).join('')}</div>`:'<p class="hint">Su historial de medias se irá registrando cada temporada.</p>'}<p class="footnote">La media sube con el rendimiento y los minutos, sobre todo en jóvenes; baja con la edad y si no juega.</p></section>
+ ${playerCareerCards(S,p,o,retired,current,prior)}
+ ${playerAverages(p.row[0],current,prior)}
+ ${retired===undefined||evo.length?`<section class="card"><h3 class="subhead">Media y evolución</h3>${retired===undefined?`<div class="split"><span class="meta">Inicio de temporada: ${start}</span><b>${trend}</b></div>`:''}${evo.length?`<div class="mt">${evo.map(([yr,r])=>`<span class="statchip">${season(yr,false)}: ${r}</span>`).join('')}</div>`:'<p class="hint">Su historial de medias se irá registrando cada temporada.</p>'}<p class="footnote">La media sube con el rendimiento y los minutos, sobre todo en jóvenes; baja con la edad y si no juega.</p></section>`:''}
  ${o?`<section class="card"><h3 class="subhead">Contrato</h3><div class="listrow"><span class="meta">Vinculación</span><b class="${y===1?'warn':''}">${y===1?'Acaba esta temporada':y+' temporadas'}</b></div><div class="listrow"><span class="meta">Cláusula de rescisión</span><b>${euro(clauseOf(S,p))}</b></div><div class="listrow"><span class="meta">Salario anual</span><b>${euro(salaryOf(S,p))} /año</b></div><p class="footnote">Cláusula y salario estimados por el juego.${o===S.t?' Si acaba contrato y no lo renuevas, quedará libre.':''}</p></section>`:''}
  <section class="card"><h3 class="subhead">Últimos partidos</h3>${mine||'<p class="hint">Todavía no ha disputado partidos con ficha completa esta temporada.</p>'}</section>`;
 }
