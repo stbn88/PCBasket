@@ -74,7 +74,7 @@ body[data-screen="team"] .rosterGroup h3{background:var(--tint)}
 .benchRecap{margin:10px 0 0;font-size:12px;padding:7px 9px;border-radius:7px;background:#e8f2fc;color:#264b66}
 .academyActions button,.contractList button,.contractAlert button,.renewal button{min-height:44px}.academyActions .select{width:100%;min-height:44px;margin-top:4px}.contractList .listrow{gap:10px}.contractList button{flex:none}.academyActions .bidRow:last-child{border-bottom:0}
 .topes{display:block;margin-top:2px;color:var(--green);font-size:11px;font-variant-numeric:tabular-nums}.recordUI h4{margin:14px 0 4px;font-size:14px}
-.recordUI .teamRecordCategory{margin:20px 0 3px;padding:8px 11px;border-inline-start:4px solid #2b765b;border-radius:8px;background:#e3f2ea;color:#17483b;font-size:1.125rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.recordUI .recordCategory{margin:20px 0 3px;padding:8px 11px;border-inline-start:4px solid #2b765b;border-radius:8px;background:#e3f2ea;color:#17483b;font-size:1.125rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
 .recordUI .careerRank{display:inline-block;min-width:22px;color:var(--muted)}.recordUI .select{width:100%;min-height:44px}.recordUI button{min-height:44px}.recordUI .listrow{gap:9px}.recordRow strong{flex:none}.recordRow .meta{overflow-wrap:anywhere}
 
 .moveFilters{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:8px 12px}.moveFilters .select{width:100%;min-width:0;min-height:42px;margin:4px 0 0}.moveFilters label{min-width:0}
@@ -2510,7 +2510,7 @@ function recordRanking(cats,rows,teams,labels=[]){
  return cats.map((label,j)=>{
   const body=rows(j).map(([v,y,c,date,h,a,x,z,t],k)=>{const n=teams?t:labels[j][k], mark=j===5&&teams?`+${v}`:j===6&&teams?`−${v}`:v;
    return `<div class="listrow recordRow"><div><b><span class="careerRank">${k+1}</span>${teams?standingsClub(n,false):profilePlayer(n)}</b><div class="meta">${teams?'':standingsClub(t,false)+' · '}${standingsClub(h,false)} ${x}–${z} ${standingsClub(a,false)}</div><div class="meta">${season(y)} · ${K[c]} · ${day(date,y)}</div></div><strong class="pill">${mark}</strong></div>`}).join('');
-  return `<h4 class="${teams?'teamRecordCategory':'mt'}">${label}</h4>${body||'<div class="listrow"><span class="meta">Sin dato</span></div>'}`;
+  return `<h4 class="recordCategory">${label}</h4>${body||'<div class="listrow"><span class="meta">Sin dato</span></div>'}`;
  }).join('');
 }
 function recordLeaders(b){
@@ -2877,7 +2877,7 @@ function render(toTop=false){
   if(typeof color==='string'&&/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(color))document.body.style.setProperty(key,'#'+color);
   else document.body.style.removeProperty(key);
  }
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.27.1</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.27.2</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
