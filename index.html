@@ -2298,6 +2298,8 @@ function archiveCareerCompetitions(s,summary){
 // Five box-score records plus two result records. One slot per category, with
 // stable first-occurrence tie-break. Store names rather than shifting player IDs.
 const recordCats=['Puntos','Rebotes','Asistencias','Robos (recuperaciones)','Pérdidas'];
+const playerValRecord=recordCats.length, playerBlockRecord=playerValRecord+1;
+const playerRecordCats=[...recordCats,'Valoración (VAL)','Tapones'];
 const teamRecordCats=[...recordCats,'Mayor victoria','Mayor derrota'];
 const recordValues=r=>[r[B.pts],r[B.oreb]+r[B.dreb],r[B.ast],r[B.stl],r[B.to]];
 const emptyRecords=()=>({coverage:[0,0,0],teams:Object.create(null),players:Object.create(null),byClub:Object.create(null)});
@@ -2375,7 +2377,11 @@ function collectRecords(s,comp=''){
     for(const r of g.box[i]){
      if(r[B.min]<=0)continue;
      const n=playersById[r[0]].row[0], values=recordValues(r);
-     values.forEach((v,j)=>{totals[j]+=v;put(out.players,n,j,v,teamInfo);put(out.byClub[t],n,j,v,teamInfo)});
+     const putPlayer=(j,v)=>{put(out.players,n,j,v,teamInfo);put(out.byClub[t],n,j,v,teamInfo)};
+     values.forEach((v,j)=>{totals[j]+=v;putPlayer(j,v)});
+     // A partial VAL can outrank a true mark because the omitted stats include penalties.
+     if(hasFullVal(r))putPlayer(playerValRecord,boxVal(r));
+     putPlayer(playerBlockRecord,r[B.blk]);
     }
     totals.forEach((v,j)=>{if(j)put(out.teams,t,j,v,teamInfo)});
    }else for(const [n,v] of g.stats?.[i]??[]){
@@ -2394,9 +2400,11 @@ function validRecords(s){
  const known=new Set(registry(s).all.map(p=>p.row[0]));
  if(!map(a)||!Array.isArray(a.coverage)||a.coverage.length!==3||!a.coverage.every(n=>int(n,0,(s.year-FIRST)*MAX_GAMES))||a.coverage[1]+a.coverage[2]>a.coverage[0])return false;
  const match=(y,date,h,v,x,z)=>int(y,FIRST,s.year-1)&&int(date,-30,400)&&names.includes(h)&&names.includes(v)&&h!==v&&int(x,0,250)&&int(z,0,250)&&x!==z;
- const row=(r,len,t)=>Array.isArray(r)&&r.length>0&&r.length<=len&&r.some(v=>v!==null)&&r.every(v=>v===null||Array.isArray(v)&&v.length===9&&int(v[0],0,1000)&&cp.includes(v[2])&&match(v[1],...v.slice(3,8))&&(v[8]===v[4]||v[8]===v[5])&&(!t||v[8]===t));
- const panel=(obj,len,key,club,check)=>map(obj)&&Object.entries(obj).every(([n,r])=>key(n)&&check(r,len,club==='key'?n:club));
- const boards=(teams,players,byClub,check)=>panel(teams,7,t=>names.includes(t),'key',check)&&panel(players,5,n=>known.has(n),null,check)&&map(byClub)&&Object.entries(byClub).every(([t,b])=>names.includes(t)&&panel(b,5,n=>known.has(n),t,check));
+ // Keep accepting old, shorter rows. Only a player's VAL can be negative.
+ const stat=(v,j,team)=>!team&&j===playerValRecord?int(v,-1500,1750):int(v,0,!team&&j===playerBlockRecord?250:1000);
+ const row=(r,len,t,team)=>Array.isArray(r)&&r.length>0&&r.length<=len&&r.some(v=>v!==null)&&r.every((v,j)=>v===null||Array.isArray(v)&&v.length===9&&stat(v[0],j,team)&&cp.includes(v[2])&&match(v[1],...v.slice(3,8))&&(v[8]===v[4]||v[8]===v[5])&&(!t||v[8]===t));
+ const panel=(obj,cats,key,club,check)=>map(obj)&&Object.entries(obj).every(([n,r])=>key(n)&&check(r,cats.length,club==='key'?n:club,cats===teamRecordCats));
+ const boards=(teams,players,byClub,check)=>panel(teams,teamRecordCats,t=>names.includes(t),'key',check)&&panel(players,playerRecordCats,n=>known.has(n),null,check)&&map(byClub)&&Object.entries(byClub).every(([t,b])=>names.includes(t)&&panel(b,playerRecordCats,n=>known.has(n),t,check));
  if(!boards(a.teams,a.players,a.byClub,row))return false;
  const c=a.byCompetition;
  if(c===undefined)return true;
@@ -2407,13 +2415,13 @@ function validRecords(s){
   const [coverage,matches,teams,players,byClub]=b;
   if(!Array.isArray(coverage)||coverage.length!==3||!coverage.every((n,j)=>int(n,0,a.coverage[j]))||coverage[1]+coverage[2]>coverage[0]||!Array.isArray(matches)||matches.length>a.coverage[0]||!matches.every(m=>Array.isArray(m)&&m.length===6&&match(...m)))return false;
   coverage.forEach((n,j)=>{counts[j]+=n});
-  const packedRow=(r,len,t)=>{
+  const packedRow=(r,len,t,team)=>{
    if(!Array.isArray(r)||!r.length||r.length%2||r.length>len*2)return false;
    let found=false;
    for(let i=0;i<r.length;i+=2){
     const v=r[i], ref=r[i+1];
     if(v===null&&ref===null)continue;
-    if(!int(v,0,1000)||!int(ref,0,matches.length*2-1)||(t&&matches[Math.floor(ref/2)][2+ref%2]!==t))return false;
+    if(!stat(v,i/2,team)||!int(ref,0,matches.length*2-1)||(t&&matches[Math.floor(ref/2)][2+ref%2]!==t))return false;
     found=true;
    }
    return found;
@@ -2482,10 +2490,11 @@ function validTeamMarks(s){
 let recordMode='team', recordClub='', recordComp='', recordPlayer='', recordQuery='', recordBack='more';
 const recordBoard=(data,club)=>recordMode==='players'?data.players:data.byClub[club]??{};
 function recordDetails(cats,row){
+ const team=cats===teamRecordCats;
  return cats.map((label,j)=>{const r=row?.[j];if(!r)return `<div class="listrow"><span>${label}</span><span class="meta">Sin dato</span></div>`;
   const [v,y,k,date,h,a,x,z,t]=r;
-  const marker=j===5?`+${v}`:j===6?`−${v}`:v;
-  return `<div class="listrow recordRow"><div><b>${label}</b><div class="meta">${standingsClub(h,false)} ${x}–${z} ${standingsClub(a,false)}</div><div class="meta">${season(y)} · ${K[k]} · ${day(date,y)}${cats.length===5?` · ${es(t)}`:''}</div></div><strong class="pill">${marker}</strong></div>`;
+  const marker=team&&j===5?`+${v}`:team&&j===6?`−${v}`:v;
+  return `<div class="listrow recordRow"><div><b>${label}</b><div class="meta">${standingsClub(h,false)} ${x}–${z} ${standingsClub(a,false)}</div><div class="meta">${season(y)} · ${K[k]} · ${day(date,y)}${team?'':` · ${es(t)}`}</div></div><strong class="pill">${marker}</strong></div>`;
  }).join('');
 }
 function curClub(){return recordMode==='team'&&recordClub==='*'?'*':(recordClub&&recordClub!=='*'?recordClub:S.t)}
@@ -2497,13 +2506,13 @@ function recordRanking(cats,rows,teams,labels=[]){
  }).join('');
 }
 function recordLeaders(b){
- const lists=recordCats.map((_,j)=>Object.entries(b).filter(([,r])=>r[j]).sort(([a,x],[z,y])=>y[j][0]-x[j][0]||rankName(a,z)).slice(0,5));
- return recordRanking(recordCats,j=>lists[j].map(([,r])=>r[j]),false,lists.map(l=>l.map(([n])=>n)));
+ const lists=playerRecordCats.map((_,j)=>Object.entries(b).filter(([,r])=>r[j]).sort(([a,x],[z,y])=>y[j][0]-x[j][0]||rankName(a,z)).slice(0,5));
+ return recordRanking(playerRecordCats,j=>lists[j].map(([,r])=>r[j]),false,lists.map(l=>l.map(([n])=>n)));
 }
 function playerTopes(n){
  const r=collectRecords(S,'').players[n];
  if(!r||!r.some(Boolean))return '';
- return `<small class="topes" aria-label="Topes en un partido">Topes: ${['PTS','REB','AST','ROB','PER'].map((l,j)=>`<span style="white-space:nowrap">${l} ${r[j]?r[j][0]:'—'}</span>`).join(' · ')}</small>`;
+ return `<small class="topes" aria-label="Topes en un partido">Topes: ${['PTS','REB','AST','ROB','PER','VAL','TAP'].map((l,j)=>`<span style="white-space:nowrap">${l} ${r[j]?r[j][0]:'—'}</span>`).join(' · ')}</small>`;
 }
 function recordPlayerList(board,q){
  const query=uk(q.trim()), matched=Object.keys(board).filter(n=>!query||uk(n).includes(query)).sort(rankName);
@@ -2517,7 +2526,7 @@ function recordsScreen(){
  const info=recordComp&&since>FIRST?`${coverage} desde ${season(since)}. De las temporadas anteriores solo se muestran los topes conservados de esta competición; puede que falten marcas.`:`${coverage}. Los topes no incluyen temporadas antiguas que solo conservan totales.`;
  const compSelector=`<label class="field mt" for="recordComp">Competición</label><select class="select" id="recordComp"><option value="">Todas las competiciones</option>${cp.map(k=>`<option value="${k}" ${recordComp===k?'selected':''}>${K[k]}</option>`).join('')}</select>`;
  const selector=clubPicker('recordClub','Equipo',club,team?'Todos los equipos (clasificación)':'','*');
- return `<section class="card hallHero recordUI"><div class="boxback">${btn('recordsBack','‹ Volver')}</div><div class="eyebrow">Máximos en un partido</div><h2 class="mt">Récords</h2><div class="filters mt">${toggle('recordMode','Por equipo',recordMode,'team')}${toggle('recordMode','Por jugador',recordMode,'players')}${toggle('recordMode','Jugadores del club',recordMode,'club')}</div>${compSelector}${league?'':selector}<p class="hint">${info}</p><p class="footnote">Robos y recuperaciones son la misma estadística en el juego.</p></section>${allTeams?`<section class="card recordUI"><h3>Clasificación de topes · ${recordComp?K[recordComp]:'Todas las competiciones'}</h3><p class="hint">Las 5 mejores marcas de partido. Un club puede aparecer varias veces si las logró en distintos encuentros.</p>${(S.teamMarksArchive?.since??S.year)>FIRST?`<p class="footnote">Desde ${season(S.teamMarksArchive?.since??S.year)} se cuentan todas las marcas. De temporadas previas solo se conservan algunos topes por equipo.</p>`:''}${recordRanking(teamRecordCats,j=>leaders[j],true)}</section>`:team?`<section class="card recordUI"><h3>${es(club)} · Topes colectivos</h3>${recordDetails(teamRecordCats,data.teams[club])}</section>`:player?`<section class="card recordUI"><div class="boxback">${btn('recordPlayer','‹ Volver a jugadores')}</div><h3>${es(player)}</h3><p class="meta">${league?'Todos sus equipos':es(club)}</p>${recordDetails(recordCats,board[player])}</section>`:`<section class="card recordUI"><h3>${league?'Clasificación de topes de jugadores':`Clasificación de topes · ${es(club)}`}</h3><p class="hint">Los 5 mejores de cada marca${recordComp?` en ${K[recordComp]}`:''}.</p>${recordLeaders(board)}</section><section class="card recordUI"><label class="field" for="recordSearch">Buscar jugador</label><input type="search" class="search" id="recordSearch" value="${es(recordQuery)}" placeholder="Nombre del jugador"><div id="recordPlayers">${recordPlayerList(board,recordQuery)}</div></section>`}`;
+ return `<section class="card hallHero recordUI"><div class="boxback">${btn('recordsBack','‹ Volver')}</div><div class="eyebrow">Máximos en un partido</div><h2 class="mt">Récords</h2><div class="filters mt">${toggle('recordMode','Por equipo',recordMode,'team')}${toggle('recordMode','Por jugador',recordMode,'players')}${toggle('recordMode','Jugadores del club',recordMode,'club')}</div>${compSelector}${league?'':selector}<p class="hint">${info}</p><p class="footnote">Robos y recuperaciones son la misma estadística en el juego.</p>${team?'':'<p class="footnote">VAL solo cuenta partidos con todos los datos de valoración. Los tapones cuentan cuando se guardó la ficha del partido. En temporadas antiguas pueden faltar ambas marcas.</p>'}</section>${allTeams?`<section class="card recordUI"><h3>Clasificación de topes · ${recordComp?K[recordComp]:'Todas las competiciones'}</h3><p class="hint">Las 5 mejores marcas de partido. Un club puede aparecer varias veces si las logró en distintos encuentros.</p>${(S.teamMarksArchive?.since??S.year)>FIRST?`<p class="footnote">Desde ${season(S.teamMarksArchive?.since??S.year)} se cuentan todas las marcas. De temporadas previas solo se conservan algunos topes por equipo.</p>`:''}${recordRanking(teamRecordCats,j=>leaders[j],true)}</section>`:team?`<section class="card recordUI"><h3>${es(club)} · Topes colectivos</h3>${recordDetails(teamRecordCats,data.teams[club])}</section>`:player?`<section class="card recordUI"><div class="boxback">${btn('recordPlayer','‹ Volver a jugadores')}</div><h3>${es(player)}</h3><p class="meta">${league?'Todos sus equipos':es(club)}</p>${recordDetails(playerRecordCats,board[player])}</section>`:`<section class="card recordUI"><h3>${league?'Clasificación de topes de jugadores':`Clasificación de topes · ${es(club)}`}</h3><p class="hint">Los 5 mejores de cada marca${recordComp?` en ${K[recordComp]}`:''}.</p>${recordLeaders(board)}</section><section class="card recordUI"><label class="field" for="recordSearch">Buscar jugador</label><input type="search" class="search" id="recordSearch" value="${es(recordQuery)}" placeholder="Nombre del jugador"><div id="recordPlayers">${recordPlayerList(board,recordQuery)}</div></section>`}`;
 }
 function validCareerBook(s,b=s.playerHistory,split=false){
  if(b===undefined)return true;
@@ -2860,7 +2869,7 @@ function render(toTop=false){
   if(typeof color==='string'&&/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(color))document.body.style.setProperty(key,'#'+color);
   else document.body.style.removeProperty(key);
  }
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.26.0</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.26.1</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
