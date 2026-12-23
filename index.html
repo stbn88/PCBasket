@@ -1010,7 +1010,7 @@ function makeBox(s,g,rotations,period,plan){
   }
   for(let j=0;j<turn;j++)if(rng()<(Z.own&&plan.defense==='press'?.64:.53))Z.rows[pick(Z,[1.45,1.3,1.16,.86,.68])][B.stl]++;
  }
- return sides.map(A=>A.rows.sort((a,b)=>b[B.min]-a[B.min]||b[B.pts]-a[B.pts]));
+ return {opening:sides.map(A=>A.grid[0].map(j=>A.rows[j][0])),box:sides.map(A=>A.rows.sort((a,b)=>b[B.min]-a[B.min]||b[B.pts]-a[B.pts]))};
 }
 function ratingBook(s,k){
  const book=new Map();
@@ -1157,6 +1157,7 @@ function dynamicGame(s,ev,h,a,random,track){
  }
  const [x,y]=score, rx=period.slice(0,4).reduce((n,r)=>n+r[0],0), ry=period.slice(0,4).reduce((n,r)=>n+r[1],0);
  const answer={k:ev.k,label:ev.label,date:ev.date,h,a,x,y,rx:(['a','b'].includes(ev.k)||isDomestic(ev.k))?x:rx,ry:(['a','b'].includes(ev.k)||isDomestic(ev.k))?y:ry,reg:ev.reg,period,box:sides.map(A=>A.rows.filter(r=>r[B.min]>0))};
+ answer.opening=sides.map(A=>A.rows.slice(0,5).map(r=>r[0]));
  const ownSide=sides.find(A=>A.own);
  answer.rotation={...bench,minutes:sumBox(ownSide.rows.slice(5),B.min)};
  if(track&&s.track)collectBox(s,answer);
@@ -1187,7 +1188,7 @@ function game(S,ev,h,a,random=Math.random,track=true){
  if(S.v>=5){
   const rotations=[h,a].map(t=>(t===S.t?rotation:minutesFor(R(t),{rot:'normal',minutes:{}},null)).filter(([,m])=>m>0));
   const answer={k:ev.k,label:ev.label,date:ev.date,h,a,x,y,rx:(['a','b'].includes(ev.k)||isDomestic(ev.k))?x:rx,ry:(['a','b'].includes(ev.k)||isDomestic(ev.k))?y:ry,reg:ev.reg,period};
-  answer.box=makeBox(S,answer,rotations,period,plan);
+  Object.assign(answer,makeBox(S,answer,rotations,period,plan));
   if(track&&S.track)collectBox(S,answer);return answer;
  }
  const tally=(t,total)=>{const user=t===S.t;
@@ -1320,7 +1321,10 @@ function shiftFreeRefs(s,first,count,allGenerated=false){
  C.log=C.log.map(x=>({...x,i:id(x.i)}));
  for(const key of ['rated','retired','form','evo','start'])if(L?.[key])L[key]=map(L[key]);
  if(s.track?.p)s.track.p=Object.fromEntries(Object.entries(s.track.p).map(([k,v])=>[k,map(v)]));
- for(const g of s.history)for(const rows of g.box??[])for(const r of rows)r[0]=id(r[0]);
+ for(const g of s.history){
+  for(const rows of g.box??[])for(const r of rows)r[0]=id(r[0]);
+  if(g.opening)g.opening=g.opening.map(five=>five.map(id));
+ }
  fatigueStates.delete(s.history);
  const E=s.extras;
  if(E){if(E.renewRejected)E.renewRejected=map(E.renewRejected);if(E.rejected)E.rejected=map(E.rejected);for(const key of ['bids','loanBids'])if(E[key])E[key]=E[key].map(([i,...r])=>[id(i),...r]);}
@@ -1615,6 +1619,30 @@ function carryRevelations(old,record){
  for(const n of winners)ledger.set(n,[old.year,form.get(n)??0,0]);
  return Object.fromEntries(ledger);
 }
+// Opening fives were not saved by older builds. Never guess from box order or minutes.
+function sixthAward(s,k,ordered,minimum,pack){
+ const games=s.history.filter(g=>g.k===k);
+ if(!games.length||games.some(g=>!g.opening))return undefined;
+ const stats=new Map();
+ for(const g of games)for(let i=0;i<2;i++){
+  const t=i?g.a:g.h, opening=new Set(g.opening[i]);
+  for(const r of g.box[i]){
+   const id=r[0];
+   if(!stats.has(id))stats.set(id,{g:0,sub:0,min:0,pts:0,reb:0,ast:0,val:0,clubs:new Map()});
+   const x=stats.get(id);x.g++;
+   if(opening.has(id))continue;
+   x.sub++;x.min+=r[B.min];x.pts+=r[B.pts];x.reb+=r[B.oreb]+r[B.dreb];x.ast+=r[B.ast];x.val+=boxVal(r);x.clubs.set(t,(x.clubs.get(t)??0)+1);
+  }
+ }
+ const candidates=ordered.flatMap(p=>{
+  const x=stats.get(Number(p.id));
+  return x&&x.sub>x.g/2&&x.min>=x.sub*minimum?[{p,x}]:[];
+ }).sort((a,b)=>b.x.val/b.x.sub-a.x.val/a.x.sub||b.x.sub-a.x.sub||Number(a.p.id)-Number(b.p.id));
+ if(!candidates.length)return null;
+ const {p,x}=candidates[0], club=[...x.clubs.keys()].sort((a,b)=>x.clubs.get(b)-x.clubs.get(a)||rankName(a,b))[0];
+ const avg=n=>Math.round(n*10/x.sub)/10;
+ return pack({...p,club,g:x.sub,pp:avg(x.pts),rp:avg(x.reb),ap:avg(x.ast),pir:avg(x.val),partial:false});
+}
 function awards(s){
  const book=s.track, prior=pastCareerBook(s), all=registry(s).all, revelation=revelationLedger(s), form=seasonRevelationForm(s);
  // 'Novato' is the first recorded senior season, not simply a young player.
@@ -1643,9 +1671,10 @@ function awards(s){
   const legacySurprise=()=>divisionsOf(s,k).flatMap((g,i)=>table(s,k,g).map((r,j)=>({t:r.t,clip:(book.start[k].indexOf(r.t)-i*g.length-j)/(g.length-1),pct:r.w/Math.max(1,r.p),delta:r.f-r.c}))).filter(x=>x.t!==champion).sort((a,b)=>b.clip-a.clip||b.pct-a.pct||b.delta-a.delta||rankName(a.t,b.t))[0]?.t??null;
   const team=modern?teamAwards(s,k,champion):{best:champion,surprise:legacySurprise()}, bestRookie=ordered.find(p=>rookie(all[p.id]));
   const pack=p=>p?[p.n,p.club,p.age,p.g,p.pp,p.def,p.rp,p.ap,p.pir,p.partial]:null;
+  const sixth=sixthAward(s,k,ordered,minimum,pack);
   const quintet=[], used=new Set();
   for(let pos=0;pos<5;pos++){const c=ordered.find(p=>!used.has(p.id)&&position(p.n)===pos);if(c){used.add(c.id);quintet.push(c)}}
-  return [k,{...team,mvp:pack(ordered[0]),young:pack(young),rookie:pack(bestRookie),def:pack(ordered.slice().sort((a,b)=>b.ds-a.ds||b.val-a.val)[0]),five:quintet.map(pack)}];
+  return [k,{...team,mvp:pack(ordered[0]),young:pack(young),rookie:pack(bestRookie),...(sixth===undefined?{}:{sixth}),def:pack(ordered.slice().sort((a,b)=>b.ds-a.ds||b.val-a.val)[0]),five:quintet.map(pack)}];
  }));
 }
 // Capture team and player identities at the clinch, before a later transfer or rollover.
@@ -2877,7 +2906,7 @@ function render(toTop=false){
   if(typeof color==='string'&&/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(color))document.body.style.setProperty(key,'#'+color);
   else document.body.style.removeProperty(key);
  }
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.27.2</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.28</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
@@ -2905,7 +2934,7 @@ function titleSection(s,kind,key){
  const row=x=>`<li><div><strong>${es(K[x.k])}</strong></div><span class="careerYear">${season(x.year)}</span><div class="meta honorClub">${screen==='team'&&x.club===(teamView||s.t)?clubLine(x.club):standingsClub(x.club)}</div></li>`;
  return `<div class="profileTitles"><h4>${kind==='coach'?'Palmarés · ':''}Títulos de equipo${titles.length?' · '+titles.length:''}</h4>${titles.length?playerCareerList(titles,row,'playerHonorList','Ver más títulos'):'<p class="hint">Sin títulos de equipo registrados.</p>'}<p class="footnote">${kind==='coach'?'Cuenta el entrenador del equipo en el momento de proclamarse campeón. Los títulos antiguos sin entrenador identificado no se asignan.':'Cuenta si jugó con el campeón en esa competición. De temporadas antiguas solo se incluyen participaciones que quedaron registradas.'}</p></div>`;
 }
-const individualAwardKeys=['mvp','def','young','rookie','five'];
+const individualAwardKeys=['mvp','def','young','rookie','sixth','five'];
 function playerHonors(s,n){
  const records=[...(pending(s).length?[]:[currentRecord(s)]),...s.archive.slice().reverse()];
  return records.flatMap(r=>Object.entries(r.awards??{}).flatMap(([k,a])=>individualAwardKeys.flatMap(kind=>{
@@ -3232,7 +3261,7 @@ function performTrade(id){
  return true;
 }
 
-const awardLabels={mvp:'MVP',young:'Jugador revelación',rookie:'Mejor novato',def:'Mejor jugador defensivo',best:'Mejor equipo',coach:'Mejor entrenador',surprise:'Equipo revelación',five:'Mejor quinteto'};
+const awardLabels={mvp:'MVP',young:'Jugador revelación',rookie:'Mejor novato',sixth:'Mejor sexto hombre',def:'Mejor jugador defensivo',best:'Mejor equipo',coach:'Mejor entrenador',surprise:'Equipo revelación',five:'Mejor quinteto'};
 let awardComp='a', recordYear=null, hallMode='honors';
 const awardsCache=new WeakMap();
 function currentRecord(s){
@@ -3240,7 +3269,7 @@ function currentRecord(s){
  const q=s.seeds?.a?qualifyEurope(s):null;
  return {year:s.year,winners:s.winners,mine:s.track.mine,awards:awardsCache.get(s),titleCredits:titleCreditBook(s),legacy:s.track.legacy,europe:q?.draw??null,complete:!pending(s).length,rules:'champions',euroDisplaced:q?[q.droppedE,q.droppedC]:null};
 }
-const awardPlayer=([n,t,age,g,pp,def,rp,ap,val,partial],asDef=false)=>`<div><b>${profilePlayer(n)}</b><div class="meta">${standingsClub(t)} · ${age} años · ${g} PJ${asDef?` · ${avgDisplay(def)} índ. def.`:''}</div><div class="meta awardStats" aria-label="Estadísticas por partido"><span>${avgDisplay(pp)} PTS</span><span>${rp==null?noStat:avgDisplay(rp)} REB</span><span>${ap==null?noStat:avgDisplay(ap)} AST</span><span>${val==null?noStat:avgDisplay(val)} VAL</span></div></div>`;
+const awardPlayer=([n,t,age,g,pp,def,rp,ap,val,partial],asDef=false,asSixth=false)=>`<div><b>${profilePlayer(n)}</b><div class="meta">${standingsClub(t)} · ${age} años · ${g} PJ${asSixth?' desde el banquillo':''}${asDef?` · ${avgDisplay(def)} índ. def.`:''}</div><div class="meta awardStats" aria-label="Estadísticas por partido"><span>${avgDisplay(pp)} PTS</span><span>${rp==null?noStat:avgDisplay(rp)} REB</span><span>${ap==null?noStat:avgDisplay(ap)} AST</span><span>${val==null?noStat:avgDisplay(val)} VAL</span></div></div>`;
 const legacyFameGames=180, fameMinGames=300, fameDominanceGames=400, fameAwardYears=4;
 const fameThresholds=[['PTS',18],['REB',8],['AST',6],['ROB',1.7],['TAP',1.7]];
 function fameMerit(row,awardYears){
@@ -3293,16 +3322,16 @@ function hallScreen(){
  if(hallMode==='mine')return `${top}<section class="card"><h3>Mis títulos</h3>${trophies.length?trophies.map(({k,t,y})=>`<div class="listrow"><div><b>${K[k]}</b><div class="meta">${clubLine(t)}</div></div><span class="pill">${season(y)}</span></div>`).join(''):'<p class="hint">Todavía no tienes títulos registrados en este palmarés.</p>'}${records.some(z=>!z.mine||z.legacy)?'<p class="footnote">Los títulos personales se registran cuando tu club se proclama campeón bajo tu dirección. Las campañas importadas pueden no tener ese registro.</p>':''}</section>`;
  if(hallMode==='honors')return `${top}<section class="card"><h3>Campeones · ${season(rec.year)}</h3>${cp.map(k=>`<div class="honorRow"><span>${cn(k)}</span>${rec.winners[k]?`<b>${standingsClub(rec.winners[k])}</b>`:`<span class="meta">${k==='z'&&(!rec.winners.z&&(rec.year!==S.year||!S.phase.z))||k==='u'&&!Object.hasOwn(rec.winners,k)&&rec.complete!==false&&!rec.awards?'Sin edición':isDomestic(k)&&rec.year<leagueStarts(S,k)?'Sin edición':'Por decidir'}</span>`}</div>`).join('')}${rec.up?`<p class="footnote">Ascensos: ${rec.up.map(es).join(' · ')}<br>Descensos: ${rec.down.map(es).join(' · ')}</p>`:''}</section>${euroResult(rec)}`;
  if(hallMode==='ranking'){
-  const counts={mvp:new Map(),young:new Map(),rookie:new Map(),def:new Map(),five:new Map()};
+  const counts={mvp:new Map(),young:new Map(),rookie:new Map(),sixth:new Map(),def:new Map(),five:new Map()};
   for(const r of records){const aw=r.awards?.[awardComp];if(!aw)continue;
-   for(const key of ['mvp','young','def','rookie'])if(aw[key]){const e=counts[key].get(aw[key][0])??[0,aw[key][1],0];e[0]++;e[1]=aw[key][1];e[2]=r.year;counts[key].set(aw[key][0],e)}
+   for(const key of ['mvp','young','def','rookie','sixth'])if(aw[key]){const e=counts[key].get(aw[key][0])??[0,aw[key][1],0];e[0]++;e[1]=aw[key][1];e[2]=r.year;counts[key].set(aw[key][0],e)}
    for(const pk of aw.five??[])if(pk){const e=counts.five.get(pk[0])??[0,pk[1],0];e[0]++;e[1]=pk[1];e[2]=r.year;counts.five.set(pk[0],e)}
   }
   const tab=(key,label)=>{const rows=[...counts[key].entries()].sort((a,b)=>b[1][0]-a[1][0]||b[1][2]-a[1][2]||rankName(a[0],b[0]));
    return `<h3 class="subhead mt">${label}</h3>${rows.length?rows.map(([n,[c,t]])=>`<div class="listrow"><span class="badge">${c}</span><div><b>${profilePlayer(n)}</b><div class="meta">${standingsClub(t)}</div></div></div>`).join(''):'<p class="hint">Todavía no hay premios registrados en esta competición.</p>'}`};
-  return `${top}<section class="card"><div class="eyebrow">Clasificación histórica de premios</div><h3 class="mt">${K[awardComp]}</h3>${competitionSelect('awardPick',awardKeys,awardComp)}${tab('mvp','MVP')}${tab('def','Mejor jugador defensivo')}${tab('young','Jugador revelación')}${tab('rookie','Mejor novato')}${tab('five','Presencias en el mejor quinteto')}<p class="footnote">Suma las temporadas jugadas en esta partida. En caso de empate, aparece primero el premio más reciente.</p></section>`;
+  return `${top}<section class="card"><div class="eyebrow">Clasificación histórica de premios</div><h3 class="mt">${K[awardComp]}</h3>${competitionSelect('awardPick',awardKeys,awardComp)}${tab('mvp','MVP')}${tab('def','Mejor jugador defensivo')}${tab('young','Jugador revelación')}${tab('rookie','Mejor novato')}${tab('sixth',awardLabels.sixth)}${tab('five','Presencias en el mejor quinteto')}<p class="footnote">Suma las temporadas jugadas en esta partida. En caso de empate, aparece primero el premio más reciente.</p></section>`;
  }
- return `${top}<section class="card"><div class="eyebrow">Galardones · ${season(rec.year)}</div><h3 class="mt">Premios de fin de temporada</h3>${competitionSelect('awardPick',awardKeys,awardComp)}${!a?`<p class="hint">${rec.complete===false?'Los premios se publican al terminar toda la temporada.':isDomestic(awardComp)||awardComp==='z'?'No hay premios registrados para esta competición en esta temporada.':'No hay premios registrados para esta edición.'}</p>`:`<div class="awardHero mt"><div class="eyebrow">MVP · ${K[awardComp]}</div>${a.mvp?awardPlayer(a.mvp):'<p>Sin candidatos elegibles</p>'}</div>${['def','young','rookie','best','coach',...(leagueKeys.includes(awardComp)?['surprise']:[])].map(k=>`<div class="awardRow"><div class="meta">${awardLabels[k]}</div>${k==='coach'?(a.coach?`<div><b>${es(a.coach.n)}</b><div class="meta">${standingsClub(a.coach.t)} · ${a.coach.g} PJ${a.coach.reg?` · ${a.coach.win} V en ${a.coach.reg} PJ de fase regular`:''}</div></div>`:'<b>No hay registro completo de entrenadores</b>'):k==='best'||k==='surprise'?`<div><b>${a[k]?standingsClub(a[k]):'Sin ganador'}</b>${k==='best'&&a.teamMerit?`<div class="meta">Previsión: ${a.teamMerit[0]}.º · Resultado: ${a.teamMerit[1]}.º</div>`:''}</div>`:a[k]?awardPlayer(a[k],k==='def'):k==='rookie'&&!Object.hasOwn(a,'rookie')?'<b>No se registraba en esta temporada</b>':'<b>Sin candidato elegible</b>'}</div>`).join('')}<details class="mt" open><summary>Mejor quinteto</summary>${a.five.map(p=>`<div class="listrow"><span class="badge">${roles[position(p[0])]}</span>${awardPlayer(p)}</div>`).join('')}</details><p class="footnote">PTS, REB, AST y VAL son medias por partido. ${[a.mvp,a.def,a.young,a.rookie,...a.five].some(p=>p?.length===6)?'Los premios antiguos solo guardaban los puntos y el índice defensivo. ':''}${[a.mvp,a.def,a.young,a.rookie,...a.five].some(p=>p?.[9])?oldValNote:''}</p>${!Object.hasOwn(a,'teamMerit')?'<p class="footnote">Esta temporada conserva sus reglas originales. Los nuevos criterios y el premio a mejor entrenador se aplican a las temporadas que empiezan con la actualización.</p>':''}<details class="mt"><summary>Cómo se eligen los premios</summary><p class="footnote">MVP y quinteto: puntos, rebotes, asistencias, robos, tapones y victorias. El índice defensivo combina robos, tapones, rebotes y puntos recibidos por su equipo. Jugador revelación: hasta 23 años al ganar por primera vez. Solo puede repetir si más adelante registra un bajón fuerte y vuelve a rendir casi como antes, entre los mejores de la competición; se exigen 12 partidos para medir la caída y la recuperación. Mejor novato: el debutante sénior mejor valorado. En ligas, mínimo del 43 % de las jornadas de fase regular (redondeado hacia arriba) y 10 min/partido; en copas, 1 partido y 5 min/partido. Si nadie cumple, queda vacante. Mejor equipo: el que más supera una previsión inicial por un margen claro, o el campeón si nadie destaca. Mejor entrenador: en liga, el que más supera el porcentaje de victorias esperado, si dirige al menos media fase regular y su club termina en la mitad superior. Si nadie destaca, se premia al técnico que más partidos dirigió al campeón. En copas se usa el equipo premiado. Equipo revelación: el no campeón que más supera el pronóstico de su grupo en la fase regular. Se exige un mínimo de partidos y minutos. El mejor quinteto elige al mejor jugador de cada puesto: base, escolta, alero, ala-pívot y pívot.</p></details>${rec.legacy?'<p class="footnote">Los marcadores importados se mantienen. Las estadísticas que faltaban se estimaron para dar premios en esta campaña.</p>':''}`}</section>`;
+ return `${top}<section class="card"><div class="eyebrow">Galardones · ${season(rec.year)}</div><h3 class="mt">Premios de fin de temporada</h3>${competitionSelect('awardPick',awardKeys,awardComp)}${!a?`<p class="hint">${rec.complete===false?'Los premios se publican al terminar toda la temporada.':isDomestic(awardComp)||awardComp==='z'?'No hay premios registrados para esta competición en esta temporada.':'No hay premios registrados para esta edición.'}</p>`:`<div class="awardHero mt"><div class="eyebrow">MVP · ${K[awardComp]}</div>${a.mvp?awardPlayer(a.mvp):'<p>Sin candidatos elegibles</p>'}</div>${['def','young','rookie','sixth','best','coach',...(leagueKeys.includes(awardComp)?['surprise']:[])].map(k=>`<div class="awardRow"><div class="meta">${awardLabels[k]}</div>${k==='coach'?(a.coach?`<div><b>${es(a.coach.n)}</b><div class="meta">${standingsClub(a.coach.t)} · ${a.coach.g} PJ${a.coach.reg?` · ${a.coach.win} V en ${a.coach.reg} PJ de fase regular`:''}</div></div>`:'<b>No hay registro completo de entrenadores</b>'):k==='best'||k==='surprise'?`<div><b>${a[k]?standingsClub(a[k]):'Sin ganador'}</b>${k==='best'&&a.teamMerit?`<div class="meta">Previsión: ${a.teamMerit[0]}.º · Resultado: ${a.teamMerit[1]}.º</div>`:''}</div>`:a[k]?awardPlayer(a[k],k==='def',k==='sixth'):k==='sixth'&&!Object.hasOwn(a,'sixth')?'<b>No se guardaron todos los quintetos iniciales de esta edición</b>':k==='rookie'&&!Object.hasOwn(a,'rookie')?'<b>No se registraba en esta temporada</b>':'<b>Sin candidato elegible</b>'}</div>`).join('')}<details class="mt" open><summary>Mejor quinteto</summary>${a.five.map(p=>`<div class="listrow"><span class="badge">${roles[position(p[0])]}</span>${awardPlayer(p)}</div>`).join('')}</details><p class="footnote">PTS, REB, AST y VAL son medias por partido. ${[a.mvp,a.def,a.young,a.rookie,...a.five].some(p=>p?.length===6)?'Los premios antiguos solo guardaban los puntos y el índice defensivo. ':''}${[a.mvp,a.def,a.young,a.rookie,...a.five].some(p=>p?.[9])?oldValNote:''}</p>${!Object.hasOwn(a,'teamMerit')?'<p class="footnote">Esta temporada conserva sus reglas originales. Los nuevos criterios y el premio a mejor entrenador se aplican a las temporadas que empiezan con la actualización.</p>':''}<details class="mt"><summary>Cómo se eligen los premios</summary><p class="footnote">MVP y quinteto: puntos, rebotes, asistencias, robos, tapones y victorias. El índice defensivo combina robos, tapones, rebotes y puntos recibidos por su equipo. Jugador revelación: hasta 23 años al ganar por primera vez. Solo puede repetir si más adelante registra un bajón fuerte y vuelve a rendir casi como antes, entre los mejores de la competición; se exigen 12 partidos para medir la caída y la recuperación. Mejor novato: el debutante sénior mejor valorado. En ligas, mínimo del 43 % de las jornadas de fase regular (redondeado hacia arriba) y 10 min/partido; en copas, 1 partido y 5 min/partido. Si nadie cumple, queda vacante. Mejor sexto hombre: sale del banquillo en más de la mitad de sus partidos. Se aplican los mismos mínimos de partidos y minutos. El mínimo de minutos también se exige en sus partidos como suplente. El premio lo decide la media de VAL en los partidos en los que salió como suplente (en caso de empate, más partidos desde el banquillo). Solo se concede si constan los quintetos iniciales de toda la edición. Mejor equipo: el que más supera una previsión inicial por un margen claro, o el campeón si nadie destaca. Mejor entrenador: en liga, el que más supera el porcentaje de victorias esperado, si dirige al menos media fase regular y su club termina en la mitad superior. Si nadie destaca, se premia al técnico que más partidos dirigió al campeón. En copas se usa el equipo premiado. Equipo revelación: el no campeón que más supera el pronóstico de su grupo en la fase regular. Se exige un mínimo de partidos y minutos. El mejor quinteto elige al mejor jugador de cada puesto: base, escolta, alero, ala-pívot y pívot.</p></details>${rec.legacy?'<p class="footnote">Los marcadores importados se mantienen. Las estadísticas que faltaban se estimaron para dar premios en esta campaña.</p>':''}`}</section>`;
 }
 let movesYear=null, movesClub='', movesView='season', movesDirection='', movesLimit=30;
 const moveKindLabel={buy:'Traspaso',sell:'Traspaso',auto:'Traspaso',clause:'Cláusula',free:'Agente libre',loan:'Cesión',return:'Fin de cesión'};
@@ -3701,7 +3730,7 @@ function validV4(s,ids){
   if(!Object.entries(tr.p[k]).every(([i,x])=>safeKey(i,n)&&Array.isArray(x)&&x.length===10&&x.slice(0,9).every(j=>small(j,0,1500000))&&x[0]>0&&x[1]>0&&map(x[9])&&Object.keys(x[9]).length>0&&Object.entries(x[9]).every(([t,j])=>club(t)&&small(j,1,200))))return false;
  }
  const p=x=>x===null||Array.isArray(x)&&(x.length===6||x.length===10&&num(x[6],0,250)&&num(x[7],0,250)&&(x[8]===null||num(x[8],-2000,2000))&&typeof x[9]==='boolean')&&text(x[0])&&club(x[1])&&small(x[2],18,9998)&&small(x[3],1,200)&&num(x[4],0,250)&&num(x[5],-100,100);
- return s.archive.every(a=>(a.mine===undefined||mine(a.mine))&&(a.europe==null||validEurope(a.europe))&&(a.euroDisplaced==null||(Array.isArray(a.euroDisplaced)&&a.euroDisplaced.length===2&&a.euroDisplaced.every(g=>Array.isArray(g)&&g.length<=2&&g.every(club))))&&(a.awards===undefined||(map(a.awards)&&Object.entries(a.awards).every(([k,x])=>awardKeys.includes(k)&&x&&club(x.best)&&coachAwardOK(x.coach)&&teamMeritOK(x.teamMerit)&&(x.surprise==null||club(x.surprise))&&p(x.mvp)&&p(x.young)&&p(x.def)&&(x.rookie===undefined||p(x.rookie))&&Array.isArray(x.five)&&x.five.length<=5&&x.five.every(q=>q!==null&&p(q))))));
+ return s.archive.every(a=>(a.mine===undefined||mine(a.mine))&&(a.europe==null||validEurope(a.europe))&&(a.euroDisplaced==null||(Array.isArray(a.euroDisplaced)&&a.euroDisplaced.length===2&&a.euroDisplaced.every(g=>Array.isArray(g)&&g.length<=2&&g.every(club))))&&(a.awards===undefined||(map(a.awards)&&Object.entries(a.awards).every(([k,x])=>awardKeys.includes(k)&&x&&club(x.best)&&coachAwardOK(x.coach)&&teamMeritOK(x.teamMerit)&&(x.surprise==null||club(x.surprise))&&p(x.mvp)&&p(x.young)&&p(x.def)&&(x.rookie===undefined||p(x.rookie))&&(x.sixth===undefined||p(x.sixth))&&Array.isArray(x.five)&&x.five.length<=5&&x.five.every(q=>q!==null&&p(q))))));
 }
 
 function validBox(s,g,validScore){
@@ -3717,6 +3746,7 @@ function validBox(s,g,validScore){
   if(!Array.isArray(list)||list.length<5||list.length>12||!list.every(r=>Array.isArray(r)&&(r.length===16||r.length===19)&&r.length===list[0].length&&r.every((x,j)=>Number.isInteger(x)&&(j===0?x>=0&&x<max:j===15?Math.abs(x)<=250:x>=0&&x<=250))&&r[1]>0&&r[1]<=len&&r[2]===2*r[3]+3*r[5]+r[7]&&r[3]<=r[4]&&r[5]<=r[6]&&r[7]<=r[8]&&(!hasFullVal(r)||r[F.ba]<=r[B.a2]-r[B.m2]+r[B.a3]-r[B.m3])))return false;
   if(new Set(list.map(r=>r[0])).size!==list.length||sumBox(list,1)!==5*len||sumBox(list,2)!==points||sumBox(list,15)!==5*margin||sumBox(list,11)>sumBox(list,3)+sumBox(list,5))return false;
  }
+ if(g.opening!==undefined&&(!Array.isArray(g.opening)||g.opening.length!==2||!g.opening.every((five,i)=>Array.isArray(five)&&five.length===5&&new Set(five).size===5&&five.every(id=>box[i].some(r=>r[0]===id)))))return false;
  if(box[0][0].length!==box[1][0].length)return false;
  if(hasFullVal(box[0][0])&&box.some((side,i)=>sumBox(side,F.ba)!==sumBox(box[1-i],B.blk)||sumBox(side,F.fd)!==sumBox(box[1-i],F.pf)))return false;
  return new Set(box.flat().map(r=>r[0])).size===box[0].length+box[1].length;
@@ -3742,6 +3772,7 @@ function validate(s,legacy=false){
  for(const g of s.history){if(!g||!cp.includes(g.k)||(legacy&&g.k==='b')||!names.includes(g.h)||!names.includes(g.a)||g.h===g.a||!Number.isInteger(g.date)||typeof g.label!=='string'||g.label.length>100||![g.x,g.y,g.rx,g.ry].every(validScore)||g.x===g.y||typeof g.reg!=='boolean')return false;
   if(g.site!==undefined&&g.site!==null&&!validSiteKey(g.site))return false;
   if(s.v>=5&&g.box!==undefined){if(!validBox(s,g,validScore))return false;continue}
+  if(g.opening!==undefined)return false;
   if(g.period!==undefined||g.stats!==undefined||(s.v<3&&(g.h===s.t||g.a===s.t))){if(!Array.isArray(g.period)||g.period.length<4||!g.period.every(p=>Array.isArray(p)&&p.length===2&&p.every(validScore))||!Array.isArray(g.stats)||g.stats.length!==2||!g.stats.every(a=>Array.isArray(a)&&a.every(p=>Array.isArray(p)&&(p.length===2||(p.length===3&&Number.isInteger(p[2])&&p[2]>=0&&p[2]<=40))&&typeof p[0]==='string'&&validScore(p[1]))))return false}
  }
  for(const k of cp.filter(k=>(!isDomestic(k)||activeForeign(s,k))&&!(k==='z'&&!s.phase.z)&&!(legacy&&k==='b')&&!(s.v<4&&k==='u'))){
