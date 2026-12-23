@@ -786,7 +786,7 @@ function takeJob(s,t){
  const prev=s.t,C=s.career,ended=!pending(s).length;
  if(!C.offers.includes(t)||(!C.fired&&!ended)||t===s.t)return null;
  const out=ended?nextSeason(s,t):s;
- if(!ended){out.t=t;out.celebration=null;out.prev=null;out.focus=null;out.last=null;out.tactic='Equilibrado';out.plan=undefined;delete out.lineup;C.trust=69;C.played=0;C.streak=0;C.lastDelta=0;C.fired=false;C.offers=[];}
+ if(!ended){out.t=t;out.celebration=null;out.prev=null;out.focus=null;out.last=null;out.tactic='Equilibrado';out.plan=undefined;delete out.lineup;delete out.restGame;C.trust=69;C.played=0;C.streak=0;C.lastDelta=0;C.fired=false;C.offers=[];}
  if(!ended&&out.career.finance)openFinances(out,null,Math.max(0,salaryPeriod(pending(out)[0]?.date??Infinity)-1));
  const used=committedPay(out,t);lockWages(out,t,wageCap(out,t,used));
  out.career.clubEvent={from:prev,to:t};if(out.extras){ensureAcademy(out);refreshBids(out)}return out;
@@ -887,6 +887,7 @@ const plans={
  rot:{normal:['Equilibrada',''],short:['Corta',''],long:['Larga','']}
 };
 const planOf=S=>S.plan||{pace:S.tactic==='Ritmo alto'?'fast':S.tactic==='Defensa cerrada'?'slow':'mid',attack:'flow',defense:S.tactic==='Defensa cerrada'?'paint':'normal',rot:'normal',minutes:{}};
+const activeLineup=s=>s.restGame?.lineup??s.lineup;
 const attackLabel=p=>plans.attack[p.attack][0];
 const minutePresets={short:[34,32,30,28,26,21,17,12],normal:[29,28,26,24,22,19,16,14,12,10],long:[24,24,23,22,21,19,17,15,14,12,9]};
 const roles=['Base','Escolta','Alero','Ala-pívot','Pívot'];
@@ -1037,7 +1038,7 @@ function minutesFor(r,p,focus){
  return players.map((q,i)=>[q,m[i]]);
 }
 function manualRotation(s,t,ready){
- const full=roster(t,null,s), chosen=t===s.t?s.lineup:null, byName=new Map(ready.map(r=>[r[0],r]));
+ const full=roster(t,null,s), chosen=t===s.t?activeLineup(s):null, byName=new Map(ready.map(r=>[r[0],r]));
  const pick=n=>byName.get(n), auto=chooseRotation(ready,{rot:'long',minutes:{}},null);
  const heads=unique((chosen?.starters??[]).map(pick));
  const subs=unique((chosen?.bench??[]).map(pick)).filter(r=>!heads.includes(r));
@@ -1049,9 +1050,11 @@ function manualRotation(s,t,ready){
  return {starters,bench,full};
 }
 function pruneLineup(s){
- if(!s.lineup)return;
+ if(!s.lineup&&!s.restGame)return;
  const names=new Set(roster(s.t,null,s).map(r=>r[0]));
- s.lineup={starters:s.lineup.starters.filter(n=>names.has(n)),bench:s.lineup.bench.filter(n=>names.has(n))};
+ const clean=lineup=>({starters:lineup.starters.filter(n=>names.has(n)),bench:lineup.bench.filter(n=>names.has(n))});
+ if(s.lineup)s.lineup=clean(s.lineup);
+ if(s.restGame)s.restGame.lineup=clean(s.restGame.lineup);
 }
 // Reuse recorded minutes so existing careers need no fatigue migration, and a
 // player carries workload across competitions, transfers and loan returns.
@@ -1078,7 +1081,7 @@ function fatigueOn(s,date){
 }
 const gameEnergy=(s,row,debt)=>100-Math.round(debt.get(registration(s,row)?.id)??0);
 const freshnessPenalty=energy=>(100-energy)*.085;
-const BENCH_Q3=22, BENCH_Q4=17;
+const BENCH_Q3=22, BENCH_Q4=17, restTarget=12;
 const wideMargin=(minute,margin)=>minute>=30&&Math.abs(margin)>=BENCH_Q4||minute>=20&&Math.abs(margin)>=BENCH_Q3;
 function rotationScore(side,i,slot,minute,margin){
  const r=side.rows[i], q=side.list[i], starter=i<5, m=r[B.min];
@@ -1087,7 +1090,10 @@ function rotationScore(side,i,slot,minute,margin){
  const impact=clamp((r[B.pm]-(margin/Math.max(1,minute))*m)/(m+6)*16,-12,12);
  const rest=side.load[i]*3.6+Math.max(0,m-17)*.85+(100-side.energy[i])*.11;
  const blowout=wideMargin(minute,margin);
- const benchBonus=side.own&&blowout?(starter?-32:19):starter?10:0;
+ const resting=side.resting?.has(q[0]);
+ // Protect the usual five even in a blowout. If the bench is too short,
+ // they can still fill a place rather than leaving fewer than five on court.
+ const benchBonus=resting?(m>=restTarget?-1000:-12):side.resting?(starter?32:0):side.own&&blowout?(starter?-32:19):starter?10:0;
  return (q[1]-70)*.55-5*Math.abs(side.pos[i]-slot)+form+impact-rest+benchBonus;
 }
 function dynamicGame(s,ev,h,a,random,track){
@@ -1096,7 +1102,7 @@ function dynamicGame(s,ev,h,a,random,track){
  const sides=[h,a].map(t=>{
   const own=t===s.t, rot=manualRotation(s,t,available(s,t,ev.date));
   const list=[...rot.starters,...rot.bench];
-  return {own,coaching:coachFit(s,t),list,pos:list.map(q=>position(q[0])),energy:list.map(q=>gameEnergy(s,q,debt)),load:list.map(()=>0),rows:list.map(q=>[registration(s,q).id,...Array(18).fill(0)]),five:[],mean:70};
+  return {own,resting:own&&s.restGame?new Set(s.restGame.usual):null,coaching:coachFit(s,t),list,pos:list.map(q=>position(q[0])),energy:list.map(q=>gameEnergy(s,q,debt)),load:list.map(()=>0),rows:list.map(q=>[registration(s,q).id,...Array(18).fill(0)]),five:[],mean:70};
  });
  const pick=(A,indices,weights)=>indices[weighted(indices.map(i=>Math.max(.01,weights(i))),random)];
  const quality=(A,i)=>A.list[i][1]-freshnessPenalty(A.energy[i]);
@@ -1211,7 +1217,7 @@ function afterBracket(S,k,w,l,x){const put=(label,pairs,target,when,neutral=fals
  else if(x.label==='Cuartos de final')put('Semifinales',seeded(w),2,at(2,31),false,4);
  else if(x.label==='Semifinales')put('Final',seeded(w),2,at(3,21),false,4);else done();
 }
-function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.career){if(ev.pairs.some(pair=>pair.includes(S.t))){signSponsor(S,S.t,'safe');launchPasses(S,S.t,'standard');}marketAI(S,ev);coachMarketAI(S,ev);accruePayroll(S,salaryPeriod(ev.date));}const before={...S.winners}, beforePlayoff=S.bPlayoff, atRisk=!!S.career&&ev.k==='a'&&ev.reg&&S.round.a===roundMax.a-1&&S.div.a.includes(S.t)&&lastDayRisk(S,ev);const games=ev.pairs.map(([h,a])=>({...game(S,ev,h,a),site:ev.neutral?null:homeVenueKey(h)}));recordAwardBench(S,ev.k,games);S.history.push(...games);const mine=games.find(g=>[g.h,g.a].includes(S.t));if(mine)S.prev=S.history.indexOf(mine);S.last=[ev.k,ev.label,games.length,!!mine];
+function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.career){if(ev.pairs.some(pair=>pair.includes(S.t))){signSponsor(S,S.t,'safe');launchPasses(S,S.t,'standard');}marketAI(S,ev);coachMarketAI(S,ev);accruePayroll(S,salaryPeriod(ev.date));}const before={...S.winners}, beforePlayoff=S.bPlayoff, atRisk=!!S.career&&ev.k==='a'&&ev.reg&&S.round.a===roundMax.a-1&&S.div.a.includes(S.t)&&lastDayRisk(S,ev);const games=ev.pairs.map(([h,a])=>({...game(S,ev,h,a),site:ev.neutral?null:homeVenueKey(h)}));recordAwardBench(S,ev.k,games);S.history.push(...games);const mine=games.find(g=>[g.h,g.a].includes(S.t));if(mine){S.prev=S.history.indexOf(mine);delete S.restGame}S.last=[ev.k,ev.label,games.length,!!mine];
  if(mine)settleArena(S,ev,mine);
  if(ev.reg){const k=ev.k,n=++S.round[k];S.seeds??={};
   if(k==='a'&&n===17){const ids=table(S,'a',S.div.a).map(r=>r.t);const cup=ids.slice(0,8);if(S.year===FIRST&&!cup.includes('Valencia Basket'))cup[7]='Valencia Basket';S.phase.p='bracket';S.play.p=stage('p','Cuartos de final',bracket(cup,standard),1,at(1,18),true,1)}
@@ -2869,7 +2875,7 @@ function render(toTop=false){
   if(typeof color==='string'&&/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(color))document.body.style.setProperty(key,'#'+color);
   else document.body.style.removeProperty(key);
  }
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.26.1</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.27</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
@@ -2979,7 +2985,7 @@ function gameLeagueSummary(s){
 }
 function gameDayFixture(ev,pair,myNext,p){
  const court=`<svg class="gameCourt" aria-hidden="true" focusable="false" viewBox="0 0 304 176"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="300" height="172" rx="6"/><path d="M152 2v172M2 63h56v50H2m300-50h-56v50h56M2 27a64 64 0 0 1 0 122M302 27a64 64 0 0 0 0 122"/><circle cx="152" cy="88" r="21"/><circle cx="58" cy="88" r="25"/><circle cx="246" cy="88" r="25"/></g></svg>`;
- return `<section class="card gameDay" aria-labelledby="gameCompetition">${court}<div class="gameFrame"><div class="split"><div class="eyebrow">${pair?'Tu próximo partido':'Siguiente jornada'}</div><div class="date">${day(ev.date)}</div></div><div class="gamePhase"><h2 id="gameCompetition">${es(K[ev.k])}</h2><p class="meta">${es(ev.label)}${ev.neutral?' · Sede única':''}</p></div>${pair?matchup(...pair,'<span class="gameVs">VS</span>'):`<p class="hint compact">Tu equipo no juega en este turno. Se simularán ${ev.pairs.length} ${ev.pairs.length===1?'partido':'partidos'} de esta competición.</p>`}<div class="gameActions">${btn('advance',pair?'Simular partido':'Simular jornada','primary')}${!pair?btn('advanceOthers',myNext?'Adelantar hacia mi partido':'Adelantar jornadas','secondary'):''}</div><div class="lineup"><span class="meta">${plans.pace[p.pace][0]} · ${attackLabel(p)}</span>${btn('screen','Alineación','secondary','tactics')}</div></div><p class="footnote">Se juegan los cruces de esta jornada; tu club juega como máximo un partido por turno.</p></section>`;
+ return `<section class="card gameDay" aria-labelledby="gameCompetition">${court}<div class="gameFrame"><div class="split"><div class="eyebrow">${pair?'Tu próximo partido':'Siguiente jornada'}</div><div class="date">${day(ev.date)}</div></div><div class="gamePhase"><h2 id="gameCompetition">${es(K[ev.k])}</h2><p class="meta">${es(ev.label)}${ev.neutral?' · Sede única':''}</p></div>${pair?matchup(...pair,'<span class="gameVs">VS</span>'):`<p class="hint compact">Tu equipo no juega en este turno. Se simularán ${ev.pairs.length} ${ev.pairs.length===1?'partido':'partidos'} de esta competición.</p>`}<div class="gameActions">${btn('advance',pair?'Simular partido':'Simular jornada','primary')}${!pair?btn('advanceOthers',myNext?'Adelantar hacia mi partido':'Adelantar jornadas','secondary'):''}</div><div class="lineup"><span class="meta">${plans.pace[p.pace][0]} · ${attackLabel(p)}${pair&&S.restGame?' · Descanso de titulares':''}</span>${btn('screen','Alineación','secondary','tactics')}</div></div><p class="footnote">Se juegan los cruces de esta jornada; tu club juega como máximo un partido por turno.</p></section>`;
 }
 function gameDayFixtureDetails(ev,pair){
  return `<section class="card gameDetails" aria-labelledby="gameDetailsTitle"><div class="eyebrow">Previa</div><h2 class="mt" id="gameDetailsTitle">Detalles del próximo partido</h2>${venueDuelsPanel(S,ev,pair)}<div class="mt">${btn('openDuels','Historial en todos los pabellones','secondary',pair.find(t=>t!==S.t))}</div>${ev.neutral?'':arenaFixture(pair[0])}</section>`;
@@ -2997,9 +3003,18 @@ function lineupContext(s){
  const r=available(s,s.t,date);
  return {coming,date,r,...manualRotation(s,s.t,r)};
 }
+function prepareRestGame(s){
+ const {coming,r,full}=lineupContext(s);
+ if(!coming||s.restGame)return false;
+ const usual=manualRotation(s,s.t,full).starters.map(q=>q[0]);
+ const replacements=chooseRotation(r.filter(q=>!usual.includes(q[0])),{rot:'long',minutes:{}},null);
+ const order=[...replacements.slice(0,5),...r.filter(q=>usual.includes(q[0])),...replacements.slice(5)].map(q=>q[0]);
+ s.restGame={usual,lineup:{starters:order.slice(0,5),bench:order.slice(5,12)}};
+ return true;
+}
 function lineupChoice(s,kind,slot,name){
  const {full,r,starters,bench}=lineupContext(s);
- const base=s.lineup??{starters:starters.map(q=>q[0]),bench:bench.map(q=>q[0])};
+ const base=activeLineup(s)??{starters:starters.map(q=>q[0]),bench:bench.map(q=>q[0])};
  if(!['starters','bench'].includes(kind)||!Number.isInteger(slot)||slot<0||slot>=(kind==='starters'?5:7)||(name&&!full.some(q=>q[0]===name)))return false;
  const lineup={starters:[...base.starters],bench:[...base.bench]}, target=lineup[kind], before=target[slot];
  if(target[slot]===name)return false;
@@ -3008,7 +3023,7 @@ function lineupChoice(s,kind,slot,name){
   target[slot]=name;
  }else target.splice(slot,1);
  for(const key of ['starters','bench'])lineup[key]=unique(lineup[key]);
- s.lineup=lineup;return true;
+ if(s.restGame)s.restGame.lineup=lineup;else s.lineup=lineup;return true;
 }
 function tacticsScreen(){
  const p=planOf(S), {coming,date,r,full,starters,bench}=lineupContext(S), k=coming?.k||defaultComp(), ready=new Set(r.map(q=>q[0]));
@@ -3020,7 +3035,7 @@ function tacticsScreen(){
  };
  const labels={pace:'Ritmo de juego',attack:'Ataque',defense:'Defensa'};
  const select=field=>`<label class="field">${labels[field]}<select id="plan-${field}">${Object.entries(plans[field]).map(([id,[name]])=>`<option value="${id}" ${p[field]===id?'selected':''}>${name}</option>`).join('')}</select></label>`;
- const base=S.lineup??{starters:starters.map(q=>q[0]),bench:bench.map(q=>q[0])};
+ const base=activeLineup(S)??{starters:starters.map(q=>q[0]),bench:bench.map(q=>q[0])};
  const grouped=roles.map((role,i)=>`<optgroup label="${role}">${full.filter(q=>position(q[0])===i).map(q=>`<option value="${es(q[0])}">${es(q[0])}${ready.has(q[0])?(coming?` · ${energy.get(q[0])}%`:''):' · Baja'}</option>`).join('')}</optgroup>`).join('');
  const lineupField=(kind,i,n)=>`<label class="field lineupSlot"><span>${kind==='starters'?'Titular':'Suplente'} ${i+1}</span><select id="lineup-${kind}-${i}" data-lineup="${kind}" data-slot="${i}"><option value="">${kind==='starters'?'Automático':'Sin elegir'}</option>${n?grouped.replace(`value="${es(n)}"`,`value="${es(n)}" selected`):grouped}</select>${energyBar(n)}</label>`;
  const preview=starters.map(q=>q[0]);
@@ -3028,7 +3043,9 @@ function tacticsScreen(){
  const count=base.bench.length;
  const low=coming?preview.filter(n=>energy.get(n)<=lowEnergy):[];
  const energyHint=coming?'<p class="footnote">Energía prevista para el próximo partido: los minutos recientes cansan y el descanso recupera. Un jugador con poca energía puede jugar de inicio, pero rinde algo menos y descansa más durante el partido.</p>':'';
- return `<section class="card lineupCard"><div class="eyebrow">Pizarra · Alineación</div><div class="split"><h2 class="mt">Quinteto titular</h2><span class="pill">${S.lineup?'Manual':'Automático'}</span></div><p class="hint">${coming?`Próximo partido: ${day(coming.date)} · ${K[k]}. `:''}Elige quién empieza y quién espera en el banquillo. Si eliges a alguien que ya tiene plaza, se intercambia con el jugador de esa plaza.</p><div class="lineupSlots mt">${Array.from({length:5},(_,i)=>lineupField('starters',i,base.starters[i])).join('')}</div>${fallback?`<p class="notice mt">Quinteto disponible: ${preview.map(es).join(' · ')}.${coming?` Energía: ${preview.map(n=>`${energy.get(n)}%`).join(' · ')}.`:''}</p>`:''}${low.length?`<p class="notice mt" role="status"><b>Energía baja en el quinteto:</b> ${low.map(n=>`${es(n)} (${energy.get(n)}%)`).join(' · ')}. Puedes mantenerlos o dar entrada a un suplente.</p>`:''}${energyHint}<div class="compact">${S.lineup?btn('lineupReset','Volver a la alineación automática'):''}</div></section><section class="card benchCard"><div class="split"><div><div class="eyebrow">Rotación</div><h3 class="mt">Banquillo</h3></div><span class="badge">${count}/7</span></div><p class="hint">Elige hasta siete suplentes. Puedes dejar plazas libres.</p><div class="lineupSlots mt">${Array.from({length:Math.min(7,count+1)},(_,i)=>lineupField('bench',i,base.bench[i])).join('')}</div><p class="footnote">El juego ajusta los minutos durante el partido por cansancio, rendimiento, +/− y marcador. Desde el tercer cuarto, si la diferencia es amplia, da más cancha a los suplentes. Si se estrecha, vuelven las rotaciones normales.</p></section><section class="card"><div class="eyebrow">Pizarra · Estilo de juego</div><h3 class="mt">Táctica de partido</h3><div class="playcalls mt">${select('pace')}${select('attack')}${select('defense')}<label class="field">Jugador destacado<select id="focus"><option value="">Sin preferencia</option>${r.map(q=>`<option value="${es(q[0])}" ${S.focus===q[0]?'selected':''}>${es(q[0])}</option>`).join('')}</select><span class="fieldnote">Recibe más tiros si está en cancha.</span></label></div><div class="compact">${btn('screen','Volver al partido','primary','home')}</div></section>`;
+ const usual=S.restGame?.usual??[];
+ const restCard=`<section class="card benchCard" aria-labelledby="rest-heading"><div class="split"><h3 id="rest-heading" class="mt">Descanso de titulares</h3>${S.restGame?'<span class="pill">Activado</span>':''}</div>${S.restGame?`<p class="hint" role="status">Solo para el próximo partido de tu equipo. Puedes cambiar el quinteto provisional. Después volverá tu alineación habitual.</p><p class="footnote"><b>Jugarán pocos minutos si hay recambios:</b> ${usual.map(es).join(' · ')}.</p><div class="compact">${btn('restCancel','Cancelar descanso')}</div>`:`<p class="hint">Para el próximo partido, un quinteto provisional da más minutos a los menos habituales y deja a los titulares habituales en el banquillo si hay recambios. Puedes editarlo sin cambiar tu alineación habitual.</p>${coming?`<div class="compact">${btn('restPrepare','Dar descanso el próximo partido','primary')}</div>`:''}`}</section>`;
+ return `${restCard}<section class="card lineupCard"><div class="eyebrow">Pizarra · Alineación</div><div class="split"><h2 class="mt">Quinteto titular</h2><span class="pill">${S.restGame?'Provisional':S.lineup?'Manual':'Automático'}</span></div><p class="hint">${coming?`Próximo partido: ${day(coming.date)} · ${K[k]}. `:''}Elige quién empieza y quién espera en el banquillo. Si eliges a alguien que ya tiene plaza, se intercambia con el jugador de esa plaza.</p><div class="lineupSlots mt">${Array.from({length:5},(_,i)=>lineupField('starters',i,base.starters[i])).join('')}</div>${fallback?`<p class="notice mt">Quinteto disponible: ${preview.map(es).join(' · ')}.${coming?` Energía: ${preview.map(n=>`${energy.get(n)}%`).join(' · ')}.`:''}</p>`:''}${low.length?`<p class="notice mt" role="status"><b>Energía baja en el quinteto:</b> ${low.map(n=>`${es(n)} (${energy.get(n)}%)`).join(' · ')}. Puedes mantenerlos o dar entrada a un suplente.</p>`:''}${energyHint}<div class="compact">${!S.restGame&&S.lineup?btn('lineupReset','Volver a la alineación automática'):''}</div></section><section class="card benchCard"><div class="split"><div><div class="eyebrow">Rotación</div><h3 class="mt">Banquillo</h3></div><span class="badge">${count}/7</span></div><p class="hint">Elige hasta siete suplentes. Puedes dejar plazas libres.</p><div class="lineupSlots mt">${Array.from({length:Math.min(7,count+1)},(_,i)=>lineupField('bench',i,base.bench[i])).join('')}</div><p class="footnote">El juego ajusta los minutos durante el partido por cansancio, rendimiento, +/− y marcador. ${S.restGame?'El modo protege a los titulares habituales aunque haya mucha diferencia en el marcador.':'Desde el tercer cuarto, si la diferencia es amplia, da más cancha a los suplentes. Si se estrecha, vuelven las rotaciones normales.'}</p></section><section class="card"><div class="eyebrow">Pizarra · Estilo de juego</div><h3 class="mt">Táctica de partido</h3><div class="playcalls mt">${select('pace')}${select('attack')}${select('defense')}<label class="field">Jugador destacado<select id="focus"><option value="">Sin preferencia</option>${r.map(q=>`<option value="${es(q[0])}" ${S.focus===q[0]?'selected':''}>${es(q[0])}</option>`).join('')}</select><span class="fieldnote">Recibe más tiros si está en cancha.</span></label></div><div class="compact">${btn('screen','Volver al partido','primary','home')}</div></section>`;
 }
 function defaultComp(){return comps(S.t).find(k=>k!=='s')||'a'}
 function competitionSelect(id,keys,value){return `<label class="field mt">Competición<select class="select" id="${id}">${keys.map(k=>`<option value="${k}" ${k===value?'selected':''}>${es(K[k])}</option>`).join('')}</select></label>`}
@@ -3715,10 +3732,10 @@ function validate(s,legacy=false){
  if(!['Equilibrado','Ritmo alto','Defensa cerrada'].includes(s.tactic)||!(s.focus===null||typeof s.focus==='string'))return false;
  for(const [k,max] of Object.entries(roundMax).filter(([k])=>(!legacy||k!=='b')&&(!isDomestic(k)||activeForeign(s,k))))if(!Number.isInteger(s.round[k])||s.round[k]<0||s.round[k]>max||(s.phase[k]==='regular'&&s.round[k]===max))return false;
  if(s.plan&&(!Object.keys(plans).every(k=>Object.hasOwn(plans[k],s.plan[k]))||!s.plan.minutes||Object.keys(s.plan.minutes).length>75||!Object.values(s.plan.minutes).every(m=>Number.isInteger(m)&&m>=0&&m<=40)))return false;
- if(s.lineup!==undefined){
-  const clean=(a,len)=>Array.isArray(a)&&a.length<=len&&new Set(a).size===a.length&&a.every(n=>typeof n==='string'&&n.length>0&&n.length<=160);
-  if(!s.lineup||!clean(s.lineup.starters,5)||!clean(s.lineup.bench,7)||new Set([...s.lineup.starters,...s.lineup.bench]).size!==s.lineup.starters.length+s.lineup.bench.length)return false;
- }
+ const clean=(a,len)=>Array.isArray(a)&&a.length<=len&&new Set(a).size===a.length&&a.every(n=>typeof n==='string'&&n.length>0&&n.length<=160);
+ const cleanLineup=l=>l&&clean(l.starters,5)&&clean(l.bench,7)&&new Set([...l.starters,...l.bench]).size===l.starters.length+l.bench.length;
+ if(s.lineup!==undefined&&!cleanLineup(s.lineup))return false;
+ if(s.restGame!==undefined&&(!s.restGame||!clean(s.restGame.usual,5)||!cleanLineup(s.restGame.lineup)))return false;
  const validScore=n=>Number.isInteger(n)&&n>=0&&n<=250;
  for(const g of s.history){if(!g||!cp.includes(g.k)||(legacy&&g.k==='b')||!names.includes(g.h)||!names.includes(g.a)||g.h===g.a||!Number.isInteger(g.date)||typeof g.label!=='string'||g.label.length>100||![g.x,g.y,g.rx,g.ry].every(validScore)||g.x===g.y||typeof g.reg!=='boolean')return false;
   if(g.site!==undefined&&g.site!==null&&!validSiteKey(g.site))return false;
@@ -3913,7 +3930,9 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do
  }
  case 'advance':{if(!S)return;b.disabled=true;const result=advance(S);if(result){save();render(!!S.celebration&&!result.mine);if(result.mine){const resultCard=document.querySelector('.gameResult');if(resultCard){resultCard.focus({preventScroll:true});resultCard.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}else if(S.celebration)document.querySelector('.festCard [data-do=closeFest]')?.focus({preventScroll:true})}break}
  case 'next':if(S&&!S.career.fired&&!pending(S).length){S=nextSeason(S);screen='home';teamView='';rosterView='';historyView=false;filter=defaultComp();save();render(true)}break;
- case 'lineupReset':delete S.lineup;save();render();break;
+ case 'restPrepare':if(S&&prepareRestGame(S)){save();render();document.querySelector('[data-do="restCancel"]')?.focus({preventScroll:true})}break;
+ case 'restCancel':if(S?.restGame){delete S.restGame;save();render();document.querySelector('[data-do="restPrepare"]')?.focus({preventScroll:true})}break;
+ case 'lineupReset':if(!S.restGame){delete S.lineup;save();render()}break;
  case 'budgetShift':{
   const f=$('#budgetAmount'), n=f?.valueAsNumber, step=v==='wages'?1:v==='fees'?-1:0;
   careerMessage=step&&n>0&&adjustBudgets(S,S.t,step*n)?`${euro(n)} al presupuesto de ${step===1?'salarios':'fichajes'}.`:'No se puede mover esa cantidad. Comprueba el dinero disponible y los salarios comprometidos.';
