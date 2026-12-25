@@ -316,7 +316,7 @@ const roundDates={a:Adate,b:Bdate,d:dates(at(9,3),at(3,10),26),e:Edate,c:Cdate,.
 function openDomestic(s){for(const k of domesticKeys)if(activeForeign(s,k)){s.phase[k]='regular';s.round[k]=0;}}
 
 function stage(k,label,pairs,target,date,neutral=false,step=3){return {k,label,target,date,neutral,step,n:0,pairs:pairs.map(([a,b])=>({a,b,w:[0,0],res:[]}))}}
-function fresh(t,year=FIRST,div={a:[...D.a],b:[...D.b],d:segundaSeed.map(g=>g.slice())},superClubs=[...superInitial],career=true,eu=null,domesticFrom=FIRST,worldFrom=FIRST){const state={v:career?6:2,t,year,domesticFrom,worldFrom,div,superClubs,archive:[],round:{a:0,b:0,e:0,c:0},phase:{s:'bracket',a:'regular',b:'regular',e:'regular',c:'regular',p:'waiting',u:'waiting'},play:{s:stage('s','Semifinales',year===FIRST?bracket(superClubs,[[1,2],[3,4]]):bracket(superClubs,[[1,4],[2,3]]),1,at(8,19),true,1)},history:[],winners:{},prev:null,tactic:'Equilibrado',focus:null};if(career){if(terceraActiva(state)){state.phase.d='regular';state.round.d=0}openDomestic(state);state.europe=eu??{e:[...D.e],c:D.c.map(g=>g.slice())};state.career=initialCareer(state);state.career.life=baseLife();seedFreePool(state);state.track=seasonStats(state);state.extras=newExtras();if(!eu)ensureAcademy(state);refreshBids(state);aiListings(state,'Verano',names.filter(t=>t!==state.t&&clubAvailable(state,t)))}return state}
+function fresh(t,year=FIRST,div={a:[...D.a],b:[...D.b],d:segundaSeed.map(g=>g.slice())},superClubs=[...superInitial],career=true,eu=null,domesticFrom=FIRST,worldFrom=FIRST){const state={v:career?6:2,t,year,domesticFrom,worldFrom,div,superClubs,archive:[],round:{a:0,b:0,e:0,c:0},phase:{s:'bracket',a:'regular',b:'regular',e:'regular',c:'regular',p:'waiting',u:'waiting'},play:{s:stage('s','Semifinales',year===FIRST?bracket(superClubs,[[1,2],[3,4]]):bracket(superClubs,[[1,4],[2,3]]),1,at(8,19),true,1)},history:[],winners:{},prev:null,tactic:'Equilibrado',focus:null};if(career){if(terceraActiva(state)){state.phase.d='regular';state.round.d=0}openDomestic(state);state.europe=eu??{e:[...D.e],c:D.c.map(g=>g.slice())};state.career=initialCareer(state);state.career.life=baseLife();seedFreePool(state);if(!eu)syncElite(state,true);state.track=seasonStats(state);state.extras=newExtras();if(!eu)ensureAcademy(state);refreshBids(state);aiListings(state,'Verano',names.filter(t=>t!==state.t&&clubAvailable(state,t)))}return state}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
 // One simulated registration per name. Merge records across competitions and resolve duplicate club records by participation metrics.
@@ -1297,7 +1297,7 @@ function afterBracket(S,k,w,l,x){const put=(label,pairs,target,when,neutral=fals
  else if(x.label==='Cuartos de final')put('Semifinales',seeded(w),2,at(2,31),false,4);
  else if(x.label==='Semifinales')put('Final',seeded(w),2,at(3,21),false,4);else done();
 }
-function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.career){if(ev.pairs.some(pair=>pair.includes(S.t))){signSponsor(S,S.t,'safe');launchPasses(S,S.t,'standard');}marketAI(S,ev);coachMarketAI(S,ev);accruePayroll(S,salaryPeriod(ev.date));playAcademyTo(S,ev.date);}const before={...S.winners}, beforePlayoff=S.bPlayoff, atRisk=!!S.career&&ev.k==='a'&&ev.reg&&S.round.a===roundMax.a-1&&S.div.a.includes(S.t)&&lastDayRisk(S,ev);const games=ev.pairs.map(([h,a])=>({...game(S,ev,h,a),site:ev.neutral?null:homeVenueKey(h)}));recordAwardBench(S,ev.k,games);S.history.push(...games);const mine=games.find(g=>[g.h,g.a].includes(S.t));if(mine){S.prev=S.history.indexOf(mine);delete S.restGame}S.last=[ev.k,ev.label,games.length,!!mine];
+function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.career){if(ev.pairs.some(pair=>pair.includes(S.t))){signSponsor(S,S.t,'safe');launchPasses(S,S.t,'standard');}marketAI(S,ev);coachMarketAI(S,ev);accruePayroll(S,salaryPeriod(ev.date));playAcademyTo(S,ev.date);}const prevDate=S.history.at(-1)?.date??0, before={...S.winners}, beforePlayoff=S.bPlayoff, atRisk=!!S.career&&ev.k==='a'&&ev.reg&&S.round.a===roundMax.a-1&&S.div.a.includes(S.t)&&lastDayRisk(S,ev);const games=ev.pairs.map(([h,a])=>({...game(S,ev,h,a),site:ev.neutral?null:homeVenueKey(h)}));recordAwardBench(S,ev.k,games);S.history.push(...games);const mine=games.find(g=>[g.h,g.a].includes(S.t));if(mine){S.prev=S.history.indexOf(mine);delete S.restGame}S.last=[ev.k,ev.label,games.length,!!mine];
  if(mine)settleArena(S,ev,mine);
  if(ev.reg){const k=ev.k,n=++S.round[k];S.seeds??={};
   if(k==='a'&&n===17){const ids=table(S,'a',S.div.a).map(r=>r.t);const cup=ids.slice(0,8);if(S.year===FIRST&&!cup.includes('Valencia Basket'))cup[7]='Valencia Basket';S.phase.p='bracket';S.play.p=stage('p','Cuartos de final',bracket(cup,standard),1,at(1,18),true,1)}
@@ -1315,7 +1315,9 @@ function advance(S,ev=pending(S)[0]){if(!ev||S.career?.fired)return null;if(S.ca
   if(k==='b'&&n===34){const ids=S.seeds.b=table(S,k,S.div.b).map(r=>r.t);crown(S,'b',ids[0]);S.phase.b='bracket';S.play.b=stage('b','Cuartos de ascenso',bracket(ids.slice(1,9),standard),3,at(4,14),false,3)}
   if(k==='e'&&n===38){const ids=S.seeds.e=table(S,k,euroField(S,'e')).map(r=>r.t);S.phase.e='bracket';S.play.e=stage('e','Play-in · Primera ronda',bracket(ids,[[7,8],[9,10]]),1,at(3,20))}
   if(k==='c'&&n===14){const groups=euroField(S,'c').map(g=>table(S,k,g));const get=(g,n)=>groups[g][n-1].t;S.seeds.c=[0,1,2,3].flatMap(i=>groups.map(g=>g[i]).sort((x,y)=>y.w-x.w||(y.f-y.c)-(x.f-x.c)).map(r=>r.t));const p=[];for(const [a,b] of [[0,1],[2,3]])for(const [g,i,h,j] of [[a,1,b,4],[b,2,a,3],[b,1,a,4],[a,2,b,3]])p.push([get(g,i),get(h,j)]);S.phase.c='bracket';S.play.c=stage('c','Octavos de final',p,2,at(1,2),false,4)}
- }else{const x=S.play[ev.k];for(const g of games){const p=x.pairs.find(p=>[p.a,p.b].includes(g.h));p.res.push([g.h,g.a,g.x,g.y]);p.w[winner(g)===p.a?0:1]++}x.n++;if(x.pairs.every(p=>Math.max(...p.w)>=x.target))afterBracket(S,ev.k,x.pairs.map(p=>p.w[0]>p.w[1]?p.a:p.b),x.pairs.map(p=>p.w[0]<p.w[1]?p.a:p.b),x)}if(S.extras){const changes=injuriesAfter(S,ev,games);turnReport(S,ev,games,changes,before);formAfter(S,games)}careerTick(S,ev,mine);if(!pending(S).length){if(S.extras?.youth)playAcademyTo(S,400);finishFinances(S);}refreshBids(S);refreshLoanBids(S);if(S.career)turnCelebrations(S,ev,before,beforePlayoff,atRisk);return {ev,games,mine}
+ }else{const x=S.play[ev.k];for(const g of games){const p=x.pairs.find(p=>[p.a,p.b].includes(g.h));p.res.push([g.h,g.a,g.x,g.y]);p.w[winner(g)===p.a?0:1]++}x.n++;if(x.pairs.every(p=>Math.max(...p.w)>=x.target))afterBracket(S,ev.k,x.pairs.map(p=>p.w[0]>p.w[1]?p.a:p.b),x.pairs.map(p=>p.w[0]<p.w[1]?p.a:p.b),x)}if(S.extras){const changes=injuriesAfter(S,ev,games);turnReport(S,ev,games,changes,before);formAfter(S,games)}careerTick(S,ev,mine);const finished=!pending(S).length;
+ if(S.career&&(finished||ev.date>=at(10,15)&&Math.floor(prevDate/21)!==Math.floor(ev.date/21)))syncElite(S,true);
+ if(finished){if(S.extras?.youth)playAcademyTo(S,400);finishFinances(S);}refreshBids(S);refreshLoanBids(S);if(S.career)turnCelebrations(S,ev,before,beforePlayoff,atRisk);return {ev,games,mine}
 }
 const awardKeys=[...leagueKeys,'p','s','u','z'];
 const civil=[...D.a,...D.b,...D.d];
@@ -1371,6 +1373,44 @@ const NP=nameParts.length,NS=surnames.length,COMBOS=NP*NS;
 const genName=k=>nameParts[k%NP]+' '+surnames[Math.floor(k/NP)%NS]+(k<COMBOS?'':` ${Math.floor(k/COMBOS)+1}`);
 const saltOf=s=>s.career?.salt??0;
 const baseLife=()=>({rated:{},retired:{},youth:[],recent:[]});
+// 96–98 are earned ceilings, not automatic age bonuses. Top grades need
+// sustained first-team production and there are at most six slots worldwide.
+const eliteCompetitions={e:2,a:1,tr:.6,gr:.6,fr:.5,it:.5,de:.5,aba:.4};
+const eliteCap=(L,n)=>L.elite&&Object.hasOwn(L.elite,n)?L.elite[n]:95;
+function eliteGrades(s,allowOpening=false){
+ const {active}=registry(s), candidates=new Map(active.filter(p=>p.row[1]>=94).map(p=>[p.id,p]));
+ const marks=new Map();let mature=false;
+ for(const [k,bonus] of Object.entries(eliteCompetitions)){
+  for(const [key,x] of Object.entries(s.track?.p?.[k]??{})){
+   const games=x[0];if(games<12)continue;mature=true;
+   const p=candidates.get(Number(key));if(!p||!owner(s,p)||x[1]<22*games)continue;
+   const [points,rebounds,assists,steals,blocks]=x.slice(2,7).map(n=>n/games);
+   const impact=points+.72*rebounds+1.05*assists+1.6*steals+1.45*blocks+bonus;
+   if(impact<29||!(points>=18||points>=13&&(rebounds>=8||assists>=7)||points>=10&&rebounds>=9&&blocks>=2))continue;
+   const best=marks.get(p.row[0]);if(!best||impact>best.impact)marks.set(p.row[0],{impact,n:p.row[0],rating:p.row[1]});
+  }
+ }
+ if(allowOpening&&!mature&&s.career.life.elite!==undefined)return s.career.life.elite;
+ if(allowOpening&&!mature&&s.year===FIRST){
+  // The opening database contains minute and scoring averages for these
+  // original top-league players, but no simulated season or complete VAL yet.
+  const seed=[...candidates.values()].filter(p=>p.id<players.length&&p.row[1]>=95&&players[p.id].row[1]>=96&&owner(s,p)&&(D.e.includes(p.t)||D.a.includes(p.t))&&p.row[2]>=23&&p.row[3]>=18.5).sort((a,b)=>b.row[3]-a.row[3]||rankName(a.row[0],b.row[0]));
+  return Object.fromEntries(seed.slice(0,3).map(p=>[p.row[0],96]));
+ }
+ return Object.fromEntries([...marks.values()].sort((a,b)=>b.impact-a.impact||b.rating-a.rating||rankName(a.n,b.n)).slice(0,6)
+  .map(({n,impact},i)=>[n,i===0&&impact>=35?98:i<3&&impact>=32?97:96]));
+}
+function syncElite(s,allowOpening=false){
+ const {life:L}=s.career;const elite=eliteGrades(s,allowOpening), lowered={};
+ for(const p of registry(s).active){
+  const n=p.row[0], cap=Object.hasOwn(elite,n)?elite[n]:95;
+  if(p.row[1]>cap)lowered[p.id]=cap;
+ }
+ if(Object.keys(lowered).length){s.career.life={...L,elite,rated:{...L.rated,...lowered}};touchMoves(s);}
+ else L.elite=elite;
+ // Very old careers may also already have reached 96 in the academy.
+ for(const q of s.extras?.academy??[])if(q[3]>95)q[3]=95;
+}
 const rosterRegistry=new WeakMap();
 function registry(s){
  const L=s?.career?.life;
@@ -1411,6 +1451,7 @@ function ageLeague(old,s){
   if(q)L.developing[p.row[0]]=club;
   else{s.career.moves={...s.career.moves,[p.id]:null};setSalary(s,p,0);}
  }
+ L.elite=eliteGrades(old);
  const active=registry(old).active, taken=new Set(registry(old).all.map(p=>p.row[0]).concat(s.extras.academy.map(q=>q[1]))), dropped=new Map(names.map(t=>[t,[]])), sons=new Map();
  for(const p of active){
   const age=dateOfAge(s,p), h=hash(`edad|${p.id}|${s.year}`), t=baseOwner(old,p);
@@ -1425,7 +1466,7 @@ function ageLeague(old,s){
   let mg=0,mm=0;for(const k of allStatsKeys){const x=old.track?.p?.[k]?.[p.id];if(x){mg+=x[0];mm+=x[1]}}
   const mpg=mg?mm/mg:0, minB=mpg>=18?2:mpg>=7?1:0;
   const delta=age<=22?h%2+minB:age<=25?(mpg>=7?h%2+Math.min(1,minB):h%2):age<=30?(h%5===0?1:0):age<=33?-(h%3===0?1:0):-(1+h%3);
-  L.rated[p.id]=clamp(p.row[1]+delta,50,98);
+  L.rated[p.id]=clamp(p.row[1]+delta,50,eliteCap(L,p.row[0]));
  }
  const survivingDepth=new Map(names.map(t=>[t,[0,0,0,0,0]]));
  for(const p of active){const t=baseOwner(old,p);if(t&&!Object.hasOwn(L.retired,p.id))survivingDepth.get(t)[position(p.row[0])]++;}
@@ -1454,7 +1495,7 @@ function ageLeague(old,s){
  if(s.plan)s.plan={...s.plan,minutes:Object.fromEntries(Object.entries(s.plan.minutes).filter(([n])=>retained.has(n)))};
 }
 function genFreeAgents(s,n,young=false,rolesNeeded=[]){
- const L=s.career.life, taken=new Set(registry(s).all.map(p=>p.row[0]).concat((s.extras?.academy??[]).map(q=>q[1]))), out=[];
+ const L=s.career.life, taken=new Set(registry(s).all.map(p=>p.row[0]).concat((s.extras?.academy??[]).map(q=>q[1]),academyStatsNames(s))), out=[];
  for(let i=0;out.length<n&&i<400;i++){
   const h=hash(`libre|${s.year}|${i}|${(L.free??[]).length}|${young?1:0}|${saltOf(s)}`);let k=h%COMBOS, name='';
   const required=rolesNeeded[i]??i%5;
@@ -1488,7 +1529,7 @@ function formAfter(s,games){
    d=clamp(d,-.3,.3);if(!d)continue;
    const acc=(L.form[id]??0)+d;
    if(acc>=1||acc<=-1){
-    const step=acc>0?1:-1, cur=L.rated[id]??p.row[1], next=clamp(cur+step,50,98);
+    const step=acc>0?1:-1, cur=L.rated[id]??p.row[1], next=clamp(cur+step,50,eliteCap(L,p.row[0]));
     if(next!==cur){L.rated={...L.rated,[id]:next};changed=true}
     L.form[id]=acc-step;
    } else L.form[id]=acc;
@@ -1881,7 +1922,7 @@ const academyLimit=20, academyClubLimit=18;
 const academyBio=(s,n)=>s.extras?.youth?.bio[n];
 const academyAge=(s,q)=>s.year-(academyBio(s,q[1])?.[0]??(q[2]-18));
 const academyLevel=(s,t)=>s.extras?.youth?.levels[t]??1;
-const academyCeiling=(s,q)=>Math.min(98,71+hash(`${q[1]}|techo`)%21+(academyLevel(s,q[0])-1)*2);
+const academyCeiling=(s,q)=>Math.min(95,71+hash(`${q[1]}|techo`)%21+(academyLevel(s,q[0])-1)*2);
 const academyPay=(s,q)=>Math.round(clamp(2+(academyAge(s,q)-14)*.7+(q[3]-50)*.33,2,25));
 const clubFormationCountry=t=>t==='MoraBanc Andorra'?'ad':t==='Dubai Basketball'?'ae':t==='BC Vienna'?'at':t==='Slovan Bratislava'?'sk':['Cibona Zagreb','KK Zadar'].includes(t)?'hr':pyramidClubs.has(t)?'es':homeCountry.get(t)==='uk'?'gb':homeCountry.get(t)==='aba'?null:homeCountry.get(t)??null;
 const academyLoans=s=>s.extras.academyLoans??[];
@@ -1916,7 +1957,7 @@ function academyCalendar(s){
 }
 function prospect(s,t,target,role=null,taken=null,age=role===null?14:18){
  const E=s.extras,h=hash(`${s.year}|academia|${t}|${E.academy.length}|${target}|${saltOf(s)}`);
- const known=taken??new Set(registry(s).all.map(p=>p.row[0]).concat(E.academy.map(p=>p[1])));
+ const known=taken??new Set(registry(s).all.map(p=>p.row[0]).concat(E.academy.map(p=>p[1]),academyStatsNames(s)));
  let k=h%COMBOS,n='';do{n=genName(k++);}while(known.has(n)||role!==null&&position(n)!==role);
  known.add(n);
  const grade=role===null||taken?clamp(50+h%9+(age-14)*2+(academyLevel(s,t)-1)*3+Math.max(0,Math.floor((baseline.get(t)-76)/4)),50,77):clamp(Math.round(58+(baseline.get(t)-68)*.39+h%8),56,76);
@@ -1933,10 +1974,62 @@ function ensureAcademy(s){
  for(const t of clubs){const count=counts.get(t)??0;for(let i=count;i<10;i++)E.academy.push(prospect(s,t,i,i%5,taken,14+i%7));}
  E.academySeen=clubs;
 }
+// Youth records are independent of senior IDs and stats. Each line represents a
+// real simulated U21 appearance, never an administrative win or a legacy score.
+const emptyAcademyPerformance=(from=0)=>({from,season:{},past:{}});
+const academyStatLabels=[['MIN','Minutos'],['PTS','Puntos'],['REB','Rebotes'],['AST','Asistencias'],['ROB','Robos'],['TAP','Tapones']];
+function youthBox(roster,score,seed){
+ const rng=seededRandom(seed);
+ const rotation=roster.map(q=>[q,q[3]+rng()*10]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const pos=rotation.map(([q])=>position(q[1]));
+ const rows=rotation.map(([q])=>[q[1],5,0,0,0,0,0]);
+ const quality=rotation.map(([,p])=>Math.max(4,p-43));
+ const minutes=quality.map((v,i)=>v*(i<5?1.25:.8));
+ for(let left=200-5*rows.length;left>0;left--){
+  const i=weighted(minutes,rng);if(++rows[i][1]===40)minutes[i]=0;
+ }
+ const usage=rows.map((r,i)=>r[1]*quality[i]);
+ const roles=(f)=>rows.map((r,i)=>r[1]*f(pos[i]));
+ const assist=roles(p=>p===0?2.6:p===1?1.5:.7);
+ const free=Math.round(score*(.11+rng()*.09));
+ for(let rem=score;rem>0;){
+  const pts=rem>score-free||rem===1?1:(rem>=3&&rng()<.28?3:2);
+  const scorer=weighted(usage,rng);rows[scorer][2]+=pts;rem-=pts;
+  if(pts>1&&rng()<.59){
+   const old=assist[scorer];assist[scorer]=0;rows[weighted(assist,rng)][4]++;assist[scorer]=old;
+  }
+ }
+ const count=(i,total,weights)=>{for(let j=0;j<total;j++)rows[weighted(weights,rng)][i]++;};
+ count(3,27+Math.floor(rng()*15),roles(p=>p>=3?2.1:p===2?1.3:.75));
+ count(5,4+Math.floor(rng()*8),roles(p=>p<=2?1.4:.8));
+ count(6,1+Math.floor(rng()*6),roles(p=>p>=3?2.7:.45));
+ return rows;
+}
+function recordAcademySide(book,roster,score,seed,round,club,opponent){
+ for(const [n,...line] of youthBox(roster,score,seed)){
+  if(!Object.hasOwn(book.season,n))Object.defineProperty(book.season,n,{value:[0,0,0,0,0,0,0,[]],enumerable:true});
+  const x=book.season[n];x[0]++;
+  line.forEach((v,i)=>{x[i+1]+=v;});
+  x[7].push([round,club,opponent,...line]);if(x[7].length>5)x[7].shift();
+ }
+}
+function keepAcademyStats(old,s,retained){
+ const prev=old.extras?.youth?.performance, book=emptyAcademyPerformance();
+ if(prev){
+  for(const n of retained){
+   const x=Object.hasOwn(prev.season,n)?prev.season[n]:null;
+   const past=Object.hasOwn(prev.past,n)?prev.past[n]:[];
+   if(x||past.length)Object.defineProperty(book.past,n,{value:x?[...past,[old.year,prev.from,...x.slice(0,7)]].slice(-7):past,enumerable:true});
+  }
+ }
+ s.extras.youth.performance=book;
+}
+const academyStatsNames=s=>Object.keys(s.extras?.youth?.performance?.season??{});
 function playAcademyTo(s,date,grow=true){
  const E=s.extras,A=E.youth;if(!A)return;
  const {schedules,datesY}=academyCalendar(s);
  if(A.results.length===datesY.length||date<datesY[A.results.length])return;
+ const book=grow?(A.performance??=emptyAcademyPerformance(A.results.length)):null;
  const loaned=new Set(academyLoans(s).map(x=>x[1]));
  const rosters=new Map();for(const q of E.academy){if(academyAge(s,q)>20||loaned.has(q[1]))continue;const list=rosters.get(q[0])??[];list.push(q);rosters.set(q[0],list);}
  const ratings=new Map();
@@ -1945,7 +2038,14 @@ function playAcademyTo(s,date,grow=true){
   const scores=[];for(const schedule of schedules)for(const [h,a] of schedule[j]??[]){
    const home=power(h),away=power(a),seed=hash(`${saltOf(s)}|${s.year}|${j}|${h}|${a}|cantera`);
    let x,y;if(!home||!away){x=home||!away?20:0;y=x?0:20;}
-   else{const f=(home-away)*1.15;x=clamp(Math.round(68+f+(seed%25-12)),35,109);y=clamp(Math.round(65-f+((seed>>>10)%25-12)),35,109);if(x===y)x++;}
+   else{
+    const f=(home-away)*1.15;x=clamp(Math.round(68+f+(seed%25-12)),35,109);y=clamp(Math.round(65-f+((seed>>>10)%25-12)),35,109);if(x===y)x++;
+    if(book){
+     const hi=names.indexOf(h),ai=names.indexOf(a);
+     recordAcademySide(book,rosters.get(h),x,seed^0x93a17f, j,hi,ai);
+     recordAcademySide(book,rosters.get(a),y,seed^0xb8537a, j,ai,hi);
+    }
+   }
    scores.push(x,y);
   }
   A.results.push(scores);
@@ -1973,13 +2073,14 @@ function carryAcademy(old,s){
  E.youth={levels:{...A?.levels},bio:{...A?.bio},lastUpgrade:{},results:[]};
  E.academy=(old.extras?.academy??[]).filter(q=>academyAge(s,q)<=academyLimit).map(q=>{
   const [t,n,b,r]=q,h=hash(`${n}|${s.year}|formación`),growth=1+h%3+(academyLoanOf(old,q)?2:0)+(academyLevel(s,t)>=4?1:0);
-  return [t,n,b,Math.max(r,Math.min(academyCeiling(s,q),r+growth))];
+  return [t,n,b,Math.min(95,Math.max(r,Math.min(academyCeiling(s,q),r+growth)))];
  });
  const steady=new Set(E.academy.map(q=>q[1]));
  // Keep demographics for promoted players, and for current youth only.
  const seniors=new Set(registry(old).all.map(p=>p.row[0]));
  for(const n of Object.keys(E.youth.bio))if(!steady.has(n)&&!seniors.has(n))delete E.youth.bio[n];
- const taken=new Set(registry(old).all.map(p=>p.row[0]).concat(E.academy.map(q=>q[1])));
+ keepAcademyStats(old,s,new Set([...steady,...seniors]));
+ const taken=new Set([...steady,...seniors]);
  const counts=new Map();for(const q of E.academy)counts.set(q[0],(counts.get(q[0])??0)+1);
  const clubs=unique([s.t,...academyCalendar(s).groups.flatMap(g=>g.teams)]);
  for(const t of clubs){const count=counts.get(t)??0;for(let i=0;i<Math.min(academyClubLimit-count,Math.max(2,10-count));i++)E.academy.push(prospect(s,t,i,i%5,taken,14));}
@@ -2420,6 +2521,23 @@ function historicScreen(){
 function incomingScreen(){
  const list=incomingBids(S), window=marketWindow(S);return `<section class="card"><div class="eyebrow">Mercado · ${window||'Cerrado'}</div><h2 class="mt">Ofertas por tus jugadores</h2><p class="hint">Revisa las ofertas de compra y de cesión. Puedes aceptar una o conservar al jugador. Las ofertas vencen al cerrar el mercado.</p>${list.length?list.map(([id,t,fee])=>{const p=registry(S).all[id], can=!S.career.fired&&squadSize(S,S.t)>protectedRoster&&squadSize(S,t)<maxRoster&&budget(S,t)>=fee;return `<div class="bidRow"><div class="split"><b>${es(p.row[0])}</b><strong class="green">${euro(fee)}</strong></div><div class="meta">${clubLine(t)} · ${p.row[1]} MED</div>${can?`<div class="buttons mt">${btn('bidAccept','Aceptar y vender','secondary confirm',`${id}|${t}`)}${btn('bidDecline','Rechazar','secondary',`${id}|${t}`)}</div>`:`<p class="hint">La oferta ya no puede ejecutarse.</p>${btn('bidDecline','Quitar oferta','secondary',`${id}|${t}`)}`}</div>`}).join(''):`<p class="notice mt">${window?'No hay ofertas de compra pendientes.':'Las ofertas llegan en septiembre o en enero.'}</p>`}${(()=>{const loans=incomingLoanBids(S);return loans.length?`<h3 class="subhead mt">Solicitudes de cesión</h3>${loans.map(([id,t])=>{const p=registry(S).all[id], can=!S.career.fired&&squadSize(S,S.t)>protectedRoster&&squadSize(S,t)<maxRoster&&seniorLoanRoom(S,t,p);return `<div class="bidRow"><div class="split"><b>${es(p.row[0])}</b><span class="badge">Cesión</span></div><div class="meta">${clubLine(t)} · ${p.row[1]} MED · hasta final de temporada. El club de destino paga el sueldo; vuelve en verano.</div>${can?`<div class="buttons mt">${btn('loanAccept','Ceder jugador','secondary confirm',`${id}|${t}`)}${btn('loanDecline','Rechazar','secondary',`${id}|${t}`)}</div>`:`<p class="hint">La solicitud ya no puede ejecutarse.</p>${btn('loanDecline','Quitar solicitud','secondary',`${id}|${t}`)}`}</div>`}).join('')}`:''})()}${careerMessage?`<p class="notice mt" role="status">${es(careerMessage)}</p>`:''}</section>`;
 }
+function academyStatsCard(s,n,always=false){
+ const A=s.extras?.youth;if(!A)return '';
+ const book=A.performance, now=book&&Object.hasOwn(book.season,n)?book.season[n]:null;
+ const prior=book&&Object.hasOwn(book.past,n)?book.past[n]:[];
+ if(!always&&!now&&!prior.length)return '';
+ const from=book?.from??A.results.length;
+ const headings=academyStatLabels.map(([short,long])=>`<abbr title="${long}" aria-label="${long}">${short}</abbr>`);
+ const avgRows=now?academyStatLabels.map(([,label],i)=>`<tr><th scope="row" class="l">${label}</th><td>${avgDisplay(now[i+1]/now[0])}</td><td>${sf(now[i+1])}</td></tr>`).join(''):'';
+ const priorRows=prior.slice().reverse().map(([yr,first,pj,...totals])=>`<tr><th scope="row" class="l">${season(yr)}${first?' *':''}</th><td>${sf(pj)}</td>${totals.map(x=>`<td>${avgDisplay(x/pj)}</td>`).join('')}</tr>`).join('');
+ const recent=(now?.[7]??[]).slice().reverse().map(([j,club,opp,...line])=>`<tr><th scope="row" class="l"><span class="meta">J${j+1} · ${es(names[club])}</span><br>${es(names[opp])}</th>${line.map(x=>`<td>${sf(x)}</td>`).join('')}</tr>`).join('');
+ return `<section class="card youthLeague youthStats"><div class="eyebrow">Liga U21 · ${season(s.year)}</div><h3 class="mt">Estadísticas de cantera</h3>
+ ${now?`<p class="hint"><b>${sf(now[0])} ${now[0]===1?'partido jugado':'partidos jugados'}</b> esta temporada.</p>${statTable(['Estadística','Media','Total'],avgRows)}`:`<p class="hint">Aún no tiene partidos con estadísticas de Liga U21 esta temporada.</p>`}
+ ${from?`<p class="footnote">${from<30?`Los registros individuales empiezan a partir de la jornada ${from+1}. `:''}Las jornadas jugadas antes de la actualización conservan el marcador, pero no las estadísticas individuales.</p>`:''}
+ ${recent?`<details class="mt"><summary>Últimos partidos U21 (${now[7].length})</summary><p class="swipecue">Desliza la tabla para ver más columnas →</p>${statTable(['Rival',...headings],recent)}</details>`:''}
+ ${priorRows?`<details class="mt"><summary>Temporadas anteriores · promedios</summary><p class="swipecue">Desliza la tabla para ver más columnas →</p>${statTable(['Temporada','PJ',...headings],priorRows)}${prior.some(x=>x[1])?'<p class="footnote">* Temporada con registros parciales.</p>':''}</details>`:''}
+ <p class="footnote">Solo Liga U21. No suma partidos del primer equipo ni resultados por incomparecencia.</p></section>`;
+}
 function academyScreen(){
  const s=S,t=s.t,A=s.extras.youth;
  if(!A)return '<section class="card"><p class="hint">La cantera se abrirá al empezar la próxima temporada.</p></section>';
@@ -2431,14 +2549,15 @@ function academyScreen(){
   const [club,n,,rating]=active,own=club===t,age=academyAge(s,active),loan=academyLoanOf(s,active),blocked=academyBlock(s)||academyWageBlock(s,active,room),to=own&&!loan?academyDestinations(s,active):[];
   const asking=academyBidValue(s,active), enable=!s.career.fired&&windows&&age<=20&&!loan;
   return `<section class="card youthHero"><div class="boxback">${btn('academyCard','‹ Volver a Cantera')}</div><div class="eyebrow">Ficha de cantera</div><div class="split"><h2 class="mt">${es(n)}${flag(active)}</h2><span class="badge">${rating} MED</span></div><p class="hint">${age} años · ${positionLabel(n)} · ${es(club)}</p></section>${result}<section class="card"><h3>Informe del ojeador</h3><p class="hint">${academyScout(s,active)}</p><div class="listrow"><span>Sueldo en cantera</span><b>${euro(academyPay(s,active))} /año</b></div></section>
+  ${academyStatsCard(s,n,true)}
   ${own?`<section class="card academyActions"><h3>Próximo paso</h3>${loan?`<p class="hint">Cedido a ${es(loan[2])}. Vuelve en verano.</p>`:`<p class="hint">Sueldo si sube: ${euro(academySalary(s,active))} al año.</p>${blocked?`<p class="hint">${es(blocked)}</p>`:btn('academyYes','Subir al primer equipo','primary',n)}<p class="hint">${age>20?'Promesa de una versión anterior. Puede subir esta temporada, pero no jugará en la Liga U21.':age<20?'Si se queda, seguirá desarrollándose con su equipo.':'Este verano deja la cantera si no lo subes.'}</p>${to.length?`<div class="quote mt"><label for="academyDestination" class="field">Cesión formativa</label><select class="select" id="academyDestination">${to.map(t=>`<option value="${es(t)}">${es(t)}</option>`).join('')}</select><p class="hint">Sale hasta verano, sigue cobrando en cantera y no ocupa ficha en el primer equipo.</p>${btn('academyLoan','Ceder hasta verano','secondary',n)}</div>`:''}${s.career.fired?'':`<div class="mt">${btn('academyNo','Dar de baja','secondary',n)}</div>`}`}</section>`:`<section class="card academyActions"><h3>Fichar para la cantera</h3><p class="hint">El club negocia el traspaso y el jugador decide si quiere venir. Solo se paga si aceptan ambos.</p>${enable?`<label class="field" for="academyFee">Oferta en miles de euros</label><input class="search" type="number" min="1" max="300" id="academyFee" value="${asking}"><p class="footnote">Valor estimado: ${euro(asking)} · Presupuesto de fichajes: ${euro(budget(s,t))}</p>${btn('academyBid','Presentar oferta','primary',n)}`:`<p class="notice">${loan?'Está cedido.':age>20?'Ya supera la edad de cantera.':'Solo puedes fichar en verano o enero.'}</p>`}</section>`}`;
  }
  const groups=academyCalendar(s).groups;
  const teams=unique(groups.flatMap(g=>g.teams).filter(x=>x!==t)).sort(rankName);
  const selected=teams.includes(academyOther)?academyOther:teams[0];
  const rows=(entries,other=false)=>entries.length?entries.slice().sort((a,b)=>b[3]-a[3]||rankName(a[1],b[1])).map(q=>{
-  const [,n,,rating]=q, loan=academyLoanOf(s,q), years=academyAge(s,q);
-  return `<div class="bidRow youthRow"><div><b>${es(n)}${flag(q)}</b><span class="meta">${years} años · ${positionLabel(n)} · ${loan?`Cedido a ${es(loan[2])}`:euro(academyPay(s,q))+' /año'}</span></div><span class="badge">${rating} MED</span>${btn('academyCard',other?'Ver jugador':'Ver ficha','secondary',n)}</div>`;
+  const [,n,,rating]=q, loan=academyLoanOf(s,q), years=academyAge(s,q), book=A.performance, stats=book&&Object.hasOwn(book.season,n)?book.season[n]:null;
+  return `<div class="bidRow youthRow"><div><b>${es(n)}${flag(q)}</b><span class="meta">${years} años · ${positionLabel(n)} · ${loan?`Cedido a ${es(loan[2])}`:euro(academyPay(s,q))+' /año'}</span>${stats?`<span class="meta">${sf(stats[0])} PJ · ${avgDisplay(stats[2]/stats[0])} PTS · ${avgDisplay(stats[3]/stats[0])} REB · ${avgDisplay(stats[4]/stats[0])} AST</span>`:''}</div><span class="badge">${rating} MED</span>${btn('academyCard',other?'Ver jugador':'Ver ficha','secondary',n)}</div>`;
  }).join(''):'<p class="hint">No hay jugadores en formación.</p>';
  const fixture=x=>`<div class="listrow"><div><b>${es(x.h)} · ${es(x.a)}</b><span class="meta">Jornada ${x.j+1}</span></div><strong>${x.played?`${x.x} : ${x.y}`:day(academyCalendar(s).datesY[x.j])}</strong></div>`;
  return `<section class="card youthHero"><div class="eyebrow">Formación · ${season(s.year)}</div><h2 class="mt">Cantera</h2><p class="hint">Jóvenes de 14 a 20 años, con liga propia. Puedes subirlos al primer equipo y devolverlos a la cantera desde su ficha.</p><div class="filters mt">${toggle('academyTab','Plantilla',academyView,'squad')}${toggle('academyTab','Liga U21',academyView,'league')}${toggle('academyTab','Mercado',academyView,'market')}${toggle('academyTab','Academia',academyView,'facility')}</div></section>${result}${
@@ -3141,7 +3260,7 @@ function render(toTop=false){
   if(typeof color==='string'&&/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(color))document.body.style.setProperty(key,'#'+color);
   else document.body.style.removeProperty(key);
  }
- $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.29</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
+ $('#head').innerHTML=`<div class="inner"><div class="brandline"><div class="brand"><span class="ball" aria-hidden="true">${homeTheme?'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.4"/><path d="m5.4 5.4 13.2 13.2m0-13.2L5.4 18.6M3 10c5.8-.2 11 4.9 11 11m7-7c-5.8.2-11-4.9-11-11"/></svg>':'◉'}</span> Cancha Manager <small>v6.30</small></div><span class="season">${season(S?.year,false)}</span></div><div class="hero"><div class="eyebrow">${S?'Tu banquillo':'Simulador de baloncesto'}</div><h1>${S?`${mark(S.t)}<span>${es(S.t)}</span>`:'Tu equipo.<br>Tu temporada.'}</h1><p>${S?'Cada marcador escribe una temporada distinta.':'Elige club, marca el ritmo y juega la temporada partido a partido.'}</p>${S?`<div class="brief">${comps(S.t).map(k=>`<span>${K[k]}</span>`).join('')}</div>`:`<div class="brief"><span>${names.length} clubes</span><span>${cp.length} competiciones</span><span>Sin conexión</span></div>`}</div></div>`;
  if(loadLarge){
   $('#app').innerHTML=loadLarge==='loading'?'<section class="card" role="status"><h2>Abriendo tu partida…</h2></section>':'<section class="card" role="alert"><h2>No se pudo abrir la partida guardada</h2><p class="hint">La copia guardada no se ha sustituido. Cierra y vuelve a abrir el juego para reintentar.</p></section>';
   $('#bar').innerHTML='';return;
@@ -3220,7 +3339,8 @@ function playerScreen(){
  ${o===S.t&&age>=14&&age<=20&&!S.career.loans?.[p.id]&&!S.career.fired&&pending(S).length?`<section class="card youthMove"><h3>Bajar a la cantera</h3><p class="hint">Pasará a la Liga U21, con sueldo de cantera. Podrás volver a subirlo.</p>${btn('academyDown','Bajar a la cantera','secondary',p.row[0])}<p id="demotionResult" role="status" class="hint"></p></section>`:''}
  ${playerCareerCards(S,p,o,retired,current,prior)}
  ${playerAverages(p.row[0],current,prior)}
- ${retired===undefined||evo.length?`<section class="card"><h3 class="subhead">Media y evolución</h3>${retired===undefined?`<div class="split"><span class="meta">Inicio de temporada: ${start}</span><b>${trend}</b></div>`:''}${evo.length?`<div class="mt">${evo.map(([yr,r])=>`<span class="statchip">${season(yr,false)}: ${r}</span>`).join('')}</div>`:'<p class="hint">Su historial de medias se irá registrando cada temporada.</p>'}<p class="footnote">La media sube con el rendimiento y los minutos, sobre todo en jóvenes; baja con la edad y si no juega.</p></section>`:''}
+ ${academyStatsCard(S,p.row[0])}
+ ${retired===undefined||evo.length?`<section class="card"><h3 class="subhead">Media y evolución</h3>${retired===undefined?`<div class="split"><span class="meta">Inicio de temporada: ${start}</span><b>${trend}</b></div>`:''}${evo.length?`<div class="mt">${evo.map(([yr,r])=>`<span class="statchip">${season(yr,false)}: ${r}</span>`).join('')}</div>`:'<p class="hint">Su historial de medias se irá registrando cada temporada.</p>'}<p class="footnote">La media sube con el rendimiento y los minutos, sobre todo en jóvenes; baja con la edad y si no juega. El 96–98 se reserva a quienes destacan de forma sostenida en competiciones de primer nivel.</p></section>`:''}
  ${o?`<section class="card"><h3 class="subhead">Contrato</h3><div class="listrow"><span class="meta">Vinculación</span><b class="${y===1?'warn':''}">${y===1?'Acaba esta temporada':y+' temporadas'}</b></div><div class="listrow"><span class="meta">Cláusula de rescisión</span><b>${euro(clauseOf(S,p))}</b></div><div class="listrow"><span class="meta">Salario anual</span><b>${euro(salaryOf(S,p))} /año</b></div><p class="footnote">Cláusula y salario estimados por el juego.${o===S.t?' Si acaba contrato y no lo renuevas, quedará libre.':''}</p></section>`:''}
  <section class="card"><h3 class="subhead">Últimos partidos</h3>${mine||'<p class="hint">Todavía no ha disputado partidos con ficha completa esta temporada.</p>'}</section>`;
 }
@@ -3921,12 +4041,20 @@ function validV4(s,ids){
  const ac=E.academy;
  if(!Array.isArray(ac)||ac.length>names.length*academyClubLimit||!ac.every(x=>Array.isArray(x)&&x.length===4&&club(x[0])&&text(x[1])&&small(x[2],FIRST,s.year)&&small(x[3],50,98)))return false;
  const acNames=new Map(ac.map(q=>[q[1],q]));
+ const validYStats=(book,rounds)=>{
+  if(!map(book)||!small(book.from,0,rounds)||!map(book.season)||!map(book.past))return false;
+  if(Object.keys(book.season).length>names.length*academyClubLimit||Object.keys(book.past).length>names.length*academyClubLimit+(L?.youth?.length??0)+(L?.free?.length??0)+players.length)return false;
+  const statsLine=(x,pj)=>x.length===6&&small(x[0],pj,40*pj)&&small(x[1],0,110*pj)&&small(x[2],0,41*pj)&&small(x[3],0,55*pj)&&small(x[4],0,11*pj)&&small(x[5],0,6*pj);
+  return Object.entries(book.season).every(([n,x])=>text(n)&&Array.isArray(x)&&x.length===8&&small(x[0],1,rounds-book.from)&&statsLine(x.slice(1,7),x[0])&&Array.isArray(x[7])&&x[7].length===Math.min(5,x[0])&&x[7].every((r,i,a)=>Array.isArray(r)&&r.length===9&&small(r[0],i?a[i-1][0]+1:book.from,rounds-1)&&small(r[1],0,names.length-1)&&small(r[2],0,names.length-1)&&r[1]!==r[2]&&statsLine(r.slice(3),1)))&&
+   Object.entries(book.past).every(([n,rows])=>text(n)&&Array.isArray(rows)&&rows.length>=1&&rows.length<=7&&rows.every((r,i,a)=>Array.isArray(r)&&r.length===9&&small(r[0],i?a[i-1][0]+1:FIRST,s.year-1)&&small(r[1],0,29)&&small(r[2],1,30-r[1])&&statsLine(r.slice(3),r[2])));
+ };
  if(E.youth!==undefined){
   const Y=E.youth;
   if(!map(Y)||!map(Y.levels)||!map(Y.lastUpgrade)||!map(Y.bio)||!Array.isArray(Y.results)||Y.results.length>30)return false;
   if(!Object.entries(Y.levels).every(([t,n])=>club(t)&&small(n,1,5))||!Object.entries(Y.lastUpgrade).every(([t,y])=>club(t)&&y===s.year))return false;
   if(Object.keys(Y.bio).length>ac.length+(L?.youth?.length??0)+names.length*12||!Object.entries(Y.bio).every(([n,a])=>text(n)&&Array.isArray(a)&&a.length===2&&small(a[0],FIRST-100,s.year-14)&&(a[1]===null||(typeof a[1]==='string'&&/^[a-z]{2}$/.test(a[1])))))return false;
   if(ac.some(q=>!Object.hasOwn(Y.bio,q[1])||!small(academyAge(s,q),14,22)))return false;
+  if(Y.performance!==undefined&&!validYStats(Y.performance,Y.results.length))return false;
   const {schedules}=academyCalendar(s);
   if(!Y.results.every((row,i)=>Array.isArray(row)&&row.length===2*schedules.reduce((n,a)=>n+(a[i]?.length??0),0)&&row.every((n,j)=>small(n,0,130)&&(j%2===0||n!==row[j-1]))))return false;
  }
@@ -3960,6 +4088,11 @@ function validV4(s,ids){
  if(knownNames.size!==allNames.length||ac.some(q=>knownNames.has(q[1])&&!Object.hasOwn(L.developing??{},q[1])))return false;
  if(L.developing!==undefined&&(!map(L.developing)||!Object.entries(L.developing).every(([n,t])=>club(t)&&knownNames.has(n)&&acNames.get(n)?.[0]===t)))return false;
  const n=allNames.length;
+ if(L.elite!==undefined){
+  if(!map(L.elite))return false;
+  const grades=Object.entries(L.elite);
+  if(grades.length>6||grades.filter(([,r])=>r>=97).length>3||grades.filter(([,r])=>r===98).length>1||!grades.every(([n,r])=>knownNames.has(n)&&small(r,96,98)))return false;
+ }
  if(!map(L.rated)||!Object.entries(L.rated).every(([k,v])=>safeKey(k,n)&&small(v,50,98))||!map(L.retired)||!Object.entries(L.retired).every(([k,v])=>safeKey(k,n)&&small(v,FIRST+1,s.year)))return false;
  if(!Array.isArray(L.recent)||L.recent.length>names.length||!L.recent.every(r=>Array.isArray(r)&&r.length===3&&club(r[0])&&Array.isArray(r[1])&&r[1].length<=22&&r[1].every(p=>Array.isArray(p)&&text(p[0])&&small(p[1],14,9998))&&Array.isArray(r[2])&&r[2].length<=15&&r[2].every(text)))return false;
  const mine=m=>Array.isArray(m)&&m.length<=cp.length&&m.every(x=>Array.isArray(x)&&x.length===2&&cp.includes(x[0])&&club(x[1]));
@@ -4074,12 +4207,13 @@ function attachExpansion(s){
  if(s.career?.coaches?.byClub)for(const t of D.d)s.career.coaches.byClub[t]??=startingCoach(s,t);
  return s;
 }
-const readSave=s=>{s=attachExpansion(s);if(validate(s))return upgrade(s);if(!validate(s,true))return null;
+const readyCareer=s=>{const o=upgrade(s);if(o?.v===6&&o.career.life.elite===undefined)syncElite(o,true);return o;};
+const readSave=s=>{s=attachExpansion(s);if(validate(s))return readyCareer(s);if(!validate(s,true))return null;
  const base=fresh(s.t), m={...s,v:2,year:FIRST,div:{a:base.div.a,b:base.div.b},superClubs:base.superClubs,archive:[],history:s.history.slice(),round:{...s.round,b:0},phase:{...s.phase,b:'regular'},play:{...s.play},winners:{...s.winners},seeds:{...s.seeds}};
  m.domesticFrom=FIRST+1;m.worldFrom=FIRST+1;const last=m.last, prev=m.history[m.prev], lastDate=m.history.reduce((max,g)=>Math.max(max,g.date),-1);let turn;
  while((turn=event(m,'b'))&&turn.date<=lastDate)advance(m,turn);
  m.history.sort((a,b)=>a.date-b.date); m.prev=prev?m.history.indexOf(prev):null;m.last=last;
- return validate(m)?upgrade(m):null;
+ return validate(m)?readyCareer(m):null;
 };
 try{const raw=localStorage.getItem(STORE);if(raw===spillMarker){
  saveTier='large';loadLarge='loading';
