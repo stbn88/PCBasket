@@ -1520,7 +1520,9 @@ function qualifyEurope(s){
    // lowest-placed club); when that league has no other club in the draw, from
    // the club with fewest league wins among the leagues contributing the most.
    const seatOut=out=>{if(!out)return;field.splice(field.indexOf(out),1);seen.delete(out);routeOf.delete(out);blocked.add(out);droppedE.push(out)};
-   const deepest=list=>{let out=null,worst=-1;for(const t of list){const route=routeOf.get(t);if(!route)continue;const pos=ranks[route].indexOf(t);if(pos>=worst){worst=pos;out=t}}return out};
+   // A champion never gives up the seat it earned: the place always comes from another club.
+   const guarded=new Set([s.winners?.e,s.winners?.c].filter(Boolean));
+   const deepest=list=>{let out=null,worst=-1;for(const t of list){if(guarded.has(t))continue;const route=routeOf.get(t);if(!route)continue;const pos=ranks[route].indexOf(t);if(pos>=worst){worst=pos;out=t}}return out};
    const leagueWins=t=>{const l=europeLeague(t);const rows=l==='a'?table(s,'a',s.div.a):l?table(s,l,D[l]):[];const row=rows.find(r=>r.t===t);return row?row.w:Infinity};
    const cupChamp=s.winners?.c, euroChamp=s.winners?.e;
    if(cupChamp&&!seen.has(cupChamp)&&!blocked.has(cupChamp)){
@@ -1536,7 +1538,7 @@ function qualifyEurope(s){
       const most=Math.max(0,...Object.values(count));
       let best=null;
       let bestPos=-1;
-      for(const t of field){if((count[europeLeague(t)]??0)!==most)continue;const l=europeLeague(t);const w=leagueWins(t),pos=(ranks[l]??[]).indexOf(t);if(best===null||w<best||(w===best&&pos>bestPos)){best=w;bestPos=pos;out=t}}
+      for(const t of field){if(guarded.has(t)||(count[europeLeague(t)]??0)!==most)continue;const l=europeLeague(t);const w=leagueWins(t),pos=(ranks[l]??[]).indexOf(t);if(best===null||w<best||(w===best&&pos>bestPos)){best=w;bestPos=pos;out=t}}
      }
      seatOut(out||deepest(field));
     }
