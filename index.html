@@ -1512,17 +1512,35 @@ function qualifyEurope(s){
    for(const route of pools)add(ranks[route][i],route);
   }
   if(k==='e'){
-   // The EuroCup champion plays the EuroLeague the following season even if its
-   // league position would not take it there. When the draw is full, the
-   // lowest-placed qualifier gives up its seat and stays out of Europe.
-   const champ=s.winners?.c;
-   if(champ&&!field.includes(champ)){
+   // Champions' places: the EuroLeague and the EuroCup champions play the
+   // EuroLeague the following season even if their league position would not
+   // take them there. When the draw is full a club gives up its seat and stays
+   // out of Europe. For the EuroCup champion it is the lowest-placed qualifier.
+   // For the EuroLeague champion the seat comes from its own league (its
+   // lowest-placed club); when that league has no other club in the draw, from
+   // the club with fewest league wins among the leagues contributing the most.
+   const seatOut=out=>{if(!out)return;field.splice(field.indexOf(out),1);seen.delete(out);routeOf.delete(out);blocked.add(out);droppedE.push(out)};
+   const deepest=list=>{let out=null,worst=-1;for(const t of list){const route=routeOf.get(t);if(!route)continue;const pos=ranks[route].indexOf(t);if(pos>=worst){worst=pos;out=t}}return out};
+   const leagueWins=t=>{const l=europeLeague(t);const rows=l==='a'?table(s,'a',s.div.a):l?table(s,l,D[l]):[];const row=rows.find(r=>r.t===t);return row?row.w:Infinity};
+   const cupChamp=s.winners?.c, euroChamp=s.winners?.e;
+   if(cupChamp&&!seen.has(cupChamp)&&!blocked.has(cupChamp)){
+    if(field.length>=size)seatOut(deepest(field));
+    add(cupChamp);
+   }
+   if(euroChamp&&!seen.has(euroChamp)&&!blocked.has(euroChamp)){
     if(field.length>=size){
-     let out=null,worst=-1;
-     for(const t of field){const route=routeOf.get(t);if(!route)continue;const pos=ranks[route].indexOf(t);if(pos>=worst){worst=pos;out=t}}
-     if(out){field.splice(field.indexOf(out),1);seen.delete(out);routeOf.delete(out);blocked.add(out);droppedE.push(out)}
+     const own=europeLeague(euroChamp);
+     let out=deepest(field.filter(t=>europeLeague(t)===own));
+     if(!out){
+      const count={};for(const t of field){const l=europeLeague(t);count[l]=(count[l]??0)+1}
+      const most=Math.max(0,...Object.values(count));
+      let best=null;
+      let bestPos=-1;
+      for(const t of field){if((count[europeLeague(t)]??0)!==most)continue;const l=europeLeague(t);const w=leagueWins(t),pos=(ranks[l]??[]).indexOf(t);if(best===null||w<best||(w===best&&pos>bestPos)){best=w;bestPos=pos;out=t}}
+     }
+     seatOut(out||deepest(field));
     }
-    add(champ);
+    add(euroChamp);
    }
   }
   draw[k]=field;
@@ -1530,7 +1548,8 @@ function qualifyEurope(s){
  return {draw:{e:draw.e,c:Array.from({length:4},(_,i)=>draw.c.filter((_,j)=>j%4===i))},droppedE,droppedC:[]};
 }
 const europeNext=s=>qualifyEurope(s).draw;
-const euroRules='Las plazas se ganan en la fase regular de liga. En España: 1.º–4.º a Euroliga y 5.º–7.º a EuroCup. En el resto, los mejores de cada liga ocupan sus cupos, primero los de Euroliga y después los de EuroCup. El campeón de la EuroCup tiene plaza en la Euroliga la temporada siguiente aunque no la gane en liga; si la Euroliga está completa, sale el peor clasificado de los que iban a entrar y se queda sin plaza europea. No hay licencias fijas ni otras plazas por título. La primera edición de una partida nueva conserva su cuadro de partida; el acceso por liga se aplica al año siguiente.';
+const euroRules='Las plazas se ganan en la fase regular de liga. En España: 1.º–4.º a Euroliga y 5.º–7.º a EuroCup. En el resto, los mejores de cada liga ocupan sus cupos, primero los de Euroliga y después los de EuroCup. Los campeones de la Euroliga y de la EuroCup tienen plaza en la Euroliga la temporada siguiente aunque no la ganen en liga. Si la Euroliga está completa, el campeón de la EuroCup entra por el peor clasificado de los que iban a entrar y el campeón de la Euroliga por el peor clasificado de su propia liga; si su liga no aporta ningún otro equipo a la Euroliga, sale el equipo con menos victorias de las ligas que más equipos aportan, siempre que estén empatadas. El equipo que sale se queda sin plaza europea. No hay licencias fijas ni otras plazas por título. La primera edición de una partida nueva conserva su cuadro de partida; el acceso por liga se aplica al año siguiente.';
+const euroRulesCup='Las plazas se ganan en la fase regular de liga. En España: 1.º–4.º a Euroliga y 5.º–7.º a EuroCup. En el resto, los mejores de cada liga ocupan sus cupos, primero los de Euroliga y después los de EuroCup. El campeón de la EuroCup tiene plaza en la Euroliga la temporada siguiente aunque no la gane en liga; si la Euroliga está completa, sale el peor clasificado de los que iban a entrar y se queda sin plaza europea. No hay licencias fijas ni otras plazas por título. La primera edición de una partida nueva conserva su cuadro de partida; el acceso por liga se aplica al año siguiente.';
 const euroRulesOpen='Las plazas se ganan en la fase regular de liga. En España: 1.º–4.º a Euroliga y 5.º–7.º a EuroCup. En el resto, los mejores de cada liga ocupan sus cupos, primero los de Euroliga y después los de EuroCup. No hay licencias fijas ni plaza automática por un título. La primera edición de una partida nueva conserva su cuadro de partida; el acceso por liga se aplica al año siguiente.';
 function euroResult(rec){
  if(!rec.europe)return '';
@@ -1538,7 +1557,7 @@ function euroResult(rec){
  const qualified=!civil.includes(S.t)?unique([...champions,S.t]):champions;
  const listed=t=>civil.includes(t)||homeCountry.has(t)||qualified.includes(t);
  const icon=(k,title)=>`<div class="honorRow"><b>${title}</b><span>${(k==='e'?rec.europe.e:rec.europe.c.flat()).filter(listed).map(es).join(' · ')}</span></div>`;
- return `<section class="card euroResult"><div class="eyebrow">Siguiente temporada</div><h3 class="mt">Billetes a Europa · ${season(rec.year+1)}</h3>${rec.complete===false?'<p class="hint">Plazas provisionales</p>':''}${icon('e','Euroliga')}${icon('c','EuroCup')}${rec.euroDisplaced?`<div class="euroDrops mt">${rec.euroDisplaced.flatMap((list,i)=>list.map(t=>`<p><b>Sin plaza en ${i?'EuroCup':'Euroliga'}</b><br>${es(t)}</p>`)).join('')}</div>`:''}<p class="footnote">${rec.rules==='cup'?euroRules:rec.rules==='open'?euroRulesOpen:rec.complete===false?'La lista es provisional hasta el cierre de la temporada.':'La lista conserva las plazas registradas en esa temporada.'}</p></section>`;
+ return `<section class="card euroResult"><div class="eyebrow">Siguiente temporada</div><h3 class="mt">Billetes a Europa · ${season(rec.year+1)}</h3>${rec.complete===false?'<p class="hint">Plazas provisionales</p>':''}${icon('e','Euroliga')}${icon('c','EuroCup')}${rec.euroDisplaced?`<div class="euroDrops mt">${rec.euroDisplaced.flatMap((list,i)=>list.map(t=>`<p><b>Sin plaza en ${i?'EuroCup':'Euroliga'}</b><br>${es(t)}</p>`)).join('')}</div>`:''}<p class="footnote">${rec.rules==='champs'?euroRules:rec.rules==='cup'?euroRulesCup:rec.rules==='open'?euroRulesOpen:rec.complete===false?'La lista es provisional hasta el cierre de la temporada.':'La lista conserva las plazas registradas en esa temporada.'}</p></section>`;
 }
 const euroField=(s,k)=>s?.europe?.[k]??D[k];
 function setupPrincess(s){
@@ -3631,7 +3650,7 @@ function terceraRules(groups){
  if(!groups.length)return '';
  return `<div class="euroLegend"><b>Cuarta división española</b><br>138 equipos en 10 grupos. Los 10 líderes de grupo y los 2 mejores segundos juegan por 6 ascensos a Segunda FEB. Se comparan los segundos por porcentaje de victorias y diferencia media de puntos. Plantillas, calendario y eliminatorias simulados.<nav class="terceraGroups" aria-label="Ir a un grupo de Tercera FEB">${cuartaGroup.map(g=>`<a href="#tercera-${g}">${g}</a>`).join('')}</nav></div>`;
 }
-function tableScreen(){const k=filter||defaultComp(), has=leagueKeys.includes(k), groups=has?divisionsOf(S,k):[];const cap=isDomestic(k)?playoffCount(k):{a:8,b:9,d:2,f:2,e:10,c:4}[k], q=(k==='a'||isDomestic(k)&&S.phase[k])?europeNext(S):null, league=k==='a'?table(S,k,S.div.a):[], domesticEuro=new Map(q?[...q.e.map(t=>[t,'e']),...q.c.flat().map(t=>[t,'c'])]:league.slice(0,7).map((r,i)=>[r.t,i<4?'e':'c']));return `<section class="card"><div class="eyebrow">Temporada ${season(S.year)}</div><h2 class="mt">Clasificación</h2><p class="hint">Toca un equipo para ver su plantilla.</p>${compButtons()}<p class="hint">${phaseText(k)}</p>${k==='f'?terceraRules(groups):''}${k==='a'?`<p class="euroLegend"><b>${pending(S).length?'Plazas provisionales':'Plazas cerradas'} · ${season(S.year+1)}</b><br>Por Liga: 1.º–4.º Euroliga · 5.º–7.º EuroCup. El campeón de la EuroCup, a la Euroliga. Sin plazas fijas.</p>`:isDomestic(k)&&S.phase[k]?`<p class="euroLegend">Calendario y playoffs simulados.${` Cupos por clasificación: ${euroBerths.e[k]??0} de Euroliga · ${euroBerths.c[k]??0} de EuroCup.`}${k==='aba'?' Los equipos con liga nacional se clasifican por ella. Dubai compite por plaza desde la ABA.':''}</p>`:''}</section>${has?groups.map((ids,i)=>`<section class="card${k==='f'?' terceraGroup':''}"${k==='f'?` id="tercera-${cuartaGroup[i]}"`: ''}><h3 class="subhead">${groupedLeague(k)?'Grupo '+leagueGroupLabel(k,i):K[k]}</h3>${statTable(['#','Equipo','PJ','G','P','Dif.'],table(S,k,ids).map(({t,p,w,f,c},j)=>`<tr class="${t===S.t?'mine ':''}${j<cap&&(k!=='f'||j===0||S.fQual?.includes(t))?'cut':''} ${k==='a'&&j>=16?'drop':(k==='b'&&terceraActiva(S)&&j>=15)||(k==='d'&&cuartaActiva(S)&&j>=11)?'drop':(k==='b'||k==='d')&&j===0?'rise':''}"><td class="l">${j+1}</td><td class="l">${standingsClub(t)}${(k==='a'||isDomestic(k))&&domesticEuro.has(t)?`<span class="euroChip ${domesticEuro.get(t)==='e'?'league':''}">${K[domesticEuro.get(t)]}</span>`:''}${k==='b'&&j<2&&S.round.b<=17?'<span class="euroChip cup">Copa Princesa</span>':''}</td><td>${p}</td><td>${w}</td><td>${p-w}</td><td>${f-c>0?'+':''}${f-c}</td></tr>`).join(''))}<p class="footnote">${k==='e'?'1–6: playoffs · 7–10: play-in':k==='a'?'1–8: playoffs · 17–18: descenso':k==='b'?`1: ascenso directo · 2–9: playoff por la segunda plaza${terceraActiva(S)?' · 16–18: descenso':''}`:k==='d'?`1: ascenso directo · 2: eliminatoria por el tercer ascenso${cuartaActiva(S)?' · 12–14: descenso':''}`:k==='f'?'1: eliminatoria de ascenso · 2: opción de clasificarse':isDomestic(k)?`1–${cap}: playoffs de la liga · sin ascensos ni descensos en esta edición`:'1–4: octavos'} · PJ: partidos jugados</p></section>`).join(''):''}${bracketCard(k)}`}
+function tableScreen(){const k=filter||defaultComp(), has=leagueKeys.includes(k), groups=has?divisionsOf(S,k):[];const cap=isDomestic(k)?playoffCount(k):{a:8,b:9,d:2,f:2,e:10,c:4}[k], q=(k==='a'||isDomestic(k)&&S.phase[k])?europeNext(S):null, league=k==='a'?table(S,k,S.div.a):[], domesticEuro=new Map(q?[...q.e.map(t=>[t,'e']),...q.c.flat().map(t=>[t,'c'])]:league.slice(0,7).map((r,i)=>[r.t,i<4?'e':'c']));return `<section class="card"><div class="eyebrow">Temporada ${season(S.year)}</div><h2 class="mt">Clasificación</h2><p class="hint">Toca un equipo para ver su plantilla.</p>${compButtons()}<p class="hint">${phaseText(k)}</p>${k==='f'?terceraRules(groups):''}${k==='a'?`<p class="euroLegend"><b>${pending(S).length?'Plazas provisionales':'Plazas cerradas'} · ${season(S.year+1)}</b><br>Por Liga: 1.º–4.º Euroliga · 5.º–7.º EuroCup. Los campeones de Euroliga y EuroCup, a la Euroliga. Sin plazas fijas.</p>`:isDomestic(k)&&S.phase[k]?`<p class="euroLegend">Calendario y playoffs simulados.${` Cupos por clasificación: ${euroBerths.e[k]??0} de Euroliga · ${euroBerths.c[k]??0} de EuroCup.`}${k==='aba'?' Los equipos con liga nacional se clasifican por ella. Dubai compite por plaza desde la ABA.':''}</p>`:''}</section>${has?groups.map((ids,i)=>`<section class="card${k==='f'?' terceraGroup':''}"${k==='f'?` id="tercera-${cuartaGroup[i]}"`: ''}><h3 class="subhead">${groupedLeague(k)?'Grupo '+leagueGroupLabel(k,i):K[k]}</h3>${statTable(['#','Equipo','PJ','G','P','Dif.'],table(S,k,ids).map(({t,p,w,f,c},j)=>`<tr class="${t===S.t?'mine ':''}${j<cap&&(k!=='f'||j===0||S.fQual?.includes(t))?'cut':''} ${k==='a'&&j>=16?'drop':(k==='b'&&terceraActiva(S)&&j>=15)||(k==='d'&&cuartaActiva(S)&&j>=11)?'drop':(k==='b'||k==='d')&&j===0?'rise':''}"><td class="l">${j+1}</td><td class="l">${standingsClub(t)}${(k==='a'||isDomestic(k))&&domesticEuro.has(t)?`<span class="euroChip ${domesticEuro.get(t)==='e'?'league':''}">${K[domesticEuro.get(t)]}</span>`:''}${k==='b'&&j<2&&S.round.b<=17?'<span class="euroChip cup">Copa Princesa</span>':''}</td><td>${p}</td><td>${w}</td><td>${p-w}</td><td>${f-c>0?'+':''}${f-c}</td></tr>`).join(''))}<p class="footnote">${k==='e'?'1–6: playoffs · 7–10: play-in':k==='a'?'1–8: playoffs · 17–18: descenso':k==='b'?`1: ascenso directo · 2–9: playoff por la segunda plaza${terceraActiva(S)?' · 16–18: descenso':''}`:k==='d'?`1: ascenso directo · 2: eliminatoria por el tercer ascenso${cuartaActiva(S)?' · 12–14: descenso':''}`:k==='f'?'1: eliminatoria de ascenso · 2: opción de clasificarse':isDomestic(k)?`1–${cap}: playoffs de la liga · sin ascensos ni descensos en esta edición`:'1–4: octavos'} · PJ: partidos jugados</p></section>`).join(''):''}${bracketCard(k)}`}
 function bracketCard(k){const p=S.play[k], games=S.history.filter(g=>g.k===k&&!g.reg);if(!p&&!games.length)return !leagueKeys.includes(k)?'<section class="card"><p class="hint">Cuadro todavía sin definir.</p></section>':'';return `<section class="card"><h3 class="subhead">Cuadro eliminatorio</h3>${p?`<div class="eyebrow">${es(p.label)}</div>${p.pairs.map(x=>`<div class="listrow"><div class="bracketClubStack">${standingsClub(x.a)}${standingsClub(x.b)}</div><b>${x.w.join(' : ')}</b></div>`).join('')}`:''}${games.length?`<details class="mt"><summary>Marcadores del cuadro (${games.length})</summary>${games.slice().reverse().map(g=>`<div class="listrow"><div><div class="meta">${es(g.label)}</div><div class="bracketClubStack">${standingsClub(g.h,false)}${standingsClub(g.a,false)}</div></div>${matchLink(g)}</div>`).join('')}</details>`:''}</section>`}
 let teamBack='', careerView='board', tradeMode='buy', marketPos='', marketQuery='', marketOffset=0, marketSelected=null, marketAction='', marketListed=false, careerMessage='';
 let playerId=null;
@@ -3859,7 +3878,7 @@ const awardsCache=new WeakMap();
 function currentRecord(s){
  if(!pending(s).length&&!awardsCache.has(s))awardsCache.set(s,awards(s));
  const q=qualifyEurope(s);
- return {year:s.year,winners:s.winners,mine:s.track.mine,awards:awardsCache.get(s),titleCredits:titleCreditBook(s),legacy:s.track.legacy,europe:q?.draw??null,complete:!pending(s).length,rules:'cup',euroDisplaced:q?[q.droppedE,q.droppedC]:null};
+ return {year:s.year,winners:s.winners,mine:s.track.mine,awards:awardsCache.get(s),titleCredits:titleCreditBook(s),legacy:s.track.legacy,europe:q?.draw??null,complete:!pending(s).length,rules:'champs',euroDisplaced:q?[q.droppedE,q.droppedC]:null};
 }
 const awardPlayer=([n,t,age,g,pp,def,rp,ap,val,partial],asDef=false,asSixth=false)=>`<div><b>${profilePlayer(n)}</b><div class="meta">${standingsClub(t)} · ${age} años · ${g} PJ${asSixth?' desde el banquillo':''}${asDef?` · ${avgDisplay(def)} índ. def.`:''}</div><div class="meta awardStats" aria-label="Estadísticas por partido"><span>${avgDisplay(pp)} PTS</span><span>${rp==null?noStat:avgDisplay(rp)} REB</span><span>${ap==null?noStat:avgDisplay(ap)} AST</span><span>${val==null?noStat:avgDisplay(val)} VAL</span></div></div>`;
 const legacyFameGames=180, fameMinGames=300, fameDominanceGames=400, fameAwardYears=4;
