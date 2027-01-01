@@ -1,4 +1,4 @@
-const CACHE = 'cancha-manager-v6.62-shell';
+const CACHE = 'cancha-manager-v6.63-shell';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
